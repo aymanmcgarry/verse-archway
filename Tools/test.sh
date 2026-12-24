@@ -36,6 +36,8 @@ phone() {
   grep -E "error:|Test Case.*(passed|failed|skipped)|MEMORY\||AUDIT\|" "$log" | sed -E 's#^/Users/[^:]*/##' | awk '!seen[$0]++' >> out/summary.txt
   echo "   $((SECONDS - start)) seconds" >> out/summary.txt
   xcrun xcresulttool export attachments --path "/tmp/$name.xcresult" --output-path "out/shots-$name" > /dev/null 2>&1
+  # GitHub refuses files over 100 MB, and one long recording of a failed test would lose every result.
+  find "out/shots-$name" -name "*.mp4" -size +40M -delete
   tail -c 300000 "$log" > out/t && mv out/t "$log"
   xcrun simctl delete "$sim"
 }
@@ -69,4 +71,5 @@ if [ -z "${ONLY:-}${DEVICE:-}" ]; then
   done
   tail -c 50000 out/release.log > out/t && mv out/t out/release.log
 fi
+cat out/summary.txt
 exit $failed
