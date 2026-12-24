@@ -67,7 +67,7 @@ struct PlusView: View {
 
     @ViewBuilder private var buying: some View {
         VStack(spacing: 12) {
-            Text("All 8 topics, a new verse every 3 hours, 6 styles and a daily reminder")
+            Text("All 8 topics, a new verse every 3 hours, 6\u{00A0}styles and a daily reminder")
                 .font(.ui(17, .semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
             if let yearly = model.shop.yearly, let once = model.shop.once {
                 HStack(spacing: 12) {
