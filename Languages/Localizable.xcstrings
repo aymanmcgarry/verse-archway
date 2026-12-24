@@ -93,29 +93,6 @@
         }
       }
     },
-    "%@ topic": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tema: %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tema: %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "テーマ「%@」"
-          }
-        }
-      }
-    },
     "%@, new": {
       "extractionState": "manual",
       "localizations": {
@@ -162,51 +139,28 @@
         }
       }
     },
-    "%lld verses, and the %@ style": {
-      "extractionState": "manual",
+    "1 new topic and 1 new style in each monthly update": {
       "localizations": {
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%lld versículos y el estilo %@"
+            "value": "1 tema nuevo y 1 estilo nuevo en cada actualización mensual"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%lld versículos e o estilo %@"
+            "value": "1 novo tema e 1 novo estilo em cada atualização mensal"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "聖句%lld節と、スタイル「%@」"
+            "value": "毎月のアップデートで、新しいテーマ1つとスタイル1つを追加"
           }
         }
-      }
-    },
-    "1 new topic and 1 new style every month": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "1 tema nuevo y 1 estilo nuevo cada mes"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "1 novo tema e 1 novo estilo todo mês"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "毎月、新しいテーマ1つとスタイル1つを追加"
-          }
-        }
-      }
+      },
+      "extractionState": "manual"
     },
     "1. Hold an empty spot": {
       "extractionState": "manual",
@@ -687,29 +641,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "アプリとホーム画面のウィジェットの色が変わります。ロック画面のウィジェットは、iPhoneの仕様により1色で表示されます。"
-          }
-        }
-      }
-    },
-    "Coming": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Próximamente"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Em breve"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "今後の追加"
           }
         }
       }
@@ -1519,52 +1450,6 @@
         }
       }
     },
-    "New each month": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Novedades de cada mes"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Novidades de cada mês"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "毎月の追加"
-          }
-        }
-      }
-    },
-    "New this month": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Nuevo este mes"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Novidade deste mês"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "今月の追加"
-          }
-        }
-      }
-    },
     "New verse": {
       "extractionState": "manual",
       "localizations": {
@@ -1864,29 +1749,6 @@
         }
       }
     },
-    "Open everything": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Desbloquear todo"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Desbloquear tudo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "すべて使えるようにする"
-          }
-        }
-      }
-    },
     "Open iPhone Settings": {
       "extractionState": "manual",
       "localizations": {
@@ -1929,29 +1791,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Plusで使えます"
-          }
-        }
-      }
-    },
-    "Part of Plus. Each one opens on the first day of its month and stays in Plus.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Incluido en Plus. Cada novedad está disponible desde el primer día de su mes y mientras tengas Plus."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Incluído no Plus. Cada novidade é liberada no primeiro dia do mês dela e fica disponível enquanto você assinar o Plus."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Plusに含まれます。それぞれの月の1日から追加され、Plusの登録中はいつでも使えます。"
           }
         }
       }
@@ -2577,6 +2416,52 @@
         }
       }
     },
+    "Subscribe for %@ a month": {
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suscribirme por %@ al mes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assinar por %@ por mês"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "月額%@で登録"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Subscribe for %@ a year": {
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suscribirme por %@ al año"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Assinar por %@ por ano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "年額%@で登録"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Summer": {
       "extractionState": "manual",
       "localizations": {
@@ -2734,29 +2619,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "伝統的な訳文"
-          }
-        }
-      }
-    },
-    "The next months arrive with an app update.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Las novedades de los próximos meses llegarán con una actualización de la app."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "As novidades dos próximos meses chegarão com uma atualização do app."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "それ以降の月に追加されるテーマとスタイルは、アプリのアップデートで届きます。"
           }
         }
       }

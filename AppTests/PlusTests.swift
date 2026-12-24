@@ -414,13 +414,6 @@ final class PictureTests: XCTestCase {
         keep("share", HStack(spacing: 14) {
             ForEach(picks.prefix(4), id: \.1) { verse, style in ShareCard(content: VerseContent(verse: verse, bible: .worldEnglish, style: style)) }
         })
-        keep("new-styles", LazyVGrid(columns: [GridItem(.fixed(338)), GridItem(.fixed(338)), GridItem(.fixed(338))], spacing: 14) {
-            ForEach(Addition.all) { a in
-                let v = VerseLibrary.shared.verse(at: a.start(), choices: { var c = Choices(); c.topic = a.topic; return c }())
-                MediumVerse(content: VerseContent(verse: v, bible: .worldEnglish, style: a.style)).frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24))
-                DoorVerse(content: VerseContent(verse: v, bible: .kingJames, style: a.style), large: true).frame(width: 338, height: 354).clipShape(.rect(cornerRadius: 24))
-            }
-        }.padding(20).frame(width: 1100))
         XCTAssertNotNil(VersePicture(VerseContent(verse: usual, bible: .kingJames, style: .cobalt)))
     }
 }

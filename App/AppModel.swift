@@ -51,15 +51,6 @@ final class AppModel {
 
     var inForce: Choices { choices.inForce(plus) }
 
-    /// Decides which monthly additions are open.
-    var today: Date {
-        #if DEBUG
-        return Debug.date ?? .now
-        #else
-        return .now
-        #endif
-    }
-
     func content(at date: Date) -> VerseContent {
         let c = inForce
         return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible, style: c.style)

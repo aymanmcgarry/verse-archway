@@ -31,12 +31,6 @@ extension Topic {
         case .fear: String(localized: "Fear", comment: "Topic of a group of Bible verses")
         case .love: String(localized: "Love", comment: "Topic of a group of Bible verses")
         case .forgiveness: String(localized: "Forgiveness", comment: "Topic of a group of Bible verses")
-        case .prayer: String(localized: "Prayer", comment: "Topic of a group of Bible verses")
-        case .wisdom: String(localized: "Wisdom", comment: "Topic of a group of Bible verses")
-        case .easter: String(localized: "Easter", comment: "Topic of a group of Bible verses")
-        case .creation: String(localized: "Creation", comment: "Topic of a group of Bible verses")
-        case .family: String(localized: "Family", comment: "Topic of a group of Bible verses")
-        case .joy: String(localized: "Joy", comment: "Topic of a group of Bible verses")
         }
     }
 }
@@ -51,12 +45,6 @@ extension ArchStyle {
         case .night: String(localized: "Night", comment: "Name of a color style")
         case .rose: String(localized: "Rose", comment: "Name of a color style")
         case .gold: String(localized: "Gold", comment: "Name of a color style")
-        case .lagoon: String(localized: "Lagoon", comment: "Name of a color style")
-        case .garnet: String(localized: "Garnet", comment: "Name of a color style")
-        case .daybreak: String(localized: "Daybreak", comment: "Name of a color style")
-        case .meadow: String(localized: "Meadow", comment: "Name of a color style")
-        case .iris: String(localized: "Iris", comment: "Name of a color style")
-        case .summer: String(localized: "Summer", comment: "Name of a color style")
         }
     }
 }

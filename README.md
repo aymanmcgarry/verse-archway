@@ -20,7 +20,7 @@ A daily Bible verse on the iPhone Lock Screen and Home Screen. iOS 18 and later,
 - Newsreader and Figtree fonts: SIL Open Font License, copies in `Shared/Fonts`.
 
 ## New each month
-`Addition.swift` lists the topic and style that open on the first of each month. Every one is already in the app and shown on the "New each month" page. Each app update adds the next months.
+Each month one App Store update adds a topic and a style. They wait in [Upcoming](Upcoming/README.md), outside the app, with at least 2 months ready at any time. `python3 Tools/add_month.py` moves the next one in.
 
 ## Other languages
 

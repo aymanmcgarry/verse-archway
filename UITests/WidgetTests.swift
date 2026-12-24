@@ -37,8 +37,8 @@ final class WidgetTests: AppCase {
         app.launchArguments = ["-skipWelcome"]
         app.launch()
         // The widget is on the Home Screen now, so the Plus page opens by itself, this one time.
-        XCTAssertTrue(button("Open everything").waitForExistence(timeout: 15)); shot("w6b-plus-by-itself"); tap("Close")
-        tap("Styles"); tap("Olive"); tap("Open everything")
+        XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 15)); shot("w6b-plus-by-itself"); tap("Close")
+        tap("Styles"); tap("Olive"); tap("Subscribe for")
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w7-olive")
         let c = color(x: 0.15, y: 0.285)

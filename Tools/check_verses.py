@@ -1,4 +1,4 @@
-"""Compares every verse in the app, letter by letter, with the public-domain source texts.
+"""Compares every verse in the app and in Upcoming/, letter by letter, with the public-domain source texts.
 
 Run: python3 Tools/check_verses.py
 """
@@ -9,7 +9,9 @@ import unicodedata
 import urllib.request
 
 SOURCE = "https://raw.githubusercontent.com/seven1m/open-bibles/master/"
-APP = pathlib.Path(__file__).parent.parent / "ArchwayCore/Sources/ArchwayCore/Resources/verses.json"
+ROOT = pathlib.Path(__file__).parent.parent
+APP = ROOT / "ArchwayCore/Sources/ArchwayCore/Resources/verses.json"
+UPCOMING = ROOT / "Upcoming/additions.json"
 # The app's book codes (USFM) and the King James file's codes (OSIS), in the same order.
 USFM = """GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS
 JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB
@@ -50,7 +52,7 @@ def number_verses(xml):
 web = verses(number_verses(fetch("eng-web.usfx.xml")), r'<v bcv="([^"]+)"/>', r"<ve\s*/>", r"<(f|x)\b[^>]*>.*?</\1>")
 kjv = verses(fetch("eng-kjv.osis.xml"), r"<verse [^>]*?sID=['\"]([^'\"]+)['\"][^>]*/>", r"<verse [^>]*eID=", r"<(note|title)\b[^>]*>.*?</\1>")
 wrong = []
-library = json.loads(APP.read_text())["verses"]
+library = json.loads(APP.read_text())["verses"] + [v for a in json.loads(UPCOMING.read_text()) for v in a["verses"]]
 for verse in library:
     book, place = verse["id"].split(" ")
     chapter, number = place.split(":")

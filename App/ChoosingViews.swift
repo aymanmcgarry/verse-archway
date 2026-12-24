@@ -8,7 +8,7 @@ struct TopicsView: View {
 
     var body: some View {
         let choices = model.inForce, plus = model.plus.isActive
-        let new = Addition.newThisMonth(at: model.today)?.topic
+        let new = Newest.topic
         Page(title: "Topics") {
             CardGroup {
                 Button { model.pick(topic: nil) } label: {
@@ -18,7 +18,7 @@ struct TopicsView: View {
             }
             // One tile per row when text is large, so names stay clear of the doors.
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 13), count: textSize >= .xxLarge ? 1 : 2), spacing: 13) {
-                ForEach(Topic.open(at: model.today)) { topic in
+                ForEach(Topic.allCases) { topic in
                     Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: !plus, selected: choices.topic == topic, isNew: topic == new) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(topic == new ? String(localized: "\(topic.name), new") : topic.name)
@@ -42,7 +42,6 @@ struct TopicsView: View {
                     }
                 }
             }
-            NewEachMonthLink()
             Note("Your widgets show verses from the topic you pick.")
         } footer: {
             if plus {
@@ -83,16 +82,24 @@ private struct TopicTile: View {
     }
 }
 
+struct NewMark: View {
+    var body: some View {
+        Text("New").font(.ui(13, .bold)).foregroundStyle(Look.ink)
+            .padding(.horizontal, 8).padding(.vertical, 2).background(.white, in: .capsule)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge).accessibilityHidden(true)
+    }
+}
+
 struct StylesView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let current = model.inForce.style, plus = model.plus.isActive
-        let new = Addition.newThisMonth(at: model.today)?.style
+        let new = Newest.style
         Page(title: "Styles") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 17), GridItem(.flexible())], spacing: 15) {
-                ForEach(ArchStyle.open(at: model.today)) { style in
+                ForEach(ArchStyle.allCases) { style in
                     Button { model.pick(style: style) } label: {
                         VStack(spacing: 10) {
                             Arches(style: style, top: 12, step: 11, opening: 66)
@@ -118,7 +125,6 @@ struct StylesView: View {
                 }
             }
             .padding(.top, 6)
-            NewEachMonthLink()
             Note("Colors the app and your Home Screen widgets. The iPhone shows Lock Screen widgets in one color.")
         } footer: {
             Button("Done") { dismiss() }.buttonStyle(MainButton())

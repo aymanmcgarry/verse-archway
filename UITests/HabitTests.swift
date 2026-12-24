@@ -21,7 +21,7 @@ final class HabitTests: AppCase {
     func testGermanClockAndPrices() {
         start("-reset", "-skipWelcome", "-AppleLocale", "de_DE")
         tap("Topics"); tap("Peace")
-        XCTAssertTrue(button("Open everything").waitForExistence(timeout: 10)); shot("40-german-plus")
+        XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 10)); shot("40-german-plus")
         start("-reset", "-skipWelcome", "-plus", "yearly", "-AppleLocale", "de_DE")
         tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap(); _ = answerPermission("Allow")
         shot("41-german-reminder")
@@ -38,7 +38,7 @@ final class HabitTests: AppCase {
         tap("Reminder"); shot("56-huge-reminder"); back()
         tap("Topics"); shot("57-huge-topics"); tap("Forgiveness"); shot("58-huge-plus")
         app.swipeUp(); shot("59-huge-plus-end")
-        XCTAssertTrue(button("Open everything").isHittable || button("Restore").isHittable, "The end of the page can be reached")
+        XCTAssertTrue(button("Subscribe for").isHittable || button("Restore").isHittable, "The end of the page can be reached")
         tap("Close")
     }
 
@@ -53,10 +53,10 @@ final class HabitTests: AppCase {
     func testEveryTextCanBeTranslated() {
         start("-reset", "-skipWelcome", "-NSDoubleLocalizedStrings", "YES"); shot("65-double-today")
         tap("Topics Topics"); XCTAssertTrue(button("Peace Peace").waitForExistence(timeout: 8)); shot("66-double-topics")
-        tap("Peace Peace"); XCTAssertTrue(button("Open everything Open everything").waitForExistence(timeout: 10)); shot("67-double-plus")
+        tap("Peace Peace"); XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 10)); shot("67-double-plus")
         tap("Close Close"); back()
         tap("Styles Styles"); shot("68-double-styles"); back()
-        tap("Settings Settings"); XCTAssertTrue(button("New each month New each month").exists); shot("69-double-settings")
+        tap("Settings Settings"); XCTAssertTrue(button("Send feedback Send feedback").exists); shot("69-double-settings")
     }
 
     /// The simulator has no email app, so this must end on our help page.

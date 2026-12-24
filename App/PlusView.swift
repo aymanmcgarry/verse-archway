@@ -51,8 +51,8 @@ struct PlusView: View {
         }
     }
 
-    private var topics: Int { Topic.open(at: model.today).count }
-    private var styles: Int { ArchStyle.open(at: model.today).count }
+    private var topics: Int { Topic.allCases.count }
+    private var styles: Int { ArchStyle.allCases.count }
 
     private func doors(height: CGFloat) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 4), spacing: 16) {
@@ -74,16 +74,8 @@ struct PlusView: View {
                 Text("\(topics) topics, a new verse every 3 hours, \(styles)\u{00A0}styles and a daily reminder")
                     .font(.ui(16.5, .semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
             }
-            if !Addition.coming(after: model.today).isEmpty {
-                NavigationLink { NewEachMonthView() } label: {
-                    HStack(spacing: 6) {
-                        Text("1 new topic and 1 new style every month").multilineTextAlignment(.center)
-                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
-                    }
-                    .font(.ui(15, .semibold)).foregroundStyle(Look.gold).frame(minHeight: 44).contentShape(.rect)
-                }
-                .padding(.vertical, -6)
-            }
+            Text("1 new topic and 1 new style in each monthly update")
+                .font(.ui(15, .semibold)).foregroundStyle(Look.gold).multilineTextAlignment(.center)
             if let monthly = model.shop.monthly, let yearly = model.shop.yearly {
                 HStack(spacing: 12) {
                     PriceCard(price: monthly.displayPrice, note: "a month", selected: !choseYearly) { choseYearly = false }
@@ -91,7 +83,11 @@ struct PlusView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Button { buy() } label: {
-                    if isBuying { ProgressView().tint(Color(hex: 0x2A14B8)) } else { Text("Open everything") }
+                    if isBuying {
+                        ProgressView().tint(Color(hex: 0x2A14B8))
+                    } else {
+                        Text(choseYearly ? "Subscribe for \(yearly.displayPrice) a year" : "Subscribe for \(monthly.displayPrice) a month")
+                    }
                 }
                 .buttonStyle(MainButton(fill: .white, text: Color(hex: 0x2A14B8))).disabled(isBuying)
                 Text(choseYearly

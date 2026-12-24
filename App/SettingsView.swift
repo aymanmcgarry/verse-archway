@@ -46,7 +46,6 @@ struct SettingsView: View {
                     // Apple's own page: change between monthly and yearly, cancel, or fix a refused card.
                     Button { managesPlan = true } label: { Row(title: "Manage subscription") }
                 }
-                NavigationLink { NewEachMonthView() } label: { Row(title: "New each month") }
                 Button { Task { restored = await model.restore() } } label: { Row(title: "Restore purchase", symbol: nil, last: true) }
             }
             CardGroup {

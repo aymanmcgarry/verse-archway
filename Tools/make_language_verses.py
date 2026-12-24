@@ -1,4 +1,4 @@
-"""Makes Languages/verses-*.json from the publisher's own files, for the verses the English app already uses.
+"""Makes Languages/verses-*.json from the publisher's own files, for every verse in the English app and in Upcoming/.
 
 Run: python3 Tools/make_language_verses.py FOLDER
 FOLDER holds the unpacked eBible.org USFX downloads: spaRV1909, spabll, porbrbsl and jpnm.
@@ -13,6 +13,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).parent.parent
 ENGLISH = json.loads((ROOT / "ArchwayCore/Sources/ArchwayCore/Resources/verses.json").read_text())["verses"]
+ENGLISH += [v for a in json.loads((ROOT / "Upcoming/additions.json").read_text()) for v in a["verses"]]
+ENGLISH = list({v["id"]: v for v in ENGLISH}.values())
 LANGUAGES = {
     "es-MX": {"classic": "spaRV1909", "modern": "spabll"},
     "pt-BR": {"modern": "porbrbsl"},

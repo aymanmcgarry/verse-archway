@@ -15,9 +15,10 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(lib.daily.count, 366)
         XCTAssertEqual(Set(lib.daily.map(\.id)).count, 366)
         for t in Topic.allCases {
-            let ids = lib.topics[t]!.map(\.id), monthly = Addition.all.contains { $0.topic == t }
+            // The first eight have 60 verses. Later ones have 30 or more.
+            let ids = lib.topics[t]!.map(\.id), first = Topic.allCases.prefix(8).contains(t)
             XCTAssertEqual(Set(ids).count, ids.count, t.rawValue)
-            XCTAssertTrue(monthly ? ids.count >= 30 : ids.count == 60, "\(t.rawValue) \(ids.count)")
+            XCTAssertTrue(first ? ids.count == 60 : ids.count >= 30, "\(t.rawValue) \(ids.count)")
         }
     }
 
@@ -186,34 +187,19 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(free.reminderOn)
     }
 
-    /// Eight topics and six styles on day one, then one more of each on the first of every month.
-    func testMonthlyAdditionsOpenOnTime() {
-        for zone in ["America/Chicago", "Pacific/Auckland"] {
-            let c = cal(zone)
-            XCTAssertEqual(Topic.open(at: date(2026, 12, 31, 23, 59, c), calendar: c).count, 8)
-            XCTAssertEqual(ArchStyle.open(at: date(2026, 12, 31, 23, 59, c), calendar: c).count, 6)
-            XCTAssertNil(Addition.newThisMonth(at: date(2026, 12, 31, 23, 59, c), calendar: c))
-            for (i, a) in Addition.all.enumerated() {
-                let first = date(a.year, a.month, 1, 0, 0, c), before = first.addingTimeInterval(-1)
-                XCTAssertFalse(a.isOpen(at: before, calendar: c)); XCTAssertTrue(a.isOpen(at: first, calendar: c))
-                XCTAssertFalse(Topic.open(at: before, calendar: c).contains(a.topic))
-                XCTAssertEqual(Topic.open(at: first, calendar: c).count, 9 + i); XCTAssertEqual(ArchStyle.open(at: first, calendar: c).count, 7 + i)
-                XCTAssertEqual(Addition.newThisMonth(at: first, calendar: c)?.topic, a.topic)
-                XCTAssertEqual(Addition.coming(after: first, calendar: c).count, Addition.all.count - 1 - i)
-                XCTAssertEqual(c.component(.month, from: a.start(calendar: c)), a.month)
-            }
-            // They stay, also years later.
-            XCTAssertEqual(Topic.open(at: date(2029, 2, 1, 0, 0, c), calendar: c).count, Topic.allCases.count)
-            XCTAssertNil(Addition.newThisMonth(at: date(2029, 2, 1, 0, 0, c), calendar: c))
-        }
+    /// The paid page and the store page promise at least this much. Updates only ever add to it.
+    func testNothingPromisedIsMissing() {
+        XCTAssertGreaterThanOrEqual(Topic.allCases.count, 8); XCTAssertGreaterThanOrEqual(ArchStyle.allCases.count, 6)
+        XCTAssertEqual(lib.topics.count, Topic.allCases.count)
     }
 
-    func testAdditionsAreOneAMonthWithNoneMissing() {
-        XCTAssertGreaterThanOrEqual(Addition.all.count, 6)
-        for (a, b) in zip(Addition.all, Addition.all.dropFirst()) { XCTAssertEqual(b.id, a.id + 1) }
-        XCTAssertEqual(Set(Addition.all.map(\.topic)).count, Addition.all.count)
-        XCTAssertEqual(Set(Addition.all.map(\.style)).count, Addition.all.count)
-        for a in Addition.all { XCTAssertEqual(a.topic.style, a.style) }
+    /// The mark sits on the last topic and style, or on none in the first version.
+    func testNewMarkIsOnTheLatestAddition() {
+        XCTAssertEqual(Newest.topic == nil, Newest.style == nil)
+        if let topic = Newest.topic {
+            XCTAssertEqual(topic, Topic.allCases.last); XCTAssertEqual(Newest.style, ArchStyle.allCases.last)
+            XCTAssertEqual(topic.style, Newest.style)
+        }
     }
 
     /// The old one-time purchase was never sold. A phone that tested it goes back to free.
