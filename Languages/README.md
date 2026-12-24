@@ -2,6 +2,8 @@
 
 Spanish (Mexico), Portuguese (Brazil) and Japanese. **Nothing in this folder is in the app.** `project.yml` doesn't name it, so the released app is English only.
 
+Spanish and Portuguese are planned for the first update after 4 weeks of English downloads. Japanese is finished but held back: it is in no planned update, because few people there use an app like this. No other languages are planned.
+
 - `Localizable.xcstrings`: every text in the app, the Plus page included. All marked "needs review".
 - `InfoPlist.xcstrings`: the one permission text, for saving a verse picture.
 - `verses-*.json`: the app's 792 verses, copied from eBible.org on December 24, 2026 with `Tools/make_language_verses.py`.
