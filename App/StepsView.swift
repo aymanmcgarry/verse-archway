@@ -31,16 +31,19 @@ private struct Step<Picture: View>: View {
     let title: LocalizedStringKey
     let text: LocalizedStringKey
     @ViewBuilder let picture: Picture
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(spacing: 16) {
+        // Very large words need the full width, or they break in the middle.
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
+        layout {
             picture
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.ui(18.5, .bold)).foregroundStyle(Look.ink)
                 Text(text).font(.ui(15.5)).foregroundStyle(Look.quiet)
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(.white, in: .rect(cornerRadius: 22))
         .accessibilityElement(children: .combine)

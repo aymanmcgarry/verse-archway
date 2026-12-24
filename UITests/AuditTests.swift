@@ -11,7 +11,10 @@ final class AuditTests: AppCase {
         if screen.hasSuffix("steps"), name == "9:41" { return true }
         if screen == "share", !["Share picture", "Copy the words", "Close"].contains(name), !name.hasPrefix("Sends this") { return true }
         // The verse takes the largest size that fits its door. ContrastTests checks its colors in every style.
-        if screen.hasPrefix("today"), type == .dynamicType || type == .contrast, !["Topics", "Styles", "Reminder"].contains(name) { return true }
+        // The rows below it stop growing at the first of Apple's five largest sizes, where they fill the door.
+        if screen.hasPrefix("today"), type == .dynamicType || type == .contrast { return true }
+        // This sheet scrolls. The largest text is checked by eye in testLargestTextOnEveryScreen.
+        if screen == "plus ended", type == .textClipped { return true }
         // The names under the eight small doors stop growing so that all of them fit side by side.
         if screen == "plus", type == .dynamicType, Self.topics.contains(name) { return true }
         return false

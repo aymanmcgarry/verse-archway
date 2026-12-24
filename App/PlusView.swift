@@ -35,6 +35,7 @@ struct PlusView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
             .background(Color(hex: 0x120A4D).ignoresSafeArea())
+            .overlay(alignment: .top) { UnderClock(color: Color(hex: 0x120A4D)) }
             .toolbar(.hidden, for: .navigationBar)
         }
         .preferredColorScheme(.dark)
@@ -71,7 +72,7 @@ struct PlusView: View {
     @ViewBuilder private var buying: some View {
         VStack(spacing: 12) {
             VStack(spacing: 5) {
-                Text("Verse Archway Plus").font(.ui(18, .bold)).foregroundStyle(Look.gold)
+                Text("Verse Archway Plus").font(.ui(18, .bold)).foregroundStyle(Look.gold).multilineTextAlignment(.center)
                 Text("\(topics) topics, a new verse every 3 hours, \(styles)\u{00A0}styles and a daily reminder")
                     .font(.ui(16.5, .semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
             }
@@ -182,7 +183,7 @@ struct EndedView: View {
 
     private var message: some View {
         VStack(spacing: 12) {
-            Text("Plus has ended").font(.verse(28, bold: true, relativeTo: .title)).foregroundStyle(Look.ink)
+            Text("Plus has ended").font(.verse(28, bold: true, relativeTo: .title)).foregroundStyle(Look.ink).multilineTextAlignment(.center)
             Text(model.paymentFailed
                 ? "Apple could not take your payment. Your topic, style and reminder time are saved."
                 : "You’re back on the free daily verse. Your topic, style and reminder time are saved.")

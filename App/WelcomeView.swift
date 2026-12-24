@@ -4,6 +4,7 @@ import SwiftUI
 struct WelcomeView: View {
     @Environment(AppModel.self) private var model
     @State private var showsSteps = false
+    @Environment(\.dynamicTypeSize) private var textSize
     private let blue = Color(hex: 0x1A0C86)
 
     var body: some View {
@@ -18,21 +19,25 @@ struct WelcomeView: View {
                         ForEach(Bible.allCases, id: \.self) { bible in BibleCard(bible: bible, selected: model.choices.bible == bible) { model.choices.bible = bible } }
                         Button("Continue") { showsSteps = true }
                             .buttonStyle(MainButton(fill: Look.gold, text: Color(hex: 0x2A14B8))).padding(.top, 6)
-                        Text("Free to use. No account, no ads.").font(.ui(15)).foregroundStyle(.white).frame(maxWidth: .infinity)
+                        Text("Free to use. No account, no ads.").font(.ui(15)).foregroundStyle(.white).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal, 26).padding(.bottom, 12)
                     .frame(minHeight: g.size.height, alignment: .bottom)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .defaultScrollAnchor(.bottom)
+                .defaultScrollAnchor(textSize.isAccessibilitySize ? .top : .bottom)
             }
             .background(alignment: .top) {
-                Arches(style: .cobalt, top: 84, step: 34, opening: 112)
-                    .frame(height: 430)
-                    .overlay(alignment: .bottom) { LinearGradient(colors: [blue.opacity(0), blue], startPoint: .top, endPoint: .bottom).frame(height: 180) }
-                    .ignoresSafeArea()
+                // Very large text fills the page, and white words can't be read on the pale door.
+                if !textSize.isAccessibilitySize {
+                    Arches(style: .cobalt, top: 84, step: 34, opening: 112)
+                        .frame(height: 430)
+                        .overlay(alignment: .bottom) { LinearGradient(colors: [blue.opacity(0), blue], startPoint: .top, endPoint: .bottom).frame(height: 180) }
+                        .ignoresSafeArea()
+                }
             }
             .background(blue.ignoresSafeArea())
+            .overlay(alignment: .top) { if textSize.isAccessibilitySize { UnderClock(color: blue) } }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsSteps) {
                 StepsView(place: .lockScreen) { model.finishedWelcome() }

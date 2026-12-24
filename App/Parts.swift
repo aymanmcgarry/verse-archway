@@ -66,7 +66,7 @@ struct Row: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(title).font(.ui(17.5, .semibold)).foregroundStyle(Look.ink)
+            Text(title).font(.ui(17.5, .semibold)).foregroundStyle(Look.ink).multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if !value.isEmpty {
                 Text(value).font(.ui(15.5)).foregroundStyle(Look.quiet).multilineTextAlignment(.trailing)
@@ -115,6 +115,15 @@ struct Page<Content: View, Footer: View>: View {
 extension Page where Footer == EmptyView {
     init(title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.init(title: title, content: content, footer: { EmptyView() })
+    }
+}
+
+/// Keeps words that scroll up from running into the clock.
+struct UnderClock: View {
+    let color: Color
+
+    var body: some View {
+        Color.clear.frame(height: 0).frame(maxWidth: .infinity).background(color, ignoresSafeAreaEdges: .top)
     }
 }
 

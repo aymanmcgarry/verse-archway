@@ -224,13 +224,24 @@ final class AppModel {
 
     func listenForPurchases() async {
         // Renewals, refunds, family approvals and purchases on another device all arrive here.
+        // A plan can report its change in either list, so both are followed.
+        async let statuses: Void = listenForPlanChanges()
         for await result in Transaction.updates {
             if case .verified(let t) = result { await t.finish() }
-            await refreshPlus()
-            if plus.isActive, showsPlus {
-                grantWant()
-                showsPlus = false
-            }
+            await purchasesChanged()
+        }
+        await statuses
+    }
+
+    private func listenForPlanChanges() async {
+        for await _ in Product.SubscriptionInfo.Status.updates { await purchasesChanged() }
+    }
+
+    private func purchasesChanged() async {
+        await refreshPlus()
+        if plus.isActive, showsPlus {
+            grantWant()
+            showsPlus = false
         }
     }
 

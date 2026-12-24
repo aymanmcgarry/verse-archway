@@ -39,7 +39,9 @@ final class HabitTests: AppCase {
         tap("Topics"); shot("57-huge-topics"); tap("Forgiveness"); shot("58-huge-plus")
         app.swipeUp(); shot("59-huge-plus-end")
         XCTAssertTrue(button("Subscribe for").isHittable || button("Restore").isHittable, "The end of the page can be reached")
-        tap("Close")
+        app.swipeDown(); tap("Close")
+        open(["-reset", "-skipWelcome", "-wasPlus", "yearly"]); XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); shot("59b-huge-ended")
+        app.swipeUp(); XCTAssertTrue(button("Get Plus again").isHittable); shot("59c-huge-ended-end")
     }
 
     func testLongestVerse() {
@@ -63,7 +65,7 @@ final class HabitTests: AppCase {
     func testFeedbackAlwaysOpensSomething() {
         start("-reset", "-skipWelcome")
         tap("Settings"); tap("Send feedback")
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended, "Nothing opened"); shot("63-feedback")
+        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.mobilesafari").wait(for: .runningForeground, timeout: 30), "Nothing opened"); shot("63-feedback")
     }
 
     func testNothingToRestore() {

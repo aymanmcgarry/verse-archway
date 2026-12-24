@@ -157,7 +157,7 @@ struct ReminderView: View {
                         }
                     }
                 }
-                .tint(Look.accent).padding(.horizontal, 16).frame(minHeight: 64)
+                .tint(Look.accent).padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 64)
             }
             if explains {
                 VStack(alignment: .leading, spacing: 12) {

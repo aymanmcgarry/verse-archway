@@ -121,9 +121,14 @@ final class PlusTests: XCTestCase {
         try await waitFor(state, model)
         XCTAssertEqual(model.inForce.topic, .hope)
         XCTAssertFalse(model.showsEnded, "Switching is not an ending")
-        var running = 0
-        for await _ in Transaction.currentEntitlements { running += 1 }
-        XCTAssertEqual(running, 1)
+        var running: [String] = []
+        for _ in 0..<20 {
+            running = []
+            for await case .verified(let t) in Transaction.currentEntitlements { running.append("\(t.productID) upgraded: \(t.isUpgraded)") }
+            if running.count == 1 { break }
+            try await Task.sleep(for: .milliseconds(500))
+        }
+        XCTAssertEqual(running.count, 1, "\(running)")
     }
 
     func testFailedPaymentChangesNothing() async throws {
@@ -164,7 +169,9 @@ final class PlusTests: XCTestCase {
         XCTAssertNil(model.inForce.topic, "Nothing opens before the parent says yes")
         try session.approveAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
         for _ in 0..<40 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
-        XCTAssertEqual(model.plus, .monthly, "Opens by itself")
+        let itself = model.plus
+        await model.refreshPlus()
+        XCTAssertEqual(itself, .monthly, "Opens by itself. After looking again: \(model.plus)")
         XCTAssertEqual(model.inForce.topic, .love)
         XCTAssertFalse(model.showsPlus)
     }
@@ -195,7 +202,9 @@ final class PlusTests: XCTestCase {
         session.interruptedPurchasesEnabled = false
         try session.resolveIssueForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
         for _ in 0..<40 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
-        XCTAssertEqual(model.plus, .monthly)
+        let itself = model.plus
+        await model.refreshPlus()
+        XCTAssertEqual(itself, .monthly, "After looking again: \(model.plus)")
         XCTAssertEqual(session.allTransactions().filter { $0.state == .purchased }.count, 1, "Paid once")
     }
 
