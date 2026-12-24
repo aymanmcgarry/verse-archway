@@ -28,8 +28,8 @@ struct StepsView: View {
 }
 
 private struct Step<Picture: View>: View {
-    let title: String
-    let text: String
+    let title: LocalizedStringKey
+    let text: LocalizedStringKey
     @ViewBuilder let picture: Picture
 
     var body: some View {

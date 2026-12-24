@@ -28,11 +28,11 @@ struct SettingsView: View {
             CardGroup {
                 switch model.plus {
                 case .none:
-                    Button { model.openPlus() } label: { Row(title: "Get Plus", value: model.shop.monthly.map { "\($0.displayPrice) a month" } ?? "") }
+                    Button { model.openPlus() } label: { Row(title: "Get Plus", value: model.shop.monthly.map { String(localized: "\($0.displayPrice) a month") } ?? "") }
                 case .monthly:
-                    Row(title: "Plus", value: "Monthly plan", symbol: "checkmark")
+                    Row(title: "Plus", value: String(localized: "Monthly plan"), symbol: "checkmark")
                 case .yearly:
-                    Row(title: "Plus", value: "Yearly plan", symbol: "checkmark")
+                    Row(title: "Plus", value: String(localized: "Yearly plan"), symbol: "checkmark")
                 }
                 if model.plus.isActive || model.paymentFailed {
                     // Apple's own page: change between monthly and yearly, cancel, or fix a refused card.
@@ -72,7 +72,7 @@ struct PrivacyView: View {
         }
     }
 
-    private func part(_ title: String, _ text: String) -> some View {
+    private func part(_ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.ui(17.5, .bold)).foregroundStyle(Look.ink).accessibilityAddTraits(.isHeader)
             Text(text).font(.ui(16)).foregroundStyle(Look.quiet)

@@ -50,9 +50,9 @@ private struct TodayDoor: View {
                         .padding(.top, top + step * 3 + opening * 0.3)
                         .padding(.bottom, 12)
                     VStack(spacing: 0) {
-                        DoorRow(symbol: "text.alignleft", title: "Topics", value: choices.topic?.rawValue ?? "Daily verse", ink: c.ink) { path = [.topics] }
-                        DoorRow(symbol: "paintpalette", title: "Styles", value: choices.style.rawValue, ink: c.ink) { path = [.styles] }
-                        DoorRow(symbol: "bell", title: "Reminder", value: model.reminderIsOn ? ReminderView.time(choices.reminderMinutes) : "Off", ink: c.ink) { path = [.reminder] }
+                        DoorRow(symbol: "text.alignleft", title: "Topics", value: choices.topic?.name ?? String(localized: "Daily verse"), ink: c.ink) { path = [.topics] }
+                        DoorRow(symbol: "paintpalette", title: "Styles", value: choices.style.name, ink: c.ink) { path = [.styles] }
+                        DoorRow(symbol: "bell", title: "Reminder", value: model.reminderIsOn ? ReminderView.time(choices.reminderMinutes) : String(localized: "Off"), ink: c.ink) { path = [.reminder] }
                     }
                     .padding(.bottom, 8)
                 }
@@ -105,7 +105,7 @@ private struct VerseBlock: View {
 
 private struct DoorRow: View {
     let symbol: String
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let ink: Color
     let action: () -> Void

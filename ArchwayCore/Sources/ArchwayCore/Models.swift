@@ -3,20 +3,6 @@ import Foundation
 public enum Bible: String, CaseIterable, Codable, Sendable {
     case kingJames
     case worldEnglish
-
-    public var name: String {
-        switch self {
-        case .kingJames: "King James"
-        case .worldEnglish: "World English Bible"
-        }
-    }
-
-    public var note: String {
-        switch self {
-        case .kingJames: "The classic words"
-        case .worldEnglish: "The same verses in today’s English"
-        }
-    }
 }
 
 public struct Verse: Codable, Hashable, Identifiable, Sendable {

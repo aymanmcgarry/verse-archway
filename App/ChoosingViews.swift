@@ -12,7 +12,7 @@ struct TopicsView: View {
         Page(title: "Topics") {
             CardGroup {
                 Button { model.pick(topic: nil) } label: {
-                    Row(title: "Daily verse", value: "Free", symbol: choices.topic == nil ? "checkmark" : nil, last: true)
+                    Row(title: "Daily verse", value: String(localized: "Free"), symbol: choices.topic == nil ? "checkmark" : nil, last: true)
                 }
                 .accessibilityAddTraits(choices.topic == nil ? .isSelected : [])
             }
@@ -21,16 +21,16 @@ struct TopicsView: View {
                 ForEach(Topic.open(at: model.today)) { topic in
                     Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: !plus, selected: choices.topic == topic, isNew: topic == new) }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(topic == new ? "\(topic.rawValue), new" : topic.rawValue)
+                        .accessibilityLabel(topic == new ? String(localized: "\(topic.name), new") : topic.name)
                         .accessibilityHint(plus ? "" : "Part of Plus")
                         .accessibilityAddTraits(choices.topic == topic ? .isSelected : [])
                 }
             }
             CardGroup {
                 if !plus {
-                    Button { model.openPlus() } label: { Row(title: "New verse", value: "Once a day", symbol: "lock", last: true) }
+                    Button { model.openPlus() } label: { Row(title: "New verse", value: String(localized: "Once a day"), symbol: "lock", last: true) }
                 } else if choices.topic == nil {
-                    Row(title: "New verse", value: "Once a day", symbol: nil, last: true)
+                    Row(title: "New verse", value: String(localized: "Once a day"), symbol: nil, last: true)
                 } else {
                     Menu {
                         Picker("New verse", selection: Bindable(model).choices.everyThreeHours) {
@@ -38,7 +38,7 @@ struct TopicsView: View {
                             Text("Once a day").tag(false)
                         }
                     } label: {
-                        Row(title: "New verse", value: choices.everyThreeHours ? "Every 3 hours" : "Once a day", symbol: "chevron.up.chevron.down", last: true)
+                        Row(title: "New verse", value: choices.everyThreeHours ? String(localized: "Every 3 hours") : String(localized: "Once a day"), symbol: "chevron.up.chevron.down", last: true)
                     }
                 }
             }
@@ -73,7 +73,7 @@ private struct TopicTile: View {
                 }
                 .frame(height: 20)
                 Spacer(minLength: 0)
-                Text(topic.rawValue).font(.ui(17.5, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(topic.name).font(.ui(17.5, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .foregroundStyle(.white).padding(.horizontal, 14).padding(.vertical, 11)
         }
@@ -101,7 +101,7 @@ struct StylesView: View {
                                 .overlay(alignment: .topLeading) { if style == new { NewMark().padding(10) } }
                                 .overlay { if style == current { RoundedRectangle(cornerRadius: 23).strokeBorder(Look.accent, lineWidth: 3).padding(-6) } }
                             HStack(spacing: 6) {
-                                Text(style.isFree && !plus ? "\(style.rawValue) (free)" : style.rawValue).font(.ui(16.5, .semibold))
+                                Text(style.isFree && !plus ? String(localized: "\(style.name) (free)") : style.name).font(.ui(16.5, .semibold))
                                 if style == current {
                                     Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Look.accent)
                                 } else if !style.isFree, !plus {
@@ -112,7 +112,7 @@ struct StylesView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(style == new ? "\(style.rawValue), new" : style.rawValue)
+                    .accessibilityLabel(style == new ? String(localized: "\(style.name), new") : style.name)
                     .accessibilityHint(style.isFree || plus ? "" : "Part of Plus")
                     .accessibilityAddTraits(style == current ? .isSelected : [])
                 }

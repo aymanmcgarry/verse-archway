@@ -59,7 +59,7 @@ struct PlusView: View {
             ForEach(Topic.allCases.prefix(8)) { topic in
                 VStack(spacing: 8) {
                     Door(style: topic.style).frame(height: height)
-                    Text(topic.rawValue).font(.ui(13.5, .semibold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(topic.name).font(.ui(13.5, .semibold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -134,7 +134,7 @@ struct PlusView: View {
 
 private struct PriceCard: View {
     let price: String
-    let note: String
+    let note: LocalizedStringKey
     let selected: Bool
     let action: () -> Void
 

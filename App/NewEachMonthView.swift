@@ -16,7 +16,7 @@ struct NewEachMonthView: View {
         }
     }
 
-    private func group(_ title: String, _ items: [Addition]) -> some View {
+    private func group(_ title: LocalizedStringKey, _ items: [Addition]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.ui(17.5, .bold)).foregroundStyle(Look.ink).padding(.leading, 4).accessibilityAddTraits(.isHeader)
             CardGroup { ForEach(items) { AdditionRow(item: $0, last: $0.id == items.last?.id) } }
@@ -35,8 +35,8 @@ private struct AdditionRow: View {
                 .frame(width: 64, height: 64).clipShape(.rect(cornerRadius: 14)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.start().formatted(.dateTime.month(.wide).year())).font(.ui(14.5, .semibold)).foregroundStyle(Look.accent)
-                Text("\(item.topic.rawValue) topic").font(.ui(17.5, .semibold)).foregroundStyle(Look.ink)
-                Text("\(VerseLibrary.shared.count(of: item.topic)) verses, and the \(item.style.rawValue) style").font(.ui(15)).foregroundStyle(Look.quiet)
+                Text("\(item.topic.name) topic").font(.ui(17.5, .semibold)).foregroundStyle(Look.ink)
+                Text("\(VerseLibrary.shared.count(of: item.topic)) verses, and the \(item.style.name) style").font(.ui(15)).foregroundStyle(Look.quiet)
             }
             Spacer(minLength: 0)
         }

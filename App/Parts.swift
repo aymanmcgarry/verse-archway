@@ -32,7 +32,7 @@ struct QuietButton: ButtonStyle {
 
 struct RoundButton: View {
     let symbol: String
-    let label: String
+    let label: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
@@ -59,7 +59,7 @@ struct CardGroup<Content: View>: View {
 }
 
 struct Row: View {
-    let title: String
+    let title: LocalizedStringKey
     var value = ""
     var symbol: String? = "chevron.right"
     var last = false
@@ -89,7 +89,7 @@ struct Row: View {
 
 /// The lilac page behind every screen that opens from the main one. Scrolls when text is large.
 struct Page<Content: View, Footer: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
 
@@ -113,15 +113,15 @@ struct Page<Content: View, Footer: View>: View {
 }
 
 extension Page where Footer == EmptyView {
-    init(title: String, @ViewBuilder content: () -> Content) {
+    init(title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.init(title: title, content: content, footer: { EmptyView() })
     }
 }
 
 struct Note: View {
-    let text: String
+    let text: LocalizedStringKey
 
-    init(_ text: String) { self.text = text }
+    init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
         Text(text).font(.ui(15)).foregroundStyle(Look.quiet).multilineTextAlignment(.center)

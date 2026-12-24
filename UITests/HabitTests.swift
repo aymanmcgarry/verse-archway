@@ -48,6 +48,17 @@ final class HabitTests: AppCase {
         tap("Share"); shot("61-longest-share")
     }
 
+    /// The iPhone shows every translatable text twice. Text that stays single could not be translated,
+    /// and text that is cut off would not fit a longer language.
+    func testEveryTextCanBeTranslated() {
+        start("-reset", "-skipWelcome", "-NSDoubleLocalizedStrings", "YES"); shot("65-double-today")
+        tap("Topics Topics"); XCTAssertTrue(button("Peace Peace").waitForExistence(timeout: 8)); shot("66-double-topics")
+        tap("Peace Peace"); XCTAssertTrue(button("Open everything Open everything").waitForExistence(timeout: 10)); shot("67-double-plus")
+        tap("Close Close"); back()
+        tap("Styles Styles"); shot("68-double-styles"); back()
+        tap("Settings Settings"); XCTAssertTrue(button("New each month New each month").exists); shot("69-double-settings")
+    }
+
     func testNothingToRestore() {
         start("-reset", "-skipWelcome")
         tap("Settings"); tap("Restore purchase")
