@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds once, then runs each simulated phone's list of tests. Everything lands in out/.
-# IOS is 26 or 27. DEVICE limits it to one phone, ONLY to some tests.
+# IOS is 26 or 27. DEVICE limits it to the phones named, ONLY to some tests.
 set -uo pipefail
 [ "${DEVICE:-}" = all ] && DEVICE=""
 mkdir -p out
@@ -20,7 +20,7 @@ grep -E "warning:.*(deprecated|never)" out/build.log | grep -v StoreKitTest | so
 # phone <name> <model> <iOS version> <tests...>
 phone() {
   local name=$1 model=$2 version=$3; shift 3
-  [ -n "${DEVICE:-}" ] && [ "$DEVICE" != "$name" ] && return
+  [ -n "${DEVICE:-}" ] && [[ " $DEVICE " != *" $name "* ]] && return
   local sim; sim=$(xcrun simctl create "$name" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}") \
     || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; failed=1; return; }
   local log="out/$name.log" pick=()
@@ -48,7 +48,7 @@ if [ "$IOS" = 26 ]; then
   phone small "iPhone SE (3rd generation)" 26.2 UITests/RefusalTests $SCREENS
   phone oldest "iPhone 16" 18.6 UITests/RandomTapTests UITests/WalkTests
   # The App Store pictures, only when asked for by name.
-  [ "${DEVICE:-}" = store ] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
+  [[ " ${DEVICE:-} " == *" store "* ]] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
 else
   phone main "iPhone 17" 27.2 $FULL
   phone large "iPhone 18 Pro Max" 27.2 UITests/RefusalTests $SCREENS

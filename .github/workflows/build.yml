@@ -7,7 +7,7 @@ on:
         description: "26, 27 or both"
         default: "26"
       device:
-        description: "Only this phone, such as small. all runs every one. Names are in Tools/test.sh."
+        description: "Only these phones, such as small, or store small oldest. all runs every one. Names are in Tools/test.sh."
         default: main
       only:
         description: "Only these tests, such as UITests/WalkTests. Empty runs each phone's own list."
