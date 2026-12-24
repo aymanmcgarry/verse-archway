@@ -35,10 +35,7 @@ struct WelcomeView: View {
             .background(blue.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsSteps) {
-                StepsView(place: .lockScreen) {
-                    model.justFinishedWelcome = true
-                    model.choices.finishedWelcome = true
-                }
+                StepsView(place: .lockScreen) { model.finishedWelcome() }
             }
         }
         .preferredColorScheme(showsSteps ? .light : .dark)

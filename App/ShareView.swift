@@ -40,6 +40,7 @@ struct VersePicture: Transferable {
 }
 
 struct ShareView: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let content: VerseContent
     @State private var picture: VersePicture?
@@ -58,10 +59,12 @@ struct ShareView: View {
                 if let picture {
                     ShareLink(item: picture, preview: SharePreview(content.verse.ref, image: Image(uiImage: UIImage(data: picture.png) ?? UIImage()))) { Text("Share picture") }
                         .buttonStyle(MainButton())
+                        .simultaneousGesture(TapGesture().onEnded { model.didFinishSomething() })
                 }
                 Button(copied ? "Copied" : "Copy the words") {
                     UIPasteboard.general.string = "\(content.full)\n\(content.verse.ref) (\(content.bible.name))"
                     copied = true
+                    model.didFinishSomething()
                 }
                 .buttonStyle(QuietButton())
                 .sensoryFeedback(.success, trigger: copied)

@@ -23,7 +23,7 @@ final class HabitTests: AppCase {
         tap("Topics"); tap("Peace")
         XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 10)); shot("40-german-plus")
         start("-reset", "-skipWelcome", "-plus", "yearly", "-AppleLocale", "de_DE")
-        tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap(); _ = answerPermission("Allow")
+        tap("Reminder"); turnReminderOn(); _ = answerPermission("Allow")
         shot("41-german-reminder")
         XCTAssertEqual(app.pickerWheels.count, 2, "Hours and minutes, no AM or PM")
     }
@@ -77,7 +77,7 @@ final class HabitTests: AppCase {
 final class RefusalTests: AppCase {
     func testRefusedNotifications() throws {
         start("-reset", "-skipWelcome", "-plus", "yearly")
-        tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap()
+        tap("Reminder"); turnReminderOn()
         guard answerPermission("Don’t Allow") else { throw XCTSkip("This iPhone was asked before") }
         XCTAssertTrue(app.staticTexts["Notifications are off for Verse Archway"].waitForExistence(timeout: 8)); shot("18-refused")
         back()

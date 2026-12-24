@@ -1,4 +1,5 @@
 import ArchwayCore
+import StoreKit
 import SwiftUI
 
 enum Place: Hashable { case topics, styles, reminder, settings }
@@ -6,6 +7,7 @@ enum Place: Hashable { case topics, styles, reminder, settings }
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var phase
+    @Environment(\.requestReview) private var requestReview
     @State private var path: [Place] = []
     @State private var sharing = false
 
@@ -32,11 +34,24 @@ struct TodayView: View {
             guard phase == .active, await model.shouldShowPlusOnce() else { return }
             // Time to read the verse first. If the user is busy by then, it waits for another day.
             try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled, path.isEmpty, !sharing, !model.showsPlus, !model.showsEnded else { return }
+            guard !Task.isCancelled, path.isEmpty, !sharing, !model.interrupted, !model.showsEnded else { return }
             model.openPlus()
         }
+        .onChange(of: path) { if path.isEmpty { askForRating() } }
+        .onChange(of: sharing) { if !sharing { askForRating() } }
         // Light clock and battery on the door, dark ones on the lilac pages.
         .preferredColorScheme(path.isEmpty ? .dark : .light)
+    }
+}
+
+private extension TodayView {
+    /// Back on the verse after picking or sharing something. Apple decides whether its request really shows.
+    func askForRating() {
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard path.isEmpty, !sharing, phase == .active, model.shouldAskForRating() else { return }
+            requestReview()
+        }
     }
 }
 

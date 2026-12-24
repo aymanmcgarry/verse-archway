@@ -6,6 +6,8 @@ public struct ChoicesStore {
     private static let choicesKey = "choices"
     private static let plusKey = "plus"
     private static let sawPlusPageKey = "sawPlusPage"
+    private static let firstDayKey = "firstDay"
+    private static let askedForRatingKey = "askedForRating"
 
     public init(defaults: UserDefaults) { self.defaults = defaults }
 
@@ -27,5 +29,16 @@ public struct ChoicesStore {
     public var sawPlusPage: Bool {
         get { defaults.bool(forKey: Self.sawPlusPageKey) }
         nonmutating set { defaults.set(newValue, forKey: Self.sawPlusPageKey) }
+    }
+
+    /// When the welcome was finished.
+    public var firstDay: Date? {
+        get { defaults.object(forKey: Self.firstDayKey) as? Date }
+        nonmutating set { defaults.set(newValue, forKey: Self.firstDayKey) }
+    }
+
+    public var askedForRating: Date? {
+        get { defaults.object(forKey: Self.askedForRatingKey) as? Date }
+        nonmutating set { defaults.set(newValue, forKey: Self.askedForRatingKey) }
     }
 }

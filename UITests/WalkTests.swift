@@ -45,6 +45,13 @@ class AppCase: XCTestCase {
 
     func back() { app.navigationBars.buttons.firstMatch.tap() }
 
+    /// Turns the reminder on. The page explains the iPhone's question first, if it was never asked.
+    func turnReminderOn() {
+        app.switches.firstMatch.switches.firstMatch.tap()
+        let go = app.buttons["Continue"]
+        if go.waitForExistence(timeout: 3) { shot("16-reminder-explained"); go.tap() }
+    }
+
     func answerPermission(_ answer: String) -> Bool {
         let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons[answer]
         guard b.waitForExistence(timeout: 6) else { return false }
@@ -81,7 +88,7 @@ final class WalkTests: AppCase {
         shot("14-topic-on")
         tap("Done"); shot("14b-today-topic")
         tap("Styles"); tap("Olive"); shot("15-styles"); tap("Done"); shot("15c-today-olive")
-        tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap()
+        tap("Reminder"); turnReminderOn()
         _ = answerPermission("Allow")
         shot("17-reminder"); back()
         tap("Settings"); shot("10d-settings-plus")

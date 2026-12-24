@@ -136,6 +136,8 @@ struct StylesView: View {
 struct ReminderView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
+    /// True while the page explains the iPhone's question that comes next.
+    @State private var explains = false
 
     static func date(_ minutes: Int) -> Date {
         Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
@@ -147,7 +149,7 @@ struct ReminderView: View {
         let on = model.inForce.reminderOn, refused = on && model.remindersRefused
         Page(title: "Reminder") {
             CardGroup {
-                Toggle(isOn: Binding(get: { on && !refused }, set: { $0 ? turnOn() : turnOff() })) {
+                Toggle(isOn: Binding(get: { explains || on && !refused }, set: { $0 ? turnOn() : turnOff() })) {
                     HStack(spacing: 8) {
                         Text("Remind me daily").font(.ui(19, .semibold)).foregroundStyle(Look.ink)
                         if !model.plus.isActive {
@@ -157,7 +159,19 @@ struct ReminderView: View {
                 }
                 .tint(Look.accent).padding(.horizontal, 16).frame(minHeight: 64)
             }
-            if refused {
+            if explains {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("A verse at your time").font(.ui(20, .bold)).foregroundStyle(Look.ink)
+                    Text("Your iPhone will ask if Verse Archway may send notifications. The app sends one a day, with the verse in it.").font(.ui(16.5)).foregroundStyle(Look.quiet)
+                    Button("Continue") {
+                        explains = false
+                        Task { await model.turnReminderOn() }
+                    }
+                    .buttonStyle(MainButton())
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20).background(.white, in: .rect(cornerRadius: 22))
+            } else if refused {
                 VStack(alignment: .leading, spacing: 12) {
                     Image(systemName: "bell").font(.system(size: 20, weight: .semibold)).foregroundStyle(Color(hex: 0x8F3A00))
                         .frame(width: 44, height: 44).background(Color(hex: 0xFFE6CF), in: .circle).accessibilityHidden(true)
@@ -193,10 +207,13 @@ struct ReminderView: View {
 
     private func turnOn() {
         guard model.plus.isActive else { return model.openPlus(for: .reminder) }
-        Task { await model.turnReminderOn() }
+        Task {
+            if await model.reminderNeedsPermission() { explains = true } else { await model.turnReminderOn() }
+        }
     }
 
     private func turnOff() {
+        explains = false
         model.choices.reminderOn = false
     }
 }

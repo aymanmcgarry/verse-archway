@@ -202,6 +202,20 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    func testRatingRequestWaitsAndIsRare() {
+        let first = date(2027, 1, 1, 12), day = 86400.0
+        XCTAssertFalse(RatingRule.mayAsk(firstDay: nil, lastAsked: nil, now: first))
+        XCTAssertFalse(RatingRule.mayAsk(firstDay: first, lastAsked: nil, now: first))
+        XCTAssertFalse(RatingRule.mayAsk(firstDay: first, lastAsked: nil, now: first.addingTimeInterval(2.9 * day)))
+        let asked = first.addingTimeInterval(3 * day)
+        XCTAssertTrue(RatingRule.mayAsk(firstDay: first, lastAsked: nil, now: asked))
+        XCTAssertFalse(RatingRule.mayAsk(firstDay: first, lastAsked: asked, now: asked.addingTimeInterval(119 * day)))
+        XCTAssertTrue(RatingRule.mayAsk(firstDay: first, lastAsked: asked, now: asked.addingTimeInterval(120 * day)))
+        let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
+        ChoicesStore(defaults: d).firstDay = first; ChoicesStore(defaults: d).askedForRating = asked
+        XCTAssertEqual(ChoicesStore(defaults: d).firstDay, first); XCTAssertEqual(ChoicesStore(defaults: d).askedForRating, asked)
+    }
+
     /// The old one-time purchase was never sold. A phone that tested it goes back to free.
     func testOldOneTimePurchaseIsNotPlus() {
         let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!

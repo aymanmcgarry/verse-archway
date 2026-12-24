@@ -26,6 +26,10 @@ final class AppModel {
     }
 
     private(set) var plus: PlusState
+    /// Set when the user has just picked a topic or style, or shared a verse. Apple's rating request may follow.
+    private(set) var finishedSomething = false
+    /// True once the Plus page or the rating request has appeared, until the user leaves the app. Never both in one visit.
+    private(set) var interrupted = false
     var showsPlus = false
     var showsEnded = false
     /// True when Plus stopped because a card was refused, not because the plan was cancelled.
@@ -60,6 +64,9 @@ final class AppModel {
 
     var reminderIsOn: Bool { inForce.reminderOn && !remindersRefused }
 
+    /// True when the iPhone has never asked, so its question comes next.
+    func reminderNeedsPermission() async -> Bool { await Reminders.wasNeverAsked() }
+
     func turnReminderOn() async {
         remindersRefused = !(await Reminders.ask())
         // Saved even when refused, so the reminder starts once the user allows it in Settings.
@@ -67,6 +74,8 @@ final class AppModel {
     }
 
     func checkReminderPermission() async {
+        // A new iPhone brings back the user's choices, but not the permission. Off is then the honest answer.
+        if choices.reminderOn, await Reminders.wasNeverAsked() { choices.reminderOn = false }
         remindersRefused = choices.reminderOn ? await Reminders.isRefused() : false
     }
 
@@ -74,6 +83,7 @@ final class AppModel {
 
     func openPlus(for want: Want? = nil) {
         self.want = want
+        interrupted = true
         store.sawPlusPage = true
         showsPlus = true
     }
@@ -81,13 +91,40 @@ final class AppModel {
     /// The Plus page opens by itself once ever, after the verse has reached a widget and the user is back in the app.
     /// Not for anyone who has seen the page or has Plus, and not when the prices can't load.
     func shouldShowPlusOnce() async -> Bool {
-        guard !store.sawPlusPage, !justFinishedWelcome, await widgetIsAdded() else { return false }
+        guard !interrupted, !store.sawPlusPage, !justFinishedWelcome, await widgetIsAdded() else { return false }
         await refreshPlus()
         guard !plus.isActive else { return false }
         await shop.load()
         // Someone else may have started loading.
         for _ in 0..<50 where shop.isLoading { try? await Task.sleep(for: .milliseconds(100)) }
-        return shop.isReady && !store.sawPlusPage && !showsEnded
+        return shop.isReady && !store.sawPlusPage && !showsEnded && !interrupted
+    }
+
+    // MARK: Rating
+
+    func finishedWelcome() {
+        justFinishedWelcome = true
+        store.firstDay = store.firstDay ?? .now
+        choices.finishedWelcome = true
+    }
+
+    func didFinishSomething() { finishedSomething = true }
+
+    func startNewVisit() {
+        justFinishedWelcome = false
+        finishedSomething = false
+        interrupted = false
+    }
+
+    /// True at most once per visit, right after the user finished something. The caller then asks.
+    func shouldAskForRating(now: Date = .now) -> Bool {
+        guard finishedSomething else { return false }
+        finishedSomething = false
+        guard !interrupted, !showsPlus, !showsEnded,
+              RatingRule.mayAsk(firstDay: store.firstDay, lastAsked: store.askedForRating, now: now) else { return false }
+        interrupted = true
+        store.askedForRating = now
+        return true
     }
 
     private static func hasWidget() async -> Bool {
@@ -103,11 +140,13 @@ final class AppModel {
 
     func pick(topic: Topic?) {
         if let topic, !plus.isActive { return openPlus(for: .topic(topic)) }
+        if choices.topic != topic { didFinishSomething() }
         choices.topic = topic
     }
 
     func pick(style: ArchStyle) {
         if !style.isFree, !plus.isActive { return openPlus(for: .style(style)) }
+        if choices.style != style { didFinishSomething() }
         choices.style = style
     }
 

@@ -279,6 +279,29 @@ final class PlusTests: XCTestCase {
         shown = await payer.shouldShowPlusOnce(); XCTAssertFalse(shown, "Had Plus")
     }
 
+    func testRatingRequestOnlyAfterFinishingSomething() {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
+        let later = Date.now.addingTimeInterval(4 * 86400)
+        model.finishedWelcome(); model.didFinishSomething()
+        XCTAssertFalse(model.shouldAskForRating(), "Not on the first day")
+        XCTAssertFalse(model.shouldAskForRating(now: later), "Nothing was finished since")
+        model.startNewVisit(); model.pick(topic: .hope); model.showsPlus = false; model.didFinishSomething()
+        XCTAssertFalse(model.shouldAskForRating(now: later), "Not in the same visit as the Plus page")
+        model.startNewVisit(); model.didFinishSomething()
+        XCTAssertTrue(model.shouldAskForRating(now: later))
+        model.startNewVisit(); model.didFinishSomething()
+        XCTAssertFalse(model.shouldAskForRating(now: later.addingTimeInterval(86400)), "Not again the next day")
+    }
+
+    func testPlusPageStaysAwayAfterTheRatingRequest() async {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
+        model.widgetIsAdded = { true }
+        store.firstDay = .now.addingTimeInterval(-4 * 86400)
+        model.didFinishSomething()
+        XCTAssertTrue(model.shouldAskForRating())
+        let shown = await model.shouldShowPlusOnce(); XCTAssertFalse(shown)
+    }
+
     func testStoreOutOfReach() async throws {
         let model = AppModel(store: store)
         await model.shop.load()

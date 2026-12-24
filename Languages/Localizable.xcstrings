@@ -3197,6 +3197,52 @@
           }
         }
       }
+    },
+    "A verse at your time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un versículo a tu hora"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um versículo no seu horário"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "好きな時刻に聖句を"
+          }
+        }
+      }
+    },
+    "Your iPhone will ask if Verse Archway may send notifications. The app sends one a day, with the verse in it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu iPhone te preguntará si Verse Archway puede enviarte notificaciones. La app envía una al día, con el versículo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu iPhone vai perguntar se o Verse Archway pode enviar notificações. O app envia uma por dia, com o versículo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このあとiPhoneに、Verse Archwayからの通知を許可するかどうかの確認が表示されます。通知は1日1回、聖句をお届けします。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
