@@ -1,4 +1,5 @@
 import ArchwayCore
+import StoreKit
 import StoreKitTest
 import SwiftUI
 import XCTest
@@ -15,6 +16,22 @@ final class PlusTests: XCTestCase {
         session.disableDialogs = true
         session.clearTransactions()
         store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)
+        try await waitForTheTestStore()
+    }
+
+    private static var waited = false
+
+    /// On iOS 27 the simulated store may need a moment before it knows our plans.
+    private func waitForTheTestStore() async throws {
+        guard !Self.waited else { return }
+        Self.waited = true
+        for i in 0..<40 {
+            do {
+                if try await !Product.products(for: PlusProduct.all).isEmpty { return print("AUDIT| test store ready after \(i) tries") }
+                if i == 39 { print("AUDIT| test store: no plans and no error") }
+            } catch { if i == 39 { print("AUDIT| test store: \(error)") } }
+            try await Task.sleep(for: .milliseconds(500))
+        }
     }
 
     override func tearDown() async throws { session.clearTransactions() }

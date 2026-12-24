@@ -94,7 +94,7 @@ final class WalkTests: AppCase {
         tap("Styles"); tap("Olive"); shot("15-styles"); tap("Done"); shot("15c-today-olive")
         tap("Reminder"); turnReminderOn()
         _ = answerPermission("Allow")
-        shot("17-reminder"); back()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8), "The time can be picked"); shot("17-reminder"); back()
         tap("Settings"); shot("10d-settings-plus")
         XCTAssertFalse(app.buttons["Get Plus"].exists, "Selling stops after paying")
     }

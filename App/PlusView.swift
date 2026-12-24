@@ -25,12 +25,13 @@ struct PlusView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
                             RoundButton(symbol: "xmark", label: "Close") { dismiss() }
                         }
-                        doors(height: min(110, max(70, g.size.height * 0.13)))
+                        doors(height: g.size.width > 600 ? 190 : min(110, max(70, g.size.height * 0.13)))
                         Spacer(minLength: 0)
                         buying
                     }
                     .padding(.horizontal, 24).padding(.top, 6)
-                    .frame(minHeight: g.size.height)
+                    .frame(maxWidth: 620, minHeight: g.size.height)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }

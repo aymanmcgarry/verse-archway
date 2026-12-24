@@ -22,7 +22,7 @@ phone() {
   local name=$1 model=$2 version=$3; shift 3
   [ -n "${DEVICE:-}" ] && [[ " $DEVICE " != *" $name "* ]] && return
   local sim; sim=$(xcrun simctl create "$name" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}") \
-    || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; failed=1; return; }
+    || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; xcrun simctl list devicetypes | grep -i -- "$name" >> out/summary.txt; xcrun simctl list runtimes >> out/summary.txt; failed=1; return; }
   local log="out/$name.log" pick=()
   if [ "$name" = store ]; then
     xcrun simctl bootstatus "$sim" -b > /dev/null

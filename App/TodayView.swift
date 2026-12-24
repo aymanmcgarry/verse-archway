@@ -70,7 +70,7 @@ private struct TodayDoor: View {
             let w = g.size.width, step = w * 0.038, opening = w * 0.756, top: CGFloat = 19
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
-                    VerseBlock(content: content) { model.swapBible(at: date) }
+                    VerseBlock(content: content, scale: w > 600 ? 1.6 : 1) { model.swapBible(at: date) }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         .padding(.top, top + step * 3 + opening * 0.3)
                         .padding(.bottom, 12)
@@ -108,6 +108,8 @@ private struct TodayDoor: View {
 
 private struct VerseBlock: View {
     let content: VerseContent
+    /// Larger on an iPad, where the door is twice as wide.
+    let scale: CGFloat
     let swap: () -> Void
 
     var body: some View {
@@ -124,9 +126,9 @@ private struct VerseBlock: View {
         let c = ArchColors.of(content.style)
         return VStack(spacing: 4) {
             VStack(spacing: 14) {
-                Text(content.full).font(.verse(size, relativeTo: .title2)).lineSpacing(size * 0.08).foregroundStyle(c.ink)
+                Text(content.full).font(.verse(size * scale, relativeTo: .title2)).lineSpacing(size * scale * 0.08).foregroundStyle(c.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(content.verse.ref).font(.ui(16, .semibold)).foregroundStyle(c.accent)
+                Text(content.verse.ref).font(.ui(16 * min(scale, 1.25), .semibold)).foregroundStyle(c.accent)
             }
             .accessibilityElement(children: .combine)
             HStack(spacing: 2) {

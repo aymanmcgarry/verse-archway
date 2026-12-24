@@ -138,6 +138,8 @@ struct ReminderView: View {
     @Environment(\.openURL) private var openURL
     /// True while the page explains the iPhone's question that comes next.
     @State private var explains = false
+    /// True from the tap until the app knows the answer. Without it the switch would jump back, and iOS could count that as switching off.
+    @State private var isTurningOn = false
 
     static func date(_ minutes: Int) -> Date {
         Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
@@ -149,7 +151,7 @@ struct ReminderView: View {
         let on = model.inForce.reminderOn, refused = on && model.remindersRefused
         Page(title: "Reminder") {
             CardGroup {
-                Toggle(isOn: Binding(get: { explains || on && !refused }, set: { $0 ? turnOn() : turnOff() })) {
+                Toggle(isOn: Binding(get: { explains || isTurningOn || on && !refused }, set: { $0 ? turnOn() : turnOff() })) {
                     HStack(spacing: 8) {
                         Text("Remind me daily").font(.ui(19, .semibold)).foregroundStyle(Look.ink)
                         if !model.plus.isActive {
@@ -165,7 +167,7 @@ struct ReminderView: View {
                     Text("Your iPhone will ask if Verse Archway may send notifications. The app sends one a day, with the verse in it.").font(.ui(16.5)).foregroundStyle(Look.quiet)
                     Button("Continue") {
                         explains = false
-                        Task { await model.turnReminderOn() }
+                        ask()
                     }
                     .buttonStyle(MainButton())
                 }
@@ -207,8 +209,20 @@ struct ReminderView: View {
 
     private func turnOn() {
         guard model.plus.isActive else { return model.openPlus(for: .reminder) }
+        isTurningOn = true
         Task {
-            if await model.reminderNeedsPermission() { explains = true } else { await model.turnReminderOn() }
+            if await model.reminderNeedsPermission() {
+                explains = true
+                isTurningOn = false
+            } else { ask() }
+        }
+    }
+
+    private func ask() {
+        isTurningOn = true
+        Task {
+            await model.turnReminderOn()
+            isTurningOn = false
         }
     }
 
