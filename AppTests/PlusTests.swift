@@ -275,6 +275,27 @@ final class PictureTests: XCTestCase {
         add(a)
     }
 
+    /// In the Clear and Tinted looks the iPhone paints everything one color, so a painted background would
+    /// turn into a blank square.
+    func testClearAndTintedWidgetsPaintNoBackground() throws {
+        let c = VerseContent(verse: VerseLibrary.shared.all[0], bible: .kingJames, style: .coral)
+        let views: [(String, AnyView)] = [
+            ("small", AnyView(DoorVerse(content: c, large: false, fullColor: false).frame(width: 158, height: 158))),
+            ("medium", AnyView(MediumVerse(content: c, fullColor: false).frame(width: 338, height: 158))),
+            ("large", AnyView(DoorVerse(content: c, large: true, fullColor: false).frame(width: 338, height: 354))),
+        ]
+        for (name, view) in views {
+            let image = try XCTUnwrap(ImageRenderer(content: view).cgImage)
+            var alpha = [UInt8](repeating: 0, count: image.width * image.height)
+            let ctx = try XCTUnwrap(CGContext(data: &alpha, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width,
+                                              space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue))
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            let painted = Double(alpha.filter { $0 > 20 }.count) / Double(alpha.count)
+            XCTAssertGreaterThan(painted, 0.01, "\(name) shows no words")
+            XCTAssertLessThan(painted, 0.4, "\(name) paints a background")
+        }
+    }
+
     func testWidgetPictures() {
         let all = (1...366).map { day -> Verse in
             let d = Calendar.current.date(from: DateComponents(year: 2028, month: 1, day: day, hour: 12))!
