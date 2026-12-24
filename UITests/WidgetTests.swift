@@ -4,9 +4,10 @@ import XCTest
 /// Adds the real widgets to the simulator's Home Screen the way a person does.
 final class WidgetTests: AppCase {
     func testAddRealWidget() throws {
-        app.launchArguments = ["-reset", "-skipWelcome", "-newUser"]
+        app.launchArguments = ["-reset", "-newUser"]
         app.launch()
-        Thread.sleep(forTimeInterval: 2)
+        let opened = Date.now
+        tap("Continue"); Thread.sleep(forTimeInterval: 2)
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1.5)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)
@@ -26,6 +27,10 @@ final class WidgetTests: AppCase {
         home.swipeLeft(); Thread.sleep(forTimeInterval: 1.5); shot("w5-medium")
         let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).allElementsBoundByIndex.last
         put?.tap(); Thread.sleep(forTimeInterval: 2)
+        // A new person must get here within 2 minutes.
+        let seconds = Date.now.timeIntervalSince(opened)
+        print("AUDIT| first open to widget: \(Int(seconds)) seconds")
+        XCTAssertLessThan(seconds, 120)
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); shot("w6-home")
 
         // A paid style must reach the widget by itself, so the widget has to see the purchase too.

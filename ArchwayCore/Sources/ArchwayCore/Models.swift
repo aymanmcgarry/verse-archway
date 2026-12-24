@@ -91,6 +91,11 @@ public enum PlusState: String, Codable, Sendable {
 
 /// Everything the user can choose. Saved on the phone and shared with the widgets.
 public struct Choices: Codable, Equatable, Sendable {
+    /// The shape of the saved data. Raise it when a field changes its meaning, and turn older data into
+    /// the new shape in `init(from:)`. Data saved before the first release has no version.
+    public static let currentVersion = 1
+    public private(set) var version = Choices.currentVersion
+
     public var bible: Bible = .kingJames
     /// `nil` is the free daily verse.
     public var topic: Topic?

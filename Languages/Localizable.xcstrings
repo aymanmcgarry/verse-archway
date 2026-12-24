@@ -1266,6 +1266,29 @@
         }
       }
     },
+    "If you write to us": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si nos escribes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se você nos escrever"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "お問い合わせいただく場合"
+          }
+        }
+      }
+    },
     "Iris": {
       "extractionState": "manual",
       "localizations": {
@@ -1634,25 +1657,25 @@
         }
       }
     },
-    "Nothing you do in this app leaves your iPhone.": {
+    "Nothing you do in this app leaves your iPhone, unless you write to us.": {
       "extractionState": "manual",
       "localizations": {
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nada de lo que haces en esta app sale de tu iPhone."
+            "value": "Nada de lo que haces en esta app sale de tu iPhone, a menos que nos escribas."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nada do que você faz neste app sai do seu iPhone."
+            "value": "Nada do que você faz neste app sai do seu iPhone, a menos que você nos escreva."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "このアプリでの操作内容がiPhoneの外に出ることはありません。"
+            "value": "お問い合わせをいただく場合を除き、このアプリでの操作内容がiPhoneの外に出ることはありません。"
           }
         }
       }
@@ -2370,6 +2393,29 @@
         }
       }
     },
+    "Send feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enviar comentarios"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enviar comentários"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ご意見を送る"
+          }
+        }
+      }
+    },
     "Sends this picture, with the app’s name in small print.": {
       "extractionState": "manual",
       "localizations": {
@@ -2964,6 +3010,29 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "承認待ち"
+          }
+        }
+      }
+    },
+    "We get your email address and what you write, and use them only to answer you. The app adds only its name and version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recibimos tu correo electrónico y lo que escribas, y los usamos solo para responderte. La app agrega solo su nombre y su versión."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recebemos seu e-mail e o que você escrever, e os usamos só para responder a você. O app acrescenta apenas seu nome e sua versão."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "メールアドレスと本文を受け取り、返信のためだけに使います。アプリが追加するのは、アプリの名前とバージョンだけです。"
           }
         }
       }

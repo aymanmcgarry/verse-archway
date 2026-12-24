@@ -145,6 +145,26 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(DoorText.fit("Jesus wept.", opening: 120, height: 100, margin: 7, sizes: 7...17, width: width).size, 17)
     }
 
+    /// Exactly what version 1 saves. Never edit it: every later version of the app must still open it.
+    private let savedByVersion1 = #"{"version":1,"bible":"worldEnglish","topic":"Hope","everyThreeHours":false,"style":"Gold","reminderOn":true,"reminderMinutes":1290,"finishedWelcome":true}"#
+
+    func testOpensWhatVersion1Saved() throws {
+        let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
+        d.set(Data(savedByVersion1.utf8), forKey: "choices"); d.set("monthly", forKey: "plus"); d.set(true, forKey: "sawPlusPage")
+        let s = ChoicesStore(defaults: d), c = s.choices
+        XCTAssertEqual(c.bible, .worldEnglish); XCTAssertEqual(c.topic, .hope); XCTAssertFalse(c.everyThreeHours)
+        XCTAssertEqual(c.style, .gold); XCTAssertTrue(c.reminderOn); XCTAssertEqual(c.reminderMinutes, 1290)
+        XCTAssertTrue(c.finishedWelcome); XCTAssertEqual(s.plus, .monthly); XCTAssertTrue(s.sawPlusPage)
+
+        s.choices = c
+        let saved = try XCTUnwrap(JSONSerialization.jsonObject(with: d.data(forKey: "choices")!) as? [String: Any])
+        XCTAssertEqual(saved["version"] as? Int, Choices.currentVersion)
+        if Choices.currentVersion == 1 {
+            let first = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(savedByVersion1.utf8)) as? [String: Any])
+            XCTAssertEqual(Set(saved.keys), Set(first.keys), "The saved data changed. Raise the version and add a test like this one.")
+        }
+    }
+
     func testDamagedSettingsFallBackSafely() {
         let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
         let s = ChoicesStore(defaults: d)

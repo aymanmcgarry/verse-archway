@@ -7,10 +7,18 @@ enum Links {
     static let terms = URL(string: "https://jobcatcherapp.com/terms")!
     /// Answers to common questions, and how to write to us.
     static let help = URL(string: "https://jobcatcherapp.com/support/verse-archway")!
+    /// Opens an email with only the app's name and version filled in.
+    static let feedback: URL = {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        var mail = URLComponents(string: "mailto:inquiries@jobcatcherapp.com")!
+        mail.queryItems = [URLQueryItem(name: "subject", value: "Verse Archway \(version)")]
+        return mail.url!
+    }()
 }
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @State private var managesPlan = false
     @State private var restored: Bool?
 
@@ -42,11 +50,15 @@ struct SettingsView: View {
                 Button { Task { restored = await model.restore() } } label: { Row(title: "Restore purchase", symbol: nil, last: true) }
             }
             CardGroup {
+                Button {
+                    // Without an email app, our help page has another way to write.
+                    openURL(Links.feedback) { opened in if !opened { openURL(Links.help) } }
+                } label: { Row(title: "Send feedback") }
                 NavigationLink { PrivacyView() } label: { Row(title: "Privacy policy") }
                 Link(destination: Links.terms) { Row(title: "Terms") }
                 Link(destination: Links.help) { Row(title: "Help and contact", last: true) }
             }
-            Note("Nothing you do in this app leaves your iPhone.")
+            Note("Nothing you do in this app leaves your iPhone, unless you write to us.")
         }
         .buttonStyle(.plain)
         .manageSubscriptionsSheet(isPresented: $managesPlan)
@@ -65,6 +77,7 @@ struct PrivacyView: View {
                 part("What stays on your iPhone", "Your Bible, topic, style and reminder time are saved on your iPhone so the app and its widgets can use them. Deleting the app deletes them.")
                 part("Payments", "Apple handles every payment. We never see your name, card or Apple Account.")
                 part("Reminders", "Your iPhone creates the reminders itself. They are not sent from a server.")
+                part("If you write to us", "We get your email address and what you write, and use them only to answer you. The app adds only its name and version.")
                 part("Bible text", "The verses are from the King James Version and the World English Bible. Both are in the public domain in the United States.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)

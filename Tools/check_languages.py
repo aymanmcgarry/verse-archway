@@ -37,7 +37,7 @@ for path in FILES:
 
 catalog = json.loads((ROOT / "Languages/Localizable.xcstrings").read_text(encoding="utf-8"))["strings"]
 # Texts that are not for reading: symbols, file names, saved keys, fonts, web links and lone blanks.
-CODE = re.compile(r"^(|[a-z0-9.%@_-]+|https?:.*|[\w.-]+\.(png|ttf)|Figtree-\w+|Newsreader-\w+|group\.\S+|app\.\S+|[\s%@()\\n]+|%lld|day%@|Verse\.png|\W*)$")
+CODE = re.compile(r"^(|CFBundle\w+|mailto:.*|Verse Archway %@|[a-z0-9.%@_-]+|https?:.*|[\w.-]+\.(png|ttf)|Figtree-\w+|Newsreader-\w+|group\.\S+|app\.\S+|[\s%@()\\n]+|%lld|day%@|Verse\.png|\W*)$")
 for text in sorted(in_code):
     if text not in catalog and not (CODE.match(text) and text not in ("a month", "a year")):
         problems.append(f"no translation: {text}")

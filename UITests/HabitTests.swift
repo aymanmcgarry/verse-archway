@@ -59,6 +59,13 @@ final class HabitTests: AppCase {
         tap("Settings Settings"); XCTAssertTrue(button("New each month New each month").exists); shot("69-double-settings")
     }
 
+    /// The simulator has no email app, so this must end on our help page.
+    func testFeedbackAlwaysOpensSomething() {
+        start("-reset", "-skipWelcome")
+        tap("Settings"); tap("Send feedback")
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended, "Nothing opened"); shot("63-feedback")
+    }
+
     func testNothingToRestore() {
         start("-reset", "-skipWelcome")
         tap("Settings"); tap("Restore purchase")
