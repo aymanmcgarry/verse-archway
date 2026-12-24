@@ -12,7 +12,7 @@ struct NewEachMonthView: View {
             if !coming.isEmpty { group("Coming", coming) }
             Note(coming.isEmpty
                 ? "The next months arrive with an app update."
-                : "Part of Plus. Each one opens on the first day of its month and stays.")
+                : "Part of Plus. Each one opens on the first day of its month and stays in Plus.")
         }
     }
 

@@ -53,13 +53,13 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ hoy. Se renueva cada mes hasta que canceles. El versículo diario sigue siendo gratis."
+            "value": "%@ hoy. Se renueva automáticamente cada mes hasta que canceles. El versículo diario sigue siendo gratis."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ hoje. A assinatura renova todo mês até você cancelar. O versículo do dia continua grátis."
+            "value": "%@ hoje. A assinatura é renovada automaticamente todo mês até você cancelar. O versículo do dia continua grátis."
           }
         },
         "ja": {
@@ -76,13 +76,13 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ hoy. Se renueva cada año hasta que canceles. El versículo diario sigue siendo gratis."
+            "value": "%@ hoy. Se renueva automáticamente cada año hasta que canceles. El versículo diario sigue siendo gratis."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@ hoje. A assinatura renova todo ano até você cancelar. O versículo do dia continua grátis."
+            "value": "%@ hoje. A assinatura é renovada automaticamente todo ano até você cancelar. O versículo do dia continua grátis."
           }
         },
         "ja": {
@@ -421,13 +421,13 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Un versículo para lo que vives"
+            "value": "Un versículo para lo que estás viviendo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Um versículo para o que você vive"
+            "value": "Um versículo para o que você está vivendo"
           }
         },
         "ja": {
@@ -513,19 +513,19 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Apple no pudo cobrar tu pago. Tu tema, tu estilo y la hora de tu recordatorio siguen guardados."
+            "value": "Apple no pudo procesar tu pago. Tu tema, tu estilo y la hora de tu recordatorio siguen guardados."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "A Apple não conseguiu cobrar o pagamento. Seu tema, seu estilo e o horário do lembrete continuam salvos."
+            "value": "A Apple não conseguiu processar o pagamento. Seu tema, seu estilo e o horário do lembrete continuam salvos."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Appleでお支払いを処理できませんでした。テーマ、スタイル、リマインダーの時刻は保存されています。"
+            "value": "Appleがお支払いを処理できませんでした。テーマ、スタイル、リマインダーの時刻は保存されています。"
           }
         }
       }
@@ -881,7 +881,7 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hazlo en la pantalla de inicio, hasta que las apps se muevan."
+            "value": "En la pantalla de inicio, mantén presionado hasta que las apps empiecen a moverse."
           }
         },
         "pt-BR": {
@@ -1117,7 +1117,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Granada"
+            "value": "Grená"
           }
         },
         "ja": {
@@ -1847,13 +1847,13 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Una notificación al día con el versículo. Nada más, nunca."
+            "value": "Una notificación al día con el versículo. Y nada más."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Uma notificação por dia com o versículo. Nada além disso, nunca."
+            "value": "Uma notificação por dia com o versículo. E nada mais."
           }
         },
         "ja": {
@@ -1933,25 +1933,25 @@
         }
       }
     },
-    "Part of Plus. Each one opens on the first day of its month and stays.": {
+    "Part of Plus. Each one opens on the first day of its month and stays in Plus.": {
       "extractionState": "manual",
       "localizations": {
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Incluido en Plus. Cada novedad se abre el primer día de su mes y se queda."
+            "value": "Incluido en Plus. Cada novedad está disponible desde el primer día de su mes y mientras tengas Plus."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Incluído no Plus. Cada novidade abre no primeiro dia do seu mês e continua disponível."
+            "value": "Incluído no Plus. Cada novidade é liberada no primeiro dia do mês dela e fica disponível enquanto você assinar o Plus."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Plusに含まれます。それぞれの月の1日から使えるようになり、その後もずっと使えます。"
+            "value": "Plusに含まれます。それぞれの月の1日から追加され、Plusの登録中はいつでも使えます。"
           }
         }
       }
@@ -2100,13 +2100,13 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Plus se abre solo cuando se aprueba la compra."
+            "value": "Plus se activará automáticamente cuando se apruebe la compra."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "O Plus abre sozinho quando a compra for aprovada."
+            "value": "O Plus será ativado automaticamente quando a compra for aprovada."
           }
         },
         "ja": {
@@ -2422,13 +2422,13 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Envía esta imagen, con el nombre de la app en letra pequeña."
+            "value": "Se enviará esta imagen, con el nombre de la app en letra pequeña."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Envia esta imagem, com o nome do app em letras pequenas."
+            "value": "Esta imagem será enviada com o nome do app em letras pequenas."
           }
         },
         "ja": {
@@ -2537,7 +2537,7 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Fuerza"
+            "value": "Fortaleza"
           }
         },
         "pt-BR": {
@@ -2664,7 +2664,7 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "横長のものをタップし、「完了」をタップします。"
+            "value": "横長のウィジェットをタップし、「完了」をタップします。"
           }
         }
       }
@@ -2744,19 +2744,19 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Los próximos meses llegarán con una actualización de la app."
+            "value": "Las novedades de los próximos meses llegarán con una actualización de la app."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Os próximos meses chegam com uma atualização do app."
+            "value": "As novidades dos próximos meses chegarão com uma atualização do app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "その先の月の分は、アプリのアップデートで届きます。"
+            "value": "それ以降の月に追加されるテーマとスタイルは、アプリのアップデートで届きます。"
           }
         }
       }
@@ -2813,7 +2813,7 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Los versículos son de la Reina-Valera 1909 y de la Santa Biblia libre Latinoamericano. Ambas son de dominio público."
+            "value": "Los versículos son de la Reina-Valera 1909 y de la “Santa Biblia libre Latinoamericano”. Ambas son de dominio público."
           }
         },
         "pt-BR": {
@@ -3020,13 +3020,13 @@
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Recibimos tu correo electrónico y lo que escribas, y los usamos solo para responderte. La app agrega solo su nombre y su versión."
+            "value": "Recibimos tu dirección de correo y lo que escribas, y los usamos solo para responderte. La app solo agrega el nombre y la versión de la app."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Recebemos seu e-mail e o que você escrever, e os usamos só para responder a você. O app acrescenta apenas seu nome e sua versão."
+            "value": "Recebemos seu e-mail e o que você escrever, e os usamos só para responder a você. O app acrescenta apenas o nome e a versão do próprio app."
           }
         },
         "ja": {
@@ -3187,7 +3187,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nada foi cobrado. O versículo do dia grátis continua funcionando."
+            "value": "Nada foi cobrado. O versículo do dia gratuito continua funcionando."
           }
         },
         "ja": {
@@ -3279,7 +3279,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Você voltou ao versículo do dia grátis. Seu tema, seu estilo e o horário do lembrete continuam salvos."
+            "value": "Você voltou ao versículo do dia gratuito. Seu tema, seu estilo e o horário do lembrete continuam salvos."
           }
         },
         "ja": {
@@ -3308,7 +3308,7 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "1か月"
+            "value": "／月"
           }
         }
       }
@@ -3331,7 +3331,7 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "1年"
+            "value": "／年"
           }
         }
       }
