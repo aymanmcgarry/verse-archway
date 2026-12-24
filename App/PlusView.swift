@@ -72,14 +72,16 @@ struct PlusView: View {
             if let yearly = model.shop.yearly, let once = model.shop.once {
                 HStack(spacing: 12) {
                     PriceCard(price: yearly.displayPrice, note: "a year", selected: !choseOnce) { choseOnce = false }
-                    PriceCard(price: once.displayPrice, note: "once, yours to keep", selected: choseOnce) { choseOnce = true }
+                    PriceCard(price: once.displayPrice, note: "once, never expires", selected: choseOnce) { choseOnce = true }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Button { buy() } label: {
                     if isBuying { ProgressView().tint(Color(hex: 0x2A14B8)) } else { Text("Open everything") }
                 }
                 .buttonStyle(MainButton(fill: .white, text: Color(hex: 0x2A14B8))).disabled(isBuying)
-                Text((choseOnce ? "Charged once. Nothing renews." : "Charged today, then yearly until you cancel.") + "\nThe daily verse stays free.")
+                Text(choseOnce
+                    ? "One payment, nothing renews. You get a license to use Plus under the Terms below."
+                    : "\(yearly.displayPrice) today, then \(yearly.displayPrice) every year until you cancel. The daily verse stays free.")
                     .font(.ui(14)).foregroundStyle(.white).multilineTextAlignment(.center)
             } else if model.shop.isLoading {
                 ProgressView().tint(.white).frame(height: 160)

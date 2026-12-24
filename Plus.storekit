@@ -4,7 +4,7 @@
   "products" : [
     {
       "displayPrice" : "39.99", "familyShareable" : false, "internalID" : "6700000002",
-      "localizations" : [ { "description" : "All topics, styles and the reminder, yours to keep", "displayName" : "Verse Archway Plus", "locale" : "en_US" } ],
+      "localizations" : [ { "description" : "All topics, styles and the reminder. Never expires", "displayName" : "Verse Archway Plus", "locale" : "en_US" } ],
       "productID" : "app.versearchway.plus.once", "referenceName" : "Plus once", "type" : "NonConsumable"
     }
   ],

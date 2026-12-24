@@ -38,11 +38,15 @@ struct SettingsView: View {
                         Button { keepForGood(once) } label: { Row(title: "Pay once instead", value: once.displayPrice, last: true) }
                     }
                 case .lifetime:
-                    Row(title: "Plus", value: "Yours to keep", symbol: "checkmark", last: true)
+                    Row(title: "Plus", value: "Never expires", symbol: "checkmark", last: true)
                 }
             }
+            if model.plus == .yearly, model.shop.once != nil {
+                Note("Paying once gives you a license to use Plus under the Terms below. It never expires.")
+            }
             CardGroup {
-                NavigationLink { PrivacyView() } label: { Row(title: "Privacy policy", last: Links.contact == nil) }
+                NavigationLink { PrivacyView() } label: { Row(title: "Privacy policy") }
+                Link(destination: Links.terms) { Row(title: "Terms", last: Links.contact == nil) }
                 if let contact = Links.contact { Link(destination: contact) { Row(title: "Contact us", last: true) } }
             }
             Note("Nothing you do in this app leaves your iPhone.")
@@ -53,7 +57,7 @@ struct SettingsView: View {
         } message: {
             Text(restored == true ? "Everything is open again." : "There is no active Plus on this Apple Account.")
         }
-        .alert("Plus is yours to keep", isPresented: $boughtOnce) {
+        .alert("Plus never expires now", isPresented: $boughtOnce) {
             Button("Cancel yearly plan") { managesPlan = true }
             Button("Later", role: .cancel) {}
         } message: {
