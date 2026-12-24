@@ -13,7 +13,8 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 25
-    env: { DEVICE: "platform=iOS Simulator,name=iPhone 17,OS=latest", ONLY: "${{ inputs.only }}" }
+    # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
+    env: { DEVICE: "platform=iOS Simulator,name=iPhone 17,OS=26.2", ONLY: "${{ inputs.only }}" }
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
