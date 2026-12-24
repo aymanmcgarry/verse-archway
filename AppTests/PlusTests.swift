@@ -129,6 +129,7 @@ final class DoorTests: XCTestCase {
     }
 }
 
+@MainActor
 final class PictureTests: XCTestCase {
     private func keep(_ name: String, _ view: some View) {
         let r = ImageRenderer(content: view)
