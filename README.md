@@ -21,3 +21,7 @@ A daily Bible verse on the iPhone Lock Screen and Home Screen. iOS 18 and later,
 
 ## New each month
 `Addition.swift` lists the topic and style that open on the first of each month. Every one is already in the app and shown on the "New each month" page. Each app update adds the next months.
+
+## Other languages
+
+Spanish, Portuguese and Japanese are translated but not in the app. See [Languages](Languages/README.md).
