@@ -40,34 +40,84 @@ struct MediumVerse: View {
     }
 }
 
+/// A verse whose lines follow the arch. Fills the lit opening from its top edge down.
+struct VerseInDoor: View {
+    let text: String
+    let opening: CGFloat
+    let height: CGFloat
+    let margin: CGFloat
+    let sizes: ClosedRange<CGFloat>
+    var bold = false
+    let ink: Color
+
+    static func fit(_ text: String, opening: CGFloat, height: CGFloat, margin: CGFloat, sizes: ClosedRange<CGFloat>, bold: Bool) -> DoorText {
+        let font = UIFont(name: bold ? "Newsreader-SemiBold" : "Newsreader-Medium", size: 100) ?? .systemFont(ofSize: 100)
+        return DoorText.fit(text, opening: opening, height: height, margin: margin, sizes: Double(sizes.lowerBound)...Double(sizes.upperBound)) {
+            ($0 as NSString).size(withAttributes: [.font: font]).width / 100
+        }
+    }
+
+    var body: some View {
+        let t = Self.fit(text, opening: opening, height: height, margin: margin, sizes: sizes, bold: bold)
+        VStack(spacing: 0) {
+            ForEach(Array(t.lines.enumerated()), id: \.offset) { _, line in
+                Text(verbatim: line).font(.custom(bold ? "Newsreader-SemiBold" : "Newsreader-Medium", fixedSize: t.size))
+                    .lineLimit(1).minimumScaleFactor(0.8).frame(height: t.lineHeight)
+            }
+        }
+        .foregroundStyle(ink)
+        .frame(width: opening - margin)
+        .padding(.top, t.top)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+    }
+}
+
 /// The verse inside the door. Small and large.
 struct DoorVerse: View {
     let content: VerseContent
     let large: Bool
     var fullColor = true
 
+    /// Where things sit in a widget of this size. The tests use it to check every verse.
+    struct Plan {
+        let step, top, opening, text, margin: CGFloat
+        let sizes: ClosedRange<CGFloat>
+        var apex: CGFloat { top + step * 3 }
+
+        init(_ size: CGSize, large: Bool) {
+            step = size.width * (large ? 0.045 : 0.038)
+            top = size.height * (large ? 0.05 : 0.038)
+            opening = size.width * (large ? 0.7 : 0.76)
+            text = size.height - top - step * 3 - (large ? 48 : 27)
+            margin = large ? 15 : 7
+            sizes = large ? 14...23 : 9...17
+        }
+    }
+
     var body: some View {
         let c = ArchColors.of(content.style)
         GeometryReader { g in
-            let w = g.size.width, h = g.size.height
-            let step = large ? w * 0.045 : w * 0.038
-            let top = large ? h * 0.05 : h * 0.038
-            let opening = large ? w * 0.7 : w * 0.76
-            ZStack {
-                if fullColor { Arches(style: content.style, top: top, step: step, opening: opening) }
-                VStack(spacing: large ? 12 : 5) {
-                    Text(large ? content.full : content.short)
-                        .font(.verse(large ? 23 : 17, bold: !large)).lineSpacing(large ? 1 : -1).minimumScaleFactor(0.5)
-                        .foregroundStyle(fullColor ? c.ink : .white)
-                    Text(content.verse.ref).font(.ui(large ? 14 : 11.5, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
-                        .foregroundStyle(fullColor ? c.accent : .white).widgetAccentable()
+            if fullColor {
+                let p = Plan(g.size, large: large)
+                ZStack(alignment: .top) {
+                    Arches(style: content.style, top: p.top, step: p.step, opening: p.opening)
+                    VStack(spacing: large ? 8 : 3) {
+                        VerseInDoor(text: large ? content.full : content.short, opening: p.opening, height: p.text, margin: p.margin, sizes: p.sizes, bold: !large, ink: c.ink)
+                        Text(content.verse.ref).font(.ui(large ? 14 : 11.5, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                            .foregroundStyle(c.accent).frame(width: p.opening - 2 * p.margin)
+                    }
+                    .padding(.top, p.apex)
                 }
-                .multilineTextAlignment(.center)
-                .frame(width: fullColor ? opening - (large ? 34 : 14) : w - 28)
-                .padding(.top, fullColor ? top + step * 3 + opening * (large ? 0.14 : 0.16) : 14)
-                .padding(.bottom, large ? 20 : 9)
+            } else {
+                VStack(spacing: large ? 12 : 5) {
+                    Text(large ? content.full : content.short).font(.verse(large ? 23 : 17, bold: !large)).minimumScaleFactor(0.5)
+                    Text(content.verse.ref).font(.ui(large ? 14 : 11.5, .semibold)).lineLimit(1).minimumScaleFactor(0.75).widgetAccentable()
+                }
+                .foregroundStyle(.white).multilineTextAlignment(.center)
+                .padding(14)
+                .frame(width: g.size.width, height: g.size.height)
             }
-            .frame(width: w, height: h)
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

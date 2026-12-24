@@ -128,4 +128,17 @@ final class CoreTests: XCTestCase {
         ch.reminderOn = false
         XCTAssertTrue(ReminderPlan.items(from: now, choices: ch, calendar: c).isEmpty)
     }
+
+    func testLinesFollowTheArch() {
+        let width: (String) -> Double = { Double($0.count) * 0.5 }
+        let text = "From the rising of the sun unto the going down of the same the LORD’S name is to be praised."
+        let t = DoorText.fit(text, opening: 120, height: 100, margin: 7, sizes: 7...17, width: width)
+        XCTAssertEqual(t.lines.joined(separator: " "), text)
+        XCTAssertGreaterThan(t.size, 9)
+        for (i, line) in t.lines.enumerated() {
+            let room = DoorText.room(at: t.top + (Double(i) + 0.15) * t.lineHeight, opening: 120, margin: 7)
+            XCTAssertLessThanOrEqual(width(line) * t.size, room + 0.001)
+        }
+        XCTAssertEqual(DoorText.fit("Jesus wept.", opening: 120, height: 100, margin: 7, sizes: 7...17, width: width).size, 17)
+    }
 }

@@ -100,6 +100,35 @@ final class PlusTests: XCTestCase {
 
 /// Draws the widgets at their real sizes so they can be looked at.
 @MainActor
+/// Checks every verse, in both Bibles, against the curve of the arch.
+final class DoorTests: XCTestCase {
+    private func check(_ text: String, _ opening: CGFloat, _ height: CGFloat, _ margin: CGFloat, _ sizes: ClosedRange<CGFloat>, bold: Bool, smallest: Double, _ place: String) {
+        let t = VerseInDoor.fit(text, opening: opening, height: height, margin: margin, sizes: sizes, bold: bold)
+        let font = UIFont(name: bold ? "Newsreader-SemiBold" : "Newsreader-Medium", size: t.size)!
+        XCTAssertEqual(t.lines.joined(separator: " "), text, place)
+        XCTAssertGreaterThanOrEqual(t.size, smallest, "\(place): \(text)")
+        XCTAssertLessThanOrEqual(t.top + Double(t.lines.count) * t.lineHeight, height + 0.01, place)
+        for (i, line) in t.lines.enumerated() {
+            let depth = t.top + (Double(i) + 0.15) * t.lineHeight
+            let room = DoorText.room(at: depth, opening: opening, margin: margin * 0.8)
+            XCTAssertLessThanOrEqual((line as NSString).size(withAttributes: [.font: font]).width, room, "\(place): \(line)")
+        }
+    }
+
+    func testNoVerseTouchesTheArch() {
+        let smallPhone = DoorVerse.Plan(CGSize(width: 141, height: 141), large: false)
+        let smallPhoneLarge = DoorVerse.Plan(CGSize(width: 292, height: 311), large: true)
+        for verse in VerseLibrary.shared.all {
+            for bible in Bible.allCases {
+                let p = smallPhone, q = smallPhoneLarge
+                check(verse.short(bible), p.opening, p.text, p.margin, p.sizes, bold: true, smallest: 10.5, "small")
+                check(verse.text(bible), q.opening, q.text, q.margin, q.sizes, bold: false, smallest: 15, "large")
+                check(verse.text(bible), ShareCard.opening, ShareCard.textHeight, ShareCard.margin, ShareCard.sizes, bold: false, smallest: 18, "share")
+            }
+        }
+    }
+}
+
 final class PictureTests: XCTestCase {
     private func keep(_ name: String, _ view: some View) {
         let r = ImageRenderer(content: view)

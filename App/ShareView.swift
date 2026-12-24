@@ -5,21 +5,19 @@ import UniformTypeIdentifiers
 
 /// The square picture that is sent.
 struct ShareCard: View {
+    static let opening: CGFloat = 248, textHeight: CGFloat = 228, margin: CGFloat = 16, sizes: ClosedRange<CGFloat> = 15...27
     let content: VerseContent
 
     var body: some View {
         let c = ArchColors.of(content.style)
         ZStack(alignment: .top) {
-            Arches(style: content.style, top: 14, step: 16, opening: 248)
-            VStack(spacing: 10) {
-                Text(content.full.count <= 130 ? content.full : content.short)
-                    .font(.custom("Newsreader-Medium", fixedSize: 27)).minimumScaleFactor(0.5).foregroundStyle(c.ink)
+            Arches(style: content.style, top: 14, step: 16, opening: Self.opening)
+            VStack(spacing: 8) {
+                VerseInDoor(text: content.full, opening: Self.opening, height: Self.textHeight, margin: Self.margin, sizes: Self.sizes, ink: c.ink)
                 Text(content.verse.ref).font(.custom("Figtree-SemiBold", fixedSize: 16)).foregroundStyle(c.accent)
-                Text("Verse Archway").font(.custom("Figtree-SemiBold", fixedSize: 12.5)).foregroundStyle(c.ink.opacity(0.75)).padding(.top, 6)
+                Text("Verse Archway").font(.custom("Figtree-SemiBold", fixedSize: 12.5)).foregroundStyle(c.ink.opacity(0.75)).padding(.top, 2)
             }
-            .multilineTextAlignment(.center)
-            .frame(width: 202, height: 238)
-            .padding(.top, 104)
+            .padding(.top, 62)
         }
         .frame(width: 360, height: 360)
     }

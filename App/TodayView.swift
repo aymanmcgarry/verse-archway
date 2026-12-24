@@ -27,6 +27,8 @@ struct TodayView: View {
                 }
             }
         }
+        // Light clock and battery on the door, dark ones on the lilac pages.
+        .preferredColorScheme(path.isEmpty ? .dark : .light)
     }
 }
 
@@ -72,7 +74,6 @@ private struct TodayDoor: View {
             }
         }
         .sheet(isPresented: $sharing) { ShareView(content: content) }
-        .preferredColorScheme(.dark)
     }
 }
 

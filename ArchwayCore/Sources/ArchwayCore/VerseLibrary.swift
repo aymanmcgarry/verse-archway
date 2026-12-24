@@ -8,6 +8,8 @@ public struct VerseLibrary: Sendable {
     public static let slotHours = 3
     static let slotsPerDay = 24 / slotHours
 
+    /// Every verse in the app, in no useful order.
+    public let all: [Verse]
     let daily: [Verse]
     let topics: [Topic: [Verse]]
 
@@ -24,6 +26,7 @@ public struct VerseLibrary: Sendable {
             let file = try? JSONDecoder().decode(File.self, from: data)
         else { fatalError("verses.json is missing or damaged") }
         let byID = Dictionary(uniqueKeysWithValues: file.verses.map { ($0.id, $0) })
+        all = file.verses
         daily = file.daily.compactMap { byID[$0] }
         topics = Dictionary(uniqueKeysWithValues: Topic.allCases.map { topic in
             (topic, (file.topics[topic.rawValue] ?? []).compactMap { byID[$0] })

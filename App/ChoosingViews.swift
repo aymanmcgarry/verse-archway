@@ -4,6 +4,7 @@ import SwiftUI
 struct TopicsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         let choices = model.inForce, plus = model.plus.isActive
@@ -14,7 +15,8 @@ struct TopicsView: View {
                 }
                 .accessibilityAddTraits(choices.topic == nil ? .isSelected : [])
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 13), GridItem(.flexible())], spacing: 13) {
+            // One tile per row when text is large, so names stay clear of the doors.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 13), count: textSize >= .xxLarge ? 1 : 2), spacing: 13) {
                 ForEach(Topic.allCases) { topic in
                     Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: !plus, selected: choices.topic == topic) }
                         .buttonStyle(.plain)
