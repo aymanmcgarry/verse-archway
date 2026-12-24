@@ -73,7 +73,7 @@ struct PrivacyView: View {
         Page(title: "Privacy policy") {
             VStack(alignment: .leading, spacing: 14) {
                 part("What we collect", "Nothing. Verse Archway has no account, no ads and no tracking, and it sends no information about you to us or to anyone else.")
-                part("What stays on your iPhone", "Your Bible, topic, style and reminder time are saved on your iPhone so the app and its widgets can use them. Deleting the app deletes them.")
+                part("What stays on your iPhone", "Your Bible, topic, style, reminder time and favorite verses are saved on your iPhone so the app and its widgets can use them. Deleting the app deletes them.")
                 part("Payments", "Apple handles every payment. We never see your name, card or Apple Account.")
                 part("Reminders", "Your iPhone creates the reminders itself. They are not sent from a server.")
                 part("If you write to us", "We get your email address and what you write, and use them only to answer you. The app adds only its name and version.")

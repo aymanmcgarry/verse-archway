@@ -36,6 +36,7 @@ final class AuditTests: AppCase {
         start("-reset"); check("welcome")
         tap("Continue"); check("steps"); tap("Skip for now"); check("today")
         tap("Share"); check("share"); tap("Close")
+        tap("Save to favorites"); tap("Favorites"); check("favorites"); back()
         tap("Settings"); check("settings")
         tap("Add to Home Screen"); check("home steps"); back()
         tap("Privacy policy"); check("privacy"); back(); back()

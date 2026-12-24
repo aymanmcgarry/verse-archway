@@ -12,6 +12,7 @@ public struct VerseLibrary: Sendable {
     public let all: [Verse]
     let daily: [Verse]
     let topics: [Topic: [Verse]]
+    private let byID: [String: Verse]
 
     private struct File: Decodable {
         let verses: [Verse]
@@ -26,12 +27,16 @@ public struct VerseLibrary: Sendable {
             let file = try? JSONDecoder().decode(File.self, from: data)
         else { fatalError("verses.json is missing or damaged") }
         let byID = Dictionary(uniqueKeysWithValues: file.verses.map { ($0.id, $0) })
+        self.byID = byID
         all = file.verses
         daily = file.daily.compactMap { byID[$0] }
         topics = Dictionary(uniqueKeysWithValues: Topic.allCases.map { topic in
             (topic, (file.topics[topic.rawValue] ?? []).compactMap { byID[$0] })
         })
     }
+
+    /// The verses with these ids, in the same order. Skips ids the app doesn't have.
+    public func verses(_ ids: [String]) -> [Verse] { ids.compactMap { byID[$0] } }
 
     public func count(of topic: Topic) -> Int { topics[topic]?.count ?? 0 }
 

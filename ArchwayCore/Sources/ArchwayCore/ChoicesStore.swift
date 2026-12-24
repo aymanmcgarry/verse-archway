@@ -8,6 +8,7 @@ public struct ChoicesStore {
     private static let sawPlusPageKey = "sawPlusPage"
     private static let firstDayKey = "firstDay"
     private static let askedForRatingKey = "askedForRating"
+    private static let favoritesKey = "favorites"
     private static let otherBibleUntilKey = "otherBibleUntil"
 
     public init(defaults: UserDefaults) { self.defaults = defaults }
@@ -19,6 +20,11 @@ public struct ChoicesStore {
             return c
         }
         nonmutating set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.choicesKey) }
+    }
+
+    public var favorites: Favorites {
+        get { defaults.data(forKey: Self.favoritesKey).flatMap { try? JSONDecoder().decode(Favorites.self, from: $0) } ?? Favorites() }
+        nonmutating set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.favoritesKey) }
     }
 
     public var plus: PlusState {

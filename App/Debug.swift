@@ -25,7 +25,7 @@ enum Debug {
     }
 
     static func prepare(_ store: ChoicesStore) {
-        if args.contains("-reset") { store.choices = Choices(); store.plus = .none; store.otherBibleUntil = nil }
+        if args.contains("-reset") { store.choices = Choices(); store.plus = .none; store.otherBibleUntil = nil; store.favorites = Favorites() }
         // Keeps the Plus page from opening by itself in tests of other things.
         if args.contains("-reset") { store.sawPlusPage = !args.contains("-newUser") }
         var c = store.choices

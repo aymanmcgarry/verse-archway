@@ -3060,29 +3060,6 @@
         }
       }
     },
-    "Your Bible, topic, style and reminder time are saved on your iPhone so the app and its widgets can use them. Deleting the app deletes them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tu Biblia, tu tema, tu estilo y la hora de tu recordatorio se guardan en tu iPhone para que la app y sus widgets los usen. Si eliminas la app, se eliminan."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Sua Bíblia, seu tema, seu estilo e o horário do lembrete ficam salvos no iPhone para que o app e os widgets possam usá-los. Ao apagar o app, eles são apagados."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "選んだ聖書、テーマ、スタイル、リマインダーの時刻は、アプリとウィジェットで使うためにiPhoneに保存されます。アプリを削除すると、これらも削除されます。"
-          }
-        }
-      }
-    },
     "Your iPhone creates the reminders itself. They are not sent from a server.": {
       "extractionState": "manual",
       "localizations": {
@@ -3309,6 +3286,167 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "この聖句をもう一つの聖書で読む"
+          }
+        }
+      }
+    },
+    "Favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Favoritos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Favoritos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "お気に入り"
+          }
+        }
+      }
+    },
+    "Save to favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardar en favoritos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvar nos favoritos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "お気に入りに保存"
+          }
+        }
+      }
+    },
+    "Remove from favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quitar de favoritos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remover dos favoritos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "お気に入りから削除"
+          }
+        }
+      }
+    },
+    "Send all as text": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enviar todo como texto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enviar tudo como texto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "すべてテキストで送る"
+          }
+        }
+      }
+    },
+    "Saved on this iPhone only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardado solo en este iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvo só neste iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このiPhoneだけに保存されます。"
+          }
+        }
+      }
+    },
+    "Share %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compartir %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compartilhar %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@を共有"
+          }
+        }
+      }
+    },
+    "Your Bible, topic, style, reminder time and favorite verses are saved on your iPhone so the app and its widgets can use them. Deleting the app deletes them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu Biblia, tu tema, tu estilo, la hora de tu recordatorio y tus versículos favoritos se guardan en tu iPhone para que la app y sus widgets los usen. Si eliminas la app, se eliminan."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua Bíblia, seu tema, seu estilo, o horário do lembrete e seus versículos favoritos ficam salvos no iPhone para que o app e os widgets possam usá-los. Ao apagar o app, eles são apagados."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "選んだ聖書、テーマ、スタイル、リマインダーの時刻、お気に入りの聖句は、アプリとウィジェットで使うためにiPhoneに保存されます。アプリを削除すると、これらも削除されます。"
           }
         }
       }

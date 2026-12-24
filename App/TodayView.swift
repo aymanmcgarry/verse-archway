@@ -2,7 +2,7 @@ import ArchwayCore
 import StoreKit
 import SwiftUI
 
-enum Place: Hashable { case topics, styles, reminder, settings }
+enum Place: Hashable { case topics, styles, reminder, favorites, settings }
 
 struct TodayView: View {
     @Environment(AppModel.self) private var model
@@ -26,6 +26,7 @@ struct TodayView: View {
                 case .topics: TopicsView()
                 case .styles: StylesView()
                 case .reminder: ReminderView()
+                case .favorites: FavoritesView()
                 case .settings: SettingsView()
                 }
             }
@@ -77,6 +78,10 @@ private struct TodayDoor: View {
                         DoorRow(symbol: "text.alignleft", title: "Topics", value: choices.topic?.name ?? String(localized: "Daily verse"), ink: c.ink) { path = [.topics] }
                         DoorRow(symbol: "paintpalette", title: "Styles", value: choices.style.name, ink: c.ink) { path = [.styles] }
                         DoorRow(symbol: "bell", title: "Reminder", value: model.reminderIsOn ? ReminderView.time(choices.reminderMinutes) : String(localized: "Off"), ink: c.ink) { path = [.reminder] }
+                        let saved = model.savedVerses.count
+                        if saved > 0 {
+                            DoorRow(symbol: "heart", title: "Favorites", value: saved.formatted(), ink: c.ink) { path = [.favorites] }
+                        }
                     }
                     .padding(.bottom, 8)
                 }
@@ -124,15 +129,18 @@ private struct VerseBlock: View {
                 Text(content.verse.ref).font(.ui(16, .semibold)).foregroundStyle(c.accent)
             }
             .accessibilityElement(children: .combine)
-            Button(action: swap) {
-                Label(content.bible.other.tapName, systemImage: "arrow.left.arrow.right")
-                    .font(.ui(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .foregroundStyle(c.ink)
-                    .padding(.horizontal, 12).frame(minHeight: 44).contentShape(.rect)
+            HStack(spacing: 2) {
+                Button(action: swap) {
+                    Label(content.bible.other.tapName, systemImage: "arrow.left.arrow.right")
+                        .font(.ui(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .foregroundStyle(c.ink)
+                        .padding(.horizontal, 12).frame(minHeight: 44).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows this verse in the other Bible")
+                HeartButton(verse: content.verse, color: c.ink)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Shows this verse in the other Bible")
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)

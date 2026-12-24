@@ -30,6 +30,10 @@ final class AppModel {
         }
     }
 
+    var favorites: Favorites {
+        didSet { if favorites != oldValue { store.favorites = favorites } }
+    }
+
     private(set) var plus: PlusState
     /// Until when the verse shows in the other Bible. A tap on a widget changes it too.
     private(set) var otherBibleUntil: Date?
@@ -57,6 +61,7 @@ final class AppModel {
         #endif
         self.store = store
         choices = store.choices
+        favorites = store.favorites
         plus = store.plus
         otherBibleUntil = store.otherBibleUntil
     }
@@ -73,6 +78,9 @@ final class AppModel {
         otherBibleUntil = store.otherBibleUntil
         WidgetCenter.shared.reloadAllTimelines()
     }
+
+    /// The saved verses this version of the app knows.
+    var savedVerses: [Verse] { VerseLibrary.shared.verses(favorites.ids) }
 
     // MARK: Reminder
 

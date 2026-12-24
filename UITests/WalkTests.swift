@@ -99,6 +99,18 @@ final class WalkTests: AppCase {
         XCTAssertFalse(app.buttons["Get Plus"].exists, "Selling stops after paying")
     }
 
+    func testFavorites() {
+        start("-reset", "-skipWelcome")
+        XCTAssertFalse(button("Favorites").exists, "Nothing saved yet")
+        tap("Save to favorites"); XCTAssertTrue(button("Favorites").waitForExistence(timeout: 5)); shot("18-today-favorite")
+        start(); tap("Favorites"); shot("18b-favorites")
+        tap("Share Luke 2:10"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); tap("Close")
+        XCTAssertTrue(button("Send all as text").exists)
+        tap("Remove from favorites"); XCTAssertTrue(button("Save to favorites").waitForExistence(timeout: 5), "Can be saved again at once")
+        XCTAssertFalse(button("Send all as text").exists)
+        back(); XCTAssertTrue(button("Topics").waitForExistence(timeout: 5)); XCTAssertFalse(button("Favorites").exists)
+    }
+
     /// The Plus page opens by itself once ever, never on the first day and never without a widget.
     func testPlusPageOpensByItselfOnce() {
         let page = button("Subscribe for")

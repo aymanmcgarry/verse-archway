@@ -198,6 +198,27 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    /// Exactly what version 1 saves. Never edit it.
+    private let favoritesByVersion1 = #"{"version":1,"ids":["PSA 23:1","GONE 1:1","1CO 16:14"]}"#
+
+    func testFavorites() throws {
+        let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!, s = ChoicesStore(defaults: d)
+        let a = lib.all[0], b = lib.all[1]
+        XCTAssertEqual(s.favorites, Favorites())
+        s.favorites.toggle(a); s.favorites.toggle(b)
+        XCTAssertEqual(ChoicesStore(defaults: d).favorites.ids, [b.id, a.id], "Newest first")
+        s.favorites.toggle(b); XCTAssertFalse(s.favorites.contains(b)); XCTAssertTrue(s.favorites.contains(a))
+        XCTAssertEqual(s.favorites.text(.kingJames, name: "King James"), "\(a.text(.kingJames))\n\(a.ref) (King James)")
+
+        d.set(Data(favoritesByVersion1.utf8), forKey: "favorites")
+        XCTAssertEqual(lib.verses(s.favorites.ids).map(\.ref), ["Psalm 23:1", "1 Corinthians 16:14"])
+        s.favorites.toggle(a)
+        XCTAssertTrue(s.favorites.ids.contains("GONE 1:1"), "A verse this version doesn't know is not thrown away")
+        let saved = try XCTUnwrap(JSONSerialization.jsonObject(with: d.data(forKey: "favorites")!) as? [String: Any])
+        XCTAssertEqual(saved["version"] as? Int, 1); XCTAssertEqual(Set(saved.keys), ["version", "ids"])
+        d.set(Data("broken".utf8), forKey: "favorites"); XCTAssertEqual(s.favorites, Favorites())
+    }
+
     func testDamagedSettingsFallBackSafely() {
         let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
         let s = ChoicesStore(defaults: d)

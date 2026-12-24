@@ -290,6 +290,14 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(model.content(at: now).bible, .worldEnglish, "Choosing a Bible ends the tap")
     }
 
+    func testFavoritesAreFreeAndStayWhenPlusEnds() {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
+        let verse = model.content(at: .now).verse
+        model.favorites.toggle(verse); XCTAssertFalse(model.showsPlus)
+        model.set(plus: .monthly); model.set(plus: .none)
+        XCTAssertEqual(AppModel(store: store).savedVerses, [verse])
+    }
+
     func testRatingRequestOnlyAfterFinishingSomething() {
         let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
         let later = Date.now.addingTimeInterval(4 * 86400)
