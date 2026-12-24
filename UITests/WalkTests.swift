@@ -103,9 +103,9 @@ final class WidgetTests: XCTestCase {
         let edit = home.buttons["Edit"]
         guard edit.waitForExistence(timeout: 5) else { shot("w0"); throw XCTSkip("No Edit button") }
         edit.tap()
-        let add = home.buttons["Add Widget"]
-        guard add.waitForExistence(timeout: 5) else { shot("w1"); throw XCTSkip("No Add Widget") }
-        add.tap()
+        let addButton = home.buttons["Add Widget"]
+        guard addButton.waitForExistence(timeout: 5) else { shot("w1"); throw XCTSkip("No Add Widget") }
+        addButton.tap()
         let search = home.searchFields.firstMatch
         guard search.waitForExistence(timeout: 8) else { shot("w2"); throw XCTSkip("No search") }
         search.tap(); search.typeText("Verse Archway"); Thread.sleep(forTimeInterval: 2); shot("w3-search")
