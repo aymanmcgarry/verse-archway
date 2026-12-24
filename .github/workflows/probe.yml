@@ -1,0 +1,10 @@
+name: Which Macs are free
+on: { push: { branches: [probe] } }
+permissions: { contents: read }
+jobs:
+  look:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: uname -a; [ "$(uname)" = Linux ] || { ls -d /Applications/Xcode_26*; xcrun simctl list runtimes; }
