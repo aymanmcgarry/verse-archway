@@ -1,0 +1,22 @@
+Test Case '-[AppTests.DoorTests testNoVerseTouchesTheArch]' passed (6.114 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.114 (6.115) seconds
+Test Case '-[AppTests.PictureTests testWidgetPictures]' passed (1.161 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.161 (1.162) seconds
+Test Case '-[AppTests.PlusTests testBuyingYearlyTurnsOnTheTappedTopic]' passed (14.423 seconds).
+Test Case '-[AppTests.PlusTests testFailedPaymentChangesNothing]' passed (3.436 seconds).
+Test Case '-[AppTests.PlusTests testPayingOnceLastsAndRefundCloses]' passed (1.082 seconds).
+Test Case '-[AppTests.PlusTests testPricesLoad]' passed (0.048 seconds).
+Test Case '-[AppTests.PlusTests testYearlyRunsOutThenChoicesRest]' passed (3.603 seconds).
+Test Case '-[AppTests.PlusTests testYearlyThenOnceIsLifetime]' passed (1.721 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 24.312 (24.316) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 31.587 (31.595) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 31.587 (31.598) seconds
+Test Case '-[UITests.WalkTests testBuyingPlus]' passed (79.588 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (58.916 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (12.389 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (27.384 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 178.277 (178.285) seconds
+Test Case '-[UITests.WidgetTests testAddRealWidget]' passed (151.352 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 151.352 (151.360) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 329.629 (329.648) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 329.629 (329.651) seconds

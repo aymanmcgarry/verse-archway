@@ -1,0 +1,682 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project VerseArchway.xcodeproj -scheme VerseArchway -destination "platform=iOS Simulator,name=iPhone 17,OS=26.2" -derivedDataPath /tmp/dd -resultBundlePath /tmp/r.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  ArchwayCore: /Users/runner/work/verse-archway/verse-archway/ArchwayCore
+
+Writing result bundle at path:
+	/tmp/r.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8AE78EEB-4FA1-45F8-B224-9DD122CDDA18, OS:26.2, name:iPhone 17 }
+{ platform:iOS Simulator, arch:x86_64, id:8AE78EEB-4FA1-45F8-B224-9DD122CDDA18, OS:26.2, name:iPhone 17 }
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-24 09:16:43.974776+0000 VerseArchway[3903:17140] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-24 09:16:43.974934+0000 VerseArchway[3903:17140] Errors found! Invalidating cache...
+2026-12-24 09:16:44.572555+0000 VerseArchway[3903:17140] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-24 09:16:44.572713+0000 VerseArchway[3903:17140] Errors found! Invalidating cache...
+2026-12-24 09:16:44.589802+0000 VerseArchway[3903:17140] [error] building pipeline plane_color-ca16feba4 took 0.614968 seconds
+Test Suite 'All tests' started at 2026-12-24 09:16:48.578.
+Test Suite 'AppTests.xctest' started at 2026-12-24 09:16:48.581.
+Test Suite 'DoorTests' started at 2026-12-24 09:16:48.581.
+Test Case '-[AppTests.DoorTests testNoVerseTouchesTheArch]' started.
+Test Case '-[AppTests.DoorTests testNoVerseTouchesTheArch]' passed (6.114 seconds).
+Test Suite 'DoorTests' passed at 2026-12-24 09:16:54.696.
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.114 (6.115) seconds
+Test Suite 'PictureTests' started at 2026-12-24 09:16:54.697.
+Test Case '-[AppTests.PictureTests testWidgetPictures]' started.
+Test Case '-[AppTests.PictureTests testWidgetPictures]' passed (1.161 seconds).
+Test Suite 'PictureTests' passed at 2026-12-24 09:16:55.858.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.161 (1.162) seconds
+Test Suite 'PlusTests' started at 2026-12-24 09:16:55.859.
+Test Case '-[AppTests.PlusTests testBuyingYearlyTurnsOnTheTappedTopic]' started.
+Test Case '-[AppTests.PlusTests testBuyingYearlyTurnsOnTheTappedTopic]' passed (14.423 seconds).
+Test Case '-[AppTests.PlusTests testFailedPaymentChangesNothing]' started.
+2026-12-24 09:17:10.563452+0000 VerseArchway[3903:18820] [Default] Received error that does not have a corresponding StoreKit Error: Error Domain=AMSErrorDomain Code=305 "Server Error The server encountered an error" UserInfo={AMSURL=http://localhost:49791/WebObjects/MZBuy.woa/wa/inAppBuy, AMSDescription=Server Error, NSDebugDescription=Server Error The server encountered an error, AMSServerErrorCode=9999, AMSStatusCode=200, AMSServerPayload={
+    "app-list" =     (
+                {
+            "app-item-id" = 0;
+            bid = "app.versearchway.ios";
+            environment = Xcode;
+            "offer-name" = "app.versearchway.plus.yearly";
+            "original-purchase-date" = "2026-12-24 09:17:10 +0000";
+            "purchase-date" = "2026-12-24 09:17:10 +0000";
+            quantity = 1;
+            "transaction-id" = 0;
+            "transaction-receipt" = "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkFwcGxlX1hjb2RlX0tleSIsIng1YyI6WyJNSUlCekRDQ0FYR2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakJJTVNJd0lBWURWUVFERXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTVNJd0lBWURWUVFLRXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTUI0WERUSTJNVEl5TkRBNU1UWTFOMW9YRFRJM01USXlOREE1TVRZMU4xb3dTREVpTUNBR0ExVUVBeE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEVpTUNBR0ExVUVDaE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCR1V6QXpxYllKc1pOVU5sRXRQU1JcL3d0Slo2XC95U2JXd0FmXC9NQnJ1b1NGSGF1R3ZVamZYcHhLb2t6TlYrMlBpSm1wd1dNam1tSGlsaSszajFMZnlZOGFqVERCS01CSUdBMVVkRXdFQlwvd1FJTUFZQkFmOENBUUF3SkFZRFZSMFJCQjB3RzRFWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRBT0JnTlZIUThCQWY4RUJBTUNCNEF3Q2dZSUtvWkl6ajBFQXdJRFNRQXdSZ0loQUlmcFFvUkQxMTF4XC82c1pjcVJ6aW9OcFM3MWVZTEpcL0t5NnpaV25Id0o2Z0FpRUF2cTRNRFl6cFNVbUhGemZ4eWh6YXBJdW1DOWlIazRlREZBNTlCbjh3RTdBPSJdfQ.eyJ0cmFuc2FjdGlvblJlYXNvbiI6IlBVUkNIQVNFIiwiZGV2aWNlVmVyaWZpY2F0aW9uTm9uY2UiOiJiOWNjMDFmYy03ZWVmLTQ0ZjQtYjMyNy04MDM4MmM3YWJkYzMiLCJxdWFudGl0eSI6MSwicHJvZHVjdElkIjoiYXBwLnZlcnNlYXJjaHdheS5wbHVzLnllYXJseSIsImFwcFRyYW5zYWN0aW9uSWQiOiIwIiwic3RvcmVmcm9udCI6IlVTQSIsIm9yaWdpbmFsVHJhbnNhY3Rpb25JZCI6IjAiLCJidW5kbGVJZCI6ImFwcC52ZXJzZWFyY2h3YXkuaW9zIiwicHJpY2UiOjE5OTkwLCJpc1VwZ3JhZGVkIjpmYWxzZSwiZXhwaXJlc0RhdGUiOjE4Mjk2Mzk4MzA0OTksImluQXBwT3duZXJzaGlwVHlwZSI6IlBVUkNIQVNFRCIsImN1cnJlbmN5IjoiVVNEIiwicHVyY2hhc2VEYXRlIjoxNzk4MTAzODMwNDk5LCJzdG9yZWZyb250SWQiOiIxNDM0NDEiLCJ0eXBlIjoiQXV0by1SZW5ld2FibGUgU3Vic2NyaXB0aW9uIiwid2ViT3JkZXJMaW5lSXRlbUlkIjoiMCIsImRldmljZVZlcmlmaWNhdGlvbiI6IlZzdjhFREpKVzVBSlZGSHFiQ3JGRW9YelI3dGdaMXVhREx5MlFvbk1GUHRmWUFvY1g0VVNkNG16RXhncDFpMlEiLCJzdWJzY3JpcHRpb25Hcm91cElkZW50aWZpZXIiOiIyMTUwMDAwMSIsInRyYW5zYWN0aW9uSWQiOiIwIiwic2lnbmVkRGF0ZSI6MTc5ODEwMzgzMDUwMSwib3JpZ2luYWxQdXJjaGFzZURhdGUiOjE3OTgxMDM4MzA0OTksImVudmlyb25tZW50IjoiWGNvZGUifQ.b40UqMP6BqvPz1nIFq3839mSgMU_Czuu0pI-Yuk96J2AphfBtUYPbwJVApXEbopRR_S_LWvisatSjVHMqREHkQ";
+        }
+    );
+    "cancel-purchase-batch" = 1;
+    "download-queue-item-count" = 1;
+    dsid = 17322632127;
+    failureType = 9999;
+    jingleAction = inAppBuy;
+    jingleDocType = inAppSuccess;
+    pings =     (
+    );
+}, AMSFailureReason=The server encountered an error}
+2026-12-24 09:17:11.473193+0000 VerseArchway[3903:18820] [Default] Received error that does not have a corresponding StoreKit Error: Error Domain=ASDErrorDomain Code=9999 "Received failure in response from Xcode" UserInfo={NSDebugDescription=Received failure in response from Xcode, NSUnderlyingError=0x600000c54390 {Error Domain=AMSErrorDomain Code=305 "Server Error The server encountered an error" UserInfo={AMSURL=http://localhost:49791/WebObjects/MZBuy.woa/wa/inAppBuy, AMSDescription=Server Error, NSDebugDescription=Server Error The server encountered an error, AMSServerErrorCode=9999, AMSStatusCode=200, AMSServerPayload={
+    "app-list" =     (
+                {
+            "app-item-id" = 0;
+            bid = "app.versearchway.ios";
+            environment = Xcode;
+            "offer-name" = "app.versearchway.plus.yearly";
+            "original-purchase-date" = "2026-12-24 09:17:10 +0000";
+            "purchase-date" = "2026-12-24 09:17:10 +0000";
+            quantity = 1;
+            "transaction-id" = 0;
+            "transaction-receipt" = "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkFwcGxlX1hjb2RlX0tleSIsIng1YyI6WyJNSUlCekRDQ0FYR2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakJJTVNJd0lBWURWUVFERXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTVNJd0lBWURWUVFLRXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTUI0WERUSTJNVEl5TkRBNU1UWTFOMW9YRFRJM01USXlOREE1TVRZMU4xb3dTREVpTUNBR0ExVUVBeE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEVpTUNBR0ExVUVDaE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCR1V6QXpxYllKc1pOVU5sRXRQU1JcL3d0Slo2XC95U2JXd0FmXC9NQnJ1b1NGSGF1R3ZVamZYcHhLb2t6TlYrMlBpSm1wd1dNam1tSGlsaSszajFMZnlZOGFqVERCS01CSUdBMVVkRXdFQlwvd1FJTUFZQkFmOENBUUF3SkFZRFZSMFJCQjB3RzRFWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRBT0JnTlZIUThCQWY4RUJBTUNCNEF3Q2dZSUtvWkl6ajBFQXdJRFNRQXdSZ0loQUlmcFFvUkQxMTF4XC82c1pjcVJ6aW9OcFM3MWVZTEpcL0t5NnpaV25Id0o2Z0FpRUF2cTRNRFl6cFNVbUhGemZ4eWh6YXBJdW1DOWlIazRlREZBNTlCbjh3RTdBPSJdfQ.eyJ0cmFuc2FjdGlvblJlYXNvbiI6IlBVUkNIQVNFIiwiZGV2aWNlVmVyaWZpY2F0aW9uTm9uY2UiOiJiOWNjMDFmYy03ZWVmLTQ0ZjQtYjMyNy04MDM4MmM3YWJkYzMiLCJxdWFudGl0eSI6MSwicHJvZHVjdElkIjoiYXBwLnZlcnNlYXJjaHdheS5wbHVzLnllYXJseSIsImFwcFRyYW5zYWN0aW9uSWQiOiIwIiwic3RvcmVmcm9udCI6IlVTQSIsIm9yaWdpbmFsVHJhbnNhY3Rpb25JZCI6IjAiLCJidW5kbGVJZCI6ImFwcC52ZXJzZWFyY2h3YXkuaW9zIiwicHJpY2UiOjE5OTkwLCJpc1VwZ3JhZGVkIjpmYWxzZSwiZXhwaXJlc0RhdGUiOjE4Mjk2Mzk4MzA0OTksImluQXBwT3duZXJzaGlwVHlwZSI6IlBVUkNIQVNFRCIsImN1cnJlbmN5IjoiVVNEIiwicHVyY2hhc2VEYXRlIjoxNzk4MTAzODMwNDk5LCJzdG9yZWZyb250SWQiOiIxNDM0NDEiLCJ0eXBlIjoiQXV0by1SZW5ld2FibGUgU3Vic2NyaXB0aW9uIiwid2ViT3JkZXJMaW5lSXRlbUlkIjoiMCIsImRldmljZVZlcmlmaWNhdGlvbiI6IlZzdjhFREpKVzVBSlZGSHFiQ3JGRW9YelI3dGdaMXVhREx5MlFvbk1GUHRmWUFvY1g0VVNkNG16RXhncDFpMlEiLCJzdWJzY3JpcHRpb25Hcm91cElkZW50aWZpZXIiOiIyMTUwMDAwMSIsInRyYW5zYWN0aW9uSWQiOiIwIiwic2lnbmVkRGF0ZSI6MTc5ODEwMzgzMDUwMSwib3JpZ2luYWxQdXJjaGFzZURhdGUiOjE3OTgxMDM4MzA0OTksImVudmlyb25tZW50IjoiWGNvZGUifQ.b40UqMP6BqvPz1nIFq3839mSgMU_Czuu0pI-Yuk96J2AphfBtUYPbwJVApXEbopRR_S_LWvisatSjVHMqREHkQ";
+        }
+    );
+    "cancel-purchase-batch" = 1;
+    "download-queue-item-count" = 1;
+    dsid = 17322632127;
+    failureType = 9999;
+    jingleAction = inAppBuy;
+    jingleDocType = inAppSuccess;
+    pings =     (
+    );
+}, AMSFailureReason=The server encountered an error}}}
+2026-12-24 09:17:12.367785+0000 VerseArchway[3903:18820] [Default] Purchase did not return a transaction: Error Domain=ASDErrorDomain Code=9999 "Received failure in response from Xcode" UserInfo={NSDebugDescription=Received failure in response from Xcode, NSUnderlyingError=0x600000c54390 {Error Domain=AMSErrorDomain Code=305 "Server Error The server encountered an error" UserInfo={AMSURL=http://localhost:49791/WebObjects/MZBuy.woa/wa/inAppBuy, AMSDescription=Server Error, NSDebugDescription=Server Error The server encountered an error, AMSServerErrorCode=9999, AMSStatusCode=200, AMSServerPayload={
+    "app-list" =     (
+                {
+            "app-item-id" = 0;
+            bid = "app.versearchway.ios";
+            environment = Xcode;
+            "offer-name" = "app.versearchway.plus.yearly";
+            "original-purchase-date" = "2026-12-24 09:17:10 +0000";
+            "purchase-date" = "2026-12-24 09:17:10 +0000";
+            quantity = 1;
+            "transaction-id" = 0;
+            "transaction-receipt" = "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IkFwcGxlX1hjb2RlX0tleSIsIng1YyI6WyJNSUlCekRDQ0FYR2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakJJTVNJd0lBWURWUVFERXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTVNJd0lBWURWUVFLRXhsVGRHOXlaVXRwZENCVVpYTjBhVzVuSUdsdUlGaGpiMlJsTUI0WERUSTJNVEl5TkRBNU1UWTFOMW9YRFRJM01USXlOREE1TVRZMU4xb3dTREVpTUNBR0ExVUVBeE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEVpTUNBR0ExVUVDaE1aVTNSdmNtVkxhWFFnVkdWemRHbHVaeUJwYmlCWVkyOWtaVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCR1V6QXpxYllKc1pOVU5sRXRQU1JcL3d0Slo2XC95U2JXd0FmXC9NQnJ1b1NGSGF1R3ZVamZYcHhLb2t6TlYrMlBpSm1wd1dNam1tSGlsaSszajFMZnlZOGFqVERCS01CSUdBMVVkRXdFQlwvd1FJTUFZQkFmOENBUUF3SkFZRFZSMFJCQjB3RzRFWlUzUnZjbVZMYVhRZ1ZHVnpkR2x1WnlCcGJpQllZMjlrWlRBT0JnTlZIUThCQWY4RUJBTUNCNEF3Q2dZSUtvWkl6ajBFQXdJRFNRQXdSZ0loQUlmcFFvUkQxMTF4XC82c1pjcVJ6aW9OcFM3MWVZTEpcL0t5NnpaV25Id0o2Z0FpRUF2cTRNRFl6cFNVbUhGemZ4eWh6YXBJdW1DOWlIazRlREZBNTlCbjh3RTdBPSJdfQ.eyJ0cmFuc2FjdGlvblJlYXNvbiI6IlBVUkNIQVNFIiwiZGV2aWNlVmVyaWZpY2F0aW9uTm9uY2UiOiJiOWNjMDFmYy03ZWVmLTQ0ZjQtYjMyNy04MDM4MmM3YWJkYzMiLCJxdWFudGl0eSI6MSwicHJvZHVjdElkIjoiYXBwLnZlcnNlYXJjaHdheS5wbHVzLnllYXJseSIsImFwcFRyYW5zYWN0aW9uSWQiOiIwIiwic3RvcmVmcm9udCI6IlVTQSIsIm9yaWdpbmFsVHJhbnNhY3Rpb25JZCI6IjAiLCJidW5kbGVJZCI6ImFwcC52ZXJzZWFyY2h3YXkuaW9zIiwicHJpY2UiOjE5OTkwLCJpc1VwZ3JhZGVkIjpmYWxzZSwiZXhwaXJlc0RhdGUiOjE4Mjk2Mzk4MzA0OTksImluQXBwT3duZXJzaGlwVHlwZSI6IlBVUkNIQVNFRCIsImN1cnJlbmN5IjoiVVNEIiwicHVyY2hhc2VEYXRlIjoxNzk4MTAzODMwNDk5LCJzdG9yZWZyb250SWQiOiIxNDM0NDEiLCJ0eXBlIjoiQXV0by1SZW5ld2FibGUgU3Vic2NyaXB0aW9uIiwid2ViT3JkZXJMaW5lSXRlbUlkIjoiMCIsImRldmljZVZlcmlmaWNhdGlvbiI6IlZzdjhFREpKVzVBSlZGSHFiQ3JGRW9YelI3dGdaMXVhREx5MlFvbk1GUHRmWUFvY1g0VVNkNG16RXhncDFpMlEiLCJzdWJzY3JpcHRpb25Hcm91cElkZW50aWZpZXIiOiIyMTUwMDAwMSIsInRyYW5zYWN0aW9uSWQiOiIwIiwic2lnbmVkRGF0ZSI6MTc5ODEwMzgzMDUwMSwib3JpZ2luYWxQdXJjaGFzZURhdGUiOjE3OTgxMDM4MzA0OTksImVudmlyb25tZW50IjoiWGNvZGUifQ.b40UqMP6BqvPz1nIFq3839mSgMU_Czuu0pI-Yuk96J2AphfBtUYPbwJVApXEbopRR_S_LWvisatSjVHMqREHkQ";
+        }
+    );
+    "cancel-purchase-batch" = 1;
+    "download-queue-item-count" = 1;
+    dsid = 17322632127;
+    failureType = 9999;
+    jingleAction = inAppBuy;
+    jingleDocType = inAppSuccess;
+    pings =     (
+    );
+}, AMSFailureReason=The server encountered an error}}}
+Test Case '-[AppTests.PlusTests testFailedPaymentChangesNothing]' passed (3.436 seconds).
+Test Case '-[AppTests.PlusTests testPayingOnceLastsAndRefundCloses]' started.
+Test Case '-[AppTests.PlusTests testPayingOnceLastsAndRefundCloses]' passed (1.082 seconds).
+Test Case '-[AppTests.PlusTests testPricesLoad]' started.
+Test Case '-[AppTests.PlusTests testPricesLoad]' passed (0.048 seconds).
+Test Case '-[AppTests.PlusTests testYearlyRunsOutThenChoicesRest]' started.
+Test Case '-[AppTests.PlusTests testYearlyRunsOutThenChoicesRest]' passed (3.603 seconds).
+Test Case '-[AppTests.PlusTests testYearlyThenOnceIsLifetime]' started.
+Test Case '-[AppTests.PlusTests testYearlyThenOnceIsLifetime]' passed (1.721 seconds).
+Test Suite 'PlusTests' passed at 2026-12-24 09:17:20.175.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 24.312 (24.316) seconds
+Test Suite 'AppTests.xctest' passed at 2026-12-24 09:17:20.175.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 31.587 (31.595) seconds
+Test Suite 'All tests' passed at 2026-12-24 09:17:20.176.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 31.587 (31.598) seconds
+2026-12-24 09:17:28.425613+0000 UITests-Runner[4737:20563] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-24 09:17:40.100.
+Test Suite 'UITests.xctest' started at 2026-12-24 09:17:40.101.
+Test Suite 'WalkTests' started at 2026-12-24 09:17:40.101.
+Test Case '-[UITests.WalkTests testBuyingPlus]' started.
+    t =     0.00s Start Test at 2026-12-24 09:17:40.103
+    t =     1.90s Set Up
+    t =     2.12s Terminate app.versearchway.ios:0
+    t =     2.13s Open app.versearchway.ios
+    t =     2.13s     Launch app.versearchway.ios
+2026-12-24 09:17:51.269 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 09:17:51.291 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    14.57s         Setting up automation session
+    t =    17.39s         Wait for app.versearchway.ios to idle
+    t =    20.60s Waiting 8.0s for Button (First Match) to exist
+    t =    21.65s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    21.65s         Checking existence of `Button (First Match)`
+    t =    21.80s Checking existence of `Button (First Match)`
+    t =    22.09s Tap Button (First Match)
+    t =    22.09s     Wait for app.versearchway.ios to idle
+    t =    22.10s     Find the Button (First Match)
+    t =    22.17s     Check for interrupting elements affecting "Topics, Daily verse" Button
+    t =    22.31s     Synthesize event
+    t =    22.81s     Wait for app.versearchway.ios to idle
+    t =    24.63s Added attachment named '11-topics-free'
+    t =    24.63s Waiting 8.0s for Button (First Match) to exist
+    t =    25.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.67s         Checking existence of `Button (First Match)`
+    t =    25.96s Checking existence of `Button (First Match)`
+    t =    26.18s Tap Button (First Match)
+    t =    26.18s     Wait for app.versearchway.ios to idle
+    t =    26.19s     Find the Button (First Match)
+    t =    26.36s     Check for interrupting elements affecting "Peace" Button
+    t =    26.47s     Synthesize event
+    t =    26.88s     Wait for app.versearchway.ios to idle
+    t =    28.82s Added attachment named '12-plus'
+    t =    28.82s Waiting 8.0s for Button (First Match) to exist
+    t =    29.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    29.85s         Checking existence of `Button (First Match)`
+    t =    29.99s Checking existence of `Button (First Match)`
+    t =    30.52s Tap Button (First Match)
+    t =    30.52s     Wait for app.versearchway.ios to idle
+    t =    30.54s     Find the Button (First Match)
+    t =    31.03s     Check for interrupting elements affecting "$39.99, once, yours to keep" Button
+    t =    31.15s     Synthesize event
+    t =    31.49s     Wait for app.versearchway.ios to idle
+    t =    32.83s Added attachment named '12b-plus-once'
+    t =    32.84s Waiting 8.0s for Button (First Match) to exist
+    t =    33.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    33.86s         Checking existence of `Button (First Match)`
+    t =    34.26s Checking existence of `Button (First Match)`
+    t =    34.43s Tap Button (First Match)
+    t =    34.43s     Wait for app.versearchway.ios to idle
+    t =    34.44s     Find the Button (First Match)
+    t =    34.74s     Check for interrupting elements affecting "$19.99, a year" Button
+    t =    34.94s     Synthesize event
+    t =    35.30s     Wait for app.versearchway.ios to idle
+    t =    35.34s Waiting 8.0s for Button (First Match) to exist
+    t =    36.39s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    36.39s         Checking existence of `Button (First Match)`
+    t =    36.52s Checking existence of `Button (First Match)`
+    t =    36.69s Tap Button (First Match)
+    t =    36.69s     Wait for app.versearchway.ios to idle
+    t =    36.69s     Find the Button (First Match)
+    t =    36.94s     Check for interrupting elements affecting "Open everything" Button
+    t =    37.10s     Synthesize event
+    t =    37.68s     Wait for app.versearchway.ios to idle
+    t =    37.91s Waiting 15.0s for "Done" Button to exist
+    t =    38.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    38.97s         Checking existence of `"Done" Button`
+    t =    39.12s         Capturing element debug description
+    t =    39.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    39.92s         Checking existence of `"Done" Button`
+    t =    40.01s         Capturing element debug description
+    t =    40.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    40.95s         Checking existence of `"Done" Button`
+    t =    41.04s         Capturing element debug description
+    t =    41.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    41.99s         Checking existence of `"Done" Button`
+    t =    42.09s         Capturing element debug description
+    t =    42.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    42.93s         Checking existence of `"Done" Button`
+    t =    43.04s         Capturing element debug description
+    t =    43.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    43.99s         Checking existence of `"Done" Button`
+    t =    44.13s         Capturing element debug description
+    t =    44.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    44.95s         Checking existence of `"Done" Button`
+    t =    45.41s         Capturing element debug description
+    t =    45.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =    45.93s         Checking existence of `"Done" Button`
+    t =    46.08s Find the "Peace" Button
+    t =    47.31s Added attachment named '14-topic-on'
+    t =    47.31s Waiting 8.0s for Button (First Match) to exist
+    t =    48.35s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    48.35s         Checking existence of `Button (First Match)`
+    t =    48.44s Checking existence of `Button (First Match)`
+    t =    48.52s Tap Button (First Match)
+    t =    48.52s     Wait for app.versearchway.ios to idle
+    t =    48.53s     Find the Button (First Match)
+    t =    48.61s     Check for interrupting elements affecting "Done" Button
+    t =    48.71s     Synthesize event
+    t =    49.10s     Wait for app.versearchway.ios to idle
+    t =    50.92s Added attachment named '14b-today-topic'
+    t =    50.93s Waiting 8.0s for Button (First Match) to exist
+    t =    51.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    51.96s         Checking existence of `Button (First Match)`
+    t =    52.08s Checking existence of `Button (First Match)`
+    t =    52.18s Tap Button (First Match)
+    t =    52.18s     Wait for app.versearchway.ios to idle
+    t =    52.18s     Find the Button (First Match)
+    t =    52.28s     Check for interrupting elements affecting "Styles, Cobalt" Button
+    t =    52.37s     Synthesize event
+    t =    52.70s     Wait for app.versearchway.ios to idle
+    t =    53.96s Waiting 8.0s for Button (First Match) to exist
+    t =    55.01s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    55.02s         Checking existence of `Button (First Match)`
+    t =    55.16s Checking existence of `Button (First Match)`
+    t =    56.39s Tap Button (First Match)
+    t =    56.39s     Wait for app.versearchway.ios to idle
+    t =    56.39s     Find the Button (First Match)
+    t =    56.71s     Check for interrupting elements affecting "Olive" Button
+    t =    56.80s     Synthesize event
+    t =    57.13s     Wait for app.versearchway.ios to idle
+    t =    58.20s Added attachment named '15-styles'
+    t =    58.20s Waiting 8.0s for Button (First Match) to exist
+    t =    59.22s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    59.22s         Checking existence of `Button (First Match)`
+    t =    59.67s Checking existence of `Button (First Match)`
+    t =    60.12s Tap Button (First Match)
+    t =    60.12s     Wait for app.versearchway.ios to idle
+    t =    60.13s     Find the Button (First Match)
+    t =    60.28s     Check for interrupting elements affecting "Done" Button
+    t =    60.36s     Synthesize event
+    t =    60.67s     Wait for app.versearchway.ios to idle
+    t =    62.39s Added attachment named '15c-today-olive'
+    t =    62.39s Waiting 8.0s for Button (First Match) to exist
+    t =    63.40s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    63.40s         Checking existence of `Button (First Match)`
+    t =    63.50s Checking existence of `Button (First Match)`
+    t =    63.55s Tap Button (First Match)
+    t =    63.55s     Wait for app.versearchway.ios to idle
+    t =    63.55s     Find the Button (First Match)
+    t =    63.69s     Check for interrupting elements affecting "Reminder, Off" Button
+    t =    63.79s     Synthesize event
+    t =    64.11s     Wait for app.versearchway.ios to idle
+    t =    65.18s Tap Switch (First Match)
+    t =    65.18s     Wait for app.versearchway.ios to idle
+    t =    65.19s     Find the Switch (First Match)
+    t =    65.51s     Check for interrupting elements affecting "0" Switch
+    t =    65.58s     Synthesize event
+    t =    65.89s     Wait for app.versearchway.ios to idle
+    t =    67.21s Waiting 6.0s for "Allow" Button to exist
+    t =    68.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    68.28s         Checking existence of `"Allow" Button`
+    t =    69.56s Added attachment named '16-permission'
+    t =    69.57s Tap "Allow" Button
+    t =    69.57s     Wait for com.apple.springboard to idle
+    t =    69.57s     Find the "Allow" Button
+    t =    69.65s     Check for interrupting elements affecting "Allow" Button
+    t =    69.73s     Synthesize event
+    t =    70.37s     Wait for com.apple.springboard to idle
+    t =    71.64s Added attachment named '17-reminder'
+    t =    71.64s Tap Button (First Match)
+    t =    71.64s     Wait for app.versearchway.ios to idle
+    t =    71.64s     Find the Button (First Match)
+    t =    72.11s     Check for interrupting elements affecting "BackButton" Button
+    t =    72.81s     Synthesize event
+    t =    73.18s     Wait for app.versearchway.ios to idle
+    t =    74.42s Waiting 8.0s for Button (First Match) to exist
+    t =    75.45s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    75.45s         Checking existence of `Button (First Match)`
+    t =    75.62s Checking existence of `Button (First Match)`
+    t =    75.73s Tap Button (First Match)
+    t =    75.73s     Wait for app.versearchway.ios to idle
+    t =    75.74s     Find the Button (First Match)
+    t =    76.44s     Check for interrupting elements affecting "slider.horizontal.3" Button
+    t =    76.52s     Synthesize event
+    t =    76.97s     Wait for app.versearchway.ios to idle
+    t =    78.88s Added attachment named '10d-settings-plus'
+    t =    78.89s Tear Down
+Test Case '-[UITests.WalkTests testBuyingPlus]' passed (79.588 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' started.
+    t =     0.00s Start Test at 2026-12-24 09:18:59.693
+    t =     0.10s Set Up
+    t =     0.12s Terminate app.versearchway.ios:5208
+    t =     1.16s Open app.versearchway.ios
+    t =     1.16s     Launch app.versearchway.ios
+2026-12-24 09:19:00.990 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 09:19:01.043 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.45s         Setting up automation session
+    t =     7.14s         Wait for app.versearchway.ios to idle
+    t =    10.51s Added attachment named '01-welcome'
+    t =    10.51s Waiting 8.0s for Button (First Match) to exist
+    t =    11.56s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    11.56s         Checking existence of `Button (First Match)`
+    t =    11.99s Checking existence of `Button (First Match)`
+    t =    12.20s Tap Button (First Match)
+    t =    12.20s     Wait for app.versearchway.ios to idle
+    t =    12.21s     Find the Button (First Match)
+    t =    12.30s     Check for interrupting elements affecting "World English Bible, The same verses in today’s English" Button
+    t =    12.40s     Synthesize event
+    t =    12.75s     Wait for app.versearchway.ios to idle
+    t =    13.62s Waiting 8.0s for Button (First Match) to exist
+    t =    14.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    14.63s         Checking existence of `Button (First Match)`
+    t =    14.69s Checking existence of `Button (First Match)`
+    t =    14.73s Tap Button (First Match)
+    t =    14.73s     Wait for app.versearchway.ios to idle
+    t =    14.74s     Find the Button (First Match)
+    t =    14.82s     Check for interrupting elements affecting "King James, The classic words" Button
+    t =    14.85s     Synthesize event
+    t =    15.17s     Wait for app.versearchway.ios to idle
+    t =    15.20s Waiting 8.0s for Button (First Match) to exist
+    t =    16.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    16.23s         Checking existence of `Button (First Match)`
+    t =    16.29s Checking existence of `Button (First Match)`
+    t =    16.34s Tap Button (First Match)
+    t =    16.34s     Wait for app.versearchway.ios to idle
+    t =    16.34s     Find the Button (First Match)
+    t =    16.41s     Check for interrupting elements affecting "Continue" Button
+    t =    16.45s     Synthesize event
+    t =    16.76s     Wait for app.versearchway.ios to idle
+    t =    18.09s Added attachment named '02-steps'
+    t =    18.09s Waiting 8.0s for Button (First Match) to exist
+    t =    19.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    19.12s         Checking existence of `Button (First Match)`
+    t =    19.29s Checking existence of `Button (First Match)`
+    t =    19.34s Tap Button (First Match)
+    t =    19.34s     Wait for app.versearchway.ios to idle
+    t =    19.34s     Find the Button (First Match)
+    t =    19.41s     Check for interrupting elements affecting "I’ve added it" Button
+    t =    19.51s     Synthesize event
+    t =    19.85s     Wait for app.versearchway.ios to idle
+    t =    21.18s Added attachment named '07-today'
+    t =    21.18s Waiting 8.0s for Button (First Match) to exist
+    t =    22.18s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    22.18s         Checking existence of `Button (First Match)`
+    t =    22.26s Checking existence of `Button (First Match)`
+    t =    22.66s Tap Button (First Match)
+    t =    22.66s     Wait for app.versearchway.ios to idle
+    t =    22.66s     Find the Button (First Match)
+    t =    22.74s     Check for interrupting elements affecting "square.and.arrow.up" Button
+    t =    22.82s     Synthesize event
+    t =    23.14s     Wait for app.versearchway.ios to idle
+    t =    24.79s Added attachment named '08-share'
+    t =    24.79s Waiting 8.0s for Button (First Match) to exist
+    t =    25.84s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.85s         Checking existence of `Button (First Match)`
+    t =    26.21s Checking existence of `Button (First Match)`
+    t =    26.45s Tap Button (First Match)
+    t =    26.45s     Wait for app.versearchway.ios to idle
+    t =    26.46s     Find the Button (First Match)
+    t =    26.59s     Check for interrupting elements affecting "Copy the words" Button
+    t =    26.69s     Synthesize event
+    t =    26.99s     Wait for app.versearchway.ios to idle
+    t =    27.00s Waiting 8.0s for Button (First Match) to exist
+    t =    28.03s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    28.03s         Checking existence of `Button (First Match)`
+    t =    28.09s Checking existence of `Button (First Match)`
+    t =    28.12s Tap Button (First Match)
+    t =    28.12s     Wait for app.versearchway.ios to idle
+    t =    28.13s     Find the Button (First Match)
+    t =    28.18s     Check for interrupting elements affecting "xmark" Button
+    t =    28.26s     Synthesize event
+    t =    28.60s     Wait for app.versearchway.ios to idle
+    t =    29.39s Waiting 8.0s for Button (First Match) to exist
+    t =    30.43s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    30.44s         Checking existence of `Button (First Match)`
+    t =    30.50s Checking existence of `Button (First Match)`
+    t =    30.55s Tap Button (First Match)
+    t =    30.55s     Wait for app.versearchway.ios to idle
+    t =    30.55s     Find the Button (First Match)
+    t =    30.61s     Check for interrupting elements affecting "slider.horizontal.3" Button
+    t =    30.65s     Synthesize event
+    t =    30.97s     Wait for app.versearchway.ios to idle
+    t =    31.97s Added attachment named '10-settings'
+    t =    31.97s Waiting 8.0s for Button (First Match) to exist
+    t =    32.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    32.99s         Checking existence of `Button (First Match)`
+    t =    33.07s Checking existence of `Button (First Match)`
+    t =    33.13s Tap Button (First Match)
+    t =    33.13s     Wait for app.versearchway.ios to idle
+    t =    33.14s     Find the Button (First Match)
+    t =    33.23s     Check for interrupting elements affecting "Add to Home Screen" Button
+    t =    33.32s     Synthesize event
+    t =    33.64s     Wait for app.versearchway.ios to idle
+    t =    34.86s Added attachment named '10b-home-steps'
+    t =    34.86s Tap Button (First Match)
+    t =    34.86s     Wait for app.versearchway.ios to idle
+    t =    34.87s     Find the Button (First Match)
+    t =    34.93s     Check for interrupting elements affecting "BackButton" Button
+    t =    35.01s     Synthesize event
+    t =    35.32s     Wait for app.versearchway.ios to idle
+    t =    35.66s Waiting 8.0s for Button (First Match) to exist
+    t =    36.67s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    36.67s         Checking existence of `Button (First Match)`
+    t =    36.80s Checking existence of `Button (First Match)`
+    t =    37.00s Tap Button (First Match)
+    t =    37.00s     Wait for app.versearchway.ios to idle
+    t =    37.01s     Find the Button (First Match)
+    t =    37.15s     Check for interrupting elements affecting "Privacy policy" Button
+    t =    37.28s     Synthesize event
+    t =    37.71s     Wait for app.versearchway.ios to idle
+    t =    38.99s Added attachment named '10c-privacy'
+    t =    38.99s Tap Button (First Match)
+    t =    38.99s     Wait for app.versearchway.ios to idle
+    t =    38.99s     Find the Button (First Match)
+    t =    39.17s     Check for interrupting elements affecting "BackButton" Button
+    t =    39.42s     Synthesize event
+    t =    39.77s     Wait for app.versearchway.ios to idle
+    t =    40.12s Tap Button (First Match)
+    t =    40.12s     Wait for app.versearchway.ios to idle
+    t =    40.16s     Find the Button (First Match)
+    t =    40.37s     Check for interrupting elements affecting "BackButton" Button
+    t =    40.58s     Synthesize event
+    t =    40.93s     Wait for app.versearchway.ios to idle
+    t =    41.93s Waiting 8.0s for Button (First Match) to exist
+    t =    42.97s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    42.98s         Checking existence of `Button (First Match)`
+    t =    43.07s Checking existence of `Button (First Match)`
+    t =    43.11s Tap Button (First Match)
+    t =    43.11s     Wait for app.versearchway.ios to idle
+    t =    43.12s     Find the Button (First Match)
+    t =    43.18s     Check for interrupting elements affecting "Styles, Cobalt" Button
+    t =    43.25s     Synthesize event
+    t =    43.57s     Wait for app.versearchway.ios to idle
+    t =    45.85s Added attachment named '15a-styles-free'
+    t =    45.85s Waiting 8.0s for Button (First Match) to exist
+    t =    46.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    46.91s         Checking existence of `Button (First Match)`
+    t =    47.01s Checking existence of `Button (First Match)`
+    t =    47.34s Tap Button (First Match)
+    t =    47.34s     Wait for app.versearchway.ios to idle
+    t =    47.34s     Find the Button (First Match)
+    t =    47.50s     Check for interrupting elements affecting "Coral" Button
+    t =    47.66s     Synthesize event
+    t =    48.00s     Wait for app.versearchway.ios to idle
+    t =    49.39s Added attachment named '15b-locked-style'
+    t =    49.39s Waiting 8.0s for Button (First Match) to exist
+    t =    50.41s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    50.41s         Checking existence of `Button (First Match)`
+    t =    50.54s Checking existence of `Button (First Match)`
+    t =    51.03s Tap Button (First Match)
+    t =    51.03s     Wait for app.versearchway.ios to idle
+    t =    51.03s     Find the Button (First Match)
+    t =    51.18s     Check for interrupting elements affecting "xmark" Button
+    t =    51.31s     Synthesize event
+    t =    51.63s     Wait for app.versearchway.ios to idle
+    t =    51.99s Tap Button (First Match)
+    t =    51.99s     Wait for app.versearchway.ios to idle
+    t =    52.01s     Find the Button (First Match)
+    t =    52.11s     Check for interrupting elements affecting "BackButton" Button
+    t =    52.16s     Synthesize event
+    t =    52.48s     Wait for app.versearchway.ios to idle
+    t =    53.67s Waiting 8.0s for Button (First Match) to exist
+    t =    54.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    54.68s         Checking existence of `Button (First Match)`
+    t =    54.73s Checking existence of `Button (First Match)`
+    t =    54.76s Tap Button (First Match)
+    t =    54.76s     Wait for app.versearchway.ios to idle
+    t =    54.76s     Find the Button (First Match)
+    t =    54.84s     Check for interrupting elements affecting "Reminder, Off" Button
+    t =    54.89s     Synthesize event
+    t =    55.21s     Wait for app.versearchway.ios to idle
+    t =    57.04s Added attachment named '16a-reminder-free'
+    t =    57.04s Tap Button (First Match)
+    t =    57.04s     Wait for app.versearchway.ios to idle
+    t =    57.04s     Find the Button (First Match)
+    t =    57.09s     Check for interrupting elements affecting "BackButton" Button
+    t =    57.18s     Synthesize event
+    t =    57.52s     Wait for app.versearchway.ios to idle
+    t =    58.44s Checking existence of `"Luke 2:10" StaticText`
+    t =    58.50s Tear Down
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (58.916 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' started.
+    t =     0.00s Start Test at 2026-12-24 09:19:58.611
+    t =     0.08s Set Up
+    t =     0.11s Terminate app.versearchway.ios:6960
+2026-12-24 09:19:59.846 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 09:19:59.846 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.19s Open app.versearchway.ios
+    t =     1.19s     Launch app.versearchway.ios
+    t =     2.34s         Setting up automation session
+    t =     4.88s         Wait for app.versearchway.ios to idle
+    t =     7.13s Waiting 10.0s for "Plus has ended" StaticText to exist
+    t =     8.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Plus has ended" StaticText`
+    t =     8.16s         Checking existence of `"Plus has ended" StaticText`
+    t =     9.26s Added attachment named '21-ended'
+    t =     9.27s Waiting 8.0s for Button (First Match) to exist
+    t =    10.27s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    10.27s         Checking existence of `Button (First Match)`
+    t =    10.31s Checking existence of `Button (First Match)`
+    t =    10.33s Tap Button (First Match)
+    t =    10.33s     Wait for app.versearchway.ios to idle
+    t =    10.33s     Find the Button (First Match)
+    t =    10.37s     Check for interrupting elements affecting "OK" Button
+    t =    10.43s     Synthesize event
+    t =    10.79s     Wait for app.versearchway.ios to idle
+    t =    12.13s Added attachment named '21b-free-again'
+    t =    12.13s Tear Down
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (12.389 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' started.
+    t =     0.00s Start Test at 2026-12-24 09:20:11.002
+    t =     0.06s Set Up
+    t =     0.09s Terminate app.versearchway.ios:8756
+    t =     1.15s Open app.versearchway.ios
+2026-12-24 09:20:12.153 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 09:20:12.154 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.15s     Launch app.versearchway.ios
+    t =     1.58s         Setting up automation session
+    t =     4.29s         Wait for app.versearchway.ios to idle
+    t =     7.23s Added attachment named '30-night'
+    t =     7.23s Terminate app.versearchway.ios:9392
+    t =     8.25s Open app.versearchway.ios
+    t =     8.26s     Launch app.versearchway.ios
+2026-12-24 09:20:19.275 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 09:20:19.275 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     8.83s         Setting up automation session
+    t =    11.19s         Wait for app.versearchway.ios to idle
+    t =    14.21s Added attachment named '31-gold'
+    t =    14.21s Terminate app.versearchway.ios:9473
+    t =    15.22s Open app.versearchway.ios
+    t =    15.22s     Launch app.versearchway.ios
+2026-12-24 09:20:26.229 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 09:20:26.229 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    15.82s         Setting up automation session
+    t =    17.80s         Wait for app.versearchway.ios to idle
+    t =    20.81s Added attachment named '32-large-text-today'
+    t =    20.81s Waiting 8.0s for Button (First Match) to exist
+    t =    21.82s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    21.83s         Checking existence of `Button (First Match)`
+    t =    21.90s Checking existence of `Button (First Match)`
+    t =    22.01s Tap Button (First Match)
+    t =    22.01s     Wait for app.versearchway.ios to idle
+    t =    22.02s     Find the Button (First Match)
+    t =    22.11s     Check for interrupting elements affecting "Topics, Daily verse" Button
+    t =    22.17s     Synthesize event
+    t =    22.48s     Wait for app.versearchway.ios to idle
+    t =    23.98s Added attachment named '33-large-text-topics'
+    t =    23.99s Waiting 8.0s for Button (First Match) to exist
+    t =    25.03s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.04s         Checking existence of `Button (First Match)`
+    t =    25.15s Checking existence of `Button (First Match)`
+    t =    25.35s Tap Button (First Match)
+    t =    25.35s     Wait for app.versearchway.ios to idle
+    t =    25.35s     Find the Button (First Match)
+    t =    25.44s     Check for interrupting elements affecting "Peace" Button
+    t =    25.51s     Synthesize event
+    t =    25.83s     Wait for app.versearchway.ios to idle
+    t =    27.07s Added attachment named '34-large-text-plus'
+    t =    27.07s Tear Down
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (27.384 seconds).
+Test Suite 'WalkTests' passed at 2026-12-24 09:20:38.386.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 178.277 (178.285) seconds
+Test Suite 'WidgetTests' started at 2026-12-24 09:20:38.387.
+Test Case '-[UITests.WidgetTests testAddRealWidget]' started.
+    t =     0.00s Start Test at 2026-12-24 09:20:38.387
+    t =     0.04s Set Up
+    t =     0.05s Open app.versearchway.ios
+    t =     0.05s     Launch app.versearchway.ios
+    t =     0.05s         Terminate app.versearchway.ios:9906
+2026-12-24 09:20:39.465 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 09:20:39.466 xcodebuild[2639:11666] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.62s         Setting up automation session
+    t =     3.94s         Wait for app.versearchway.ios to idle
+    t =     8.24s Pressing Home button
+    t =    10.26s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.5 seconds
+    t =    10.26s     Wait for com.apple.springboard to idle
+    t =    10.36s     Find the Application 'com.apple.springboard'
+    t =    10.55s     Check for interrupting elements affecting " " Application
+    t =    10.63s     Synthesize event
+    t =    10.64s         Find the Application 'com.apple.springboard'
+    t =    10.79s         Find the Application 'com.apple.springboard'
+    t =    10.88s         Find the Application 'com.apple.springboard'
+    t =    13.68s     Wait for com.apple.springboard to idle
+    t =    14.71s Waiting 5.0s for "Edit" Button to exist
+    t =    15.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    15.75s         Checking existence of `"Edit" Button`
+    t =    16.05s Tap "Edit" Button
+    t =    16.05s     Wait for com.apple.springboard to idle
+    t =    16.06s     Find the "Edit" Button
+    t =    16.21s     Check for interrupting elements affecting "Edit" Button
+    t =    16.53s     Synthesize event
+    t =    17.90s     Wait for com.apple.springboard to idle
+    t =    18.93s Waiting 5.0s for "Add Widget" Button to exist
+    t =    19.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    19.99s         Checking existence of `"Add Widget" Button`
+    t =    20.32s Tap "Add Widget" Button
+    t =    20.32s     Wait for com.apple.springboard to idle
+    t =    20.33s     Find the "Add Widget" Button
+    t =    20.66s     Check for interrupting elements affecting "Add Widget" Button
+    t =    20.84s     Synthesize event
+    t =    26.23s     Wait for com.apple.springboard to idle
+    t =    86.28s         App event loop idle notification not received, will attempt to continue.
+    t =    86.29s App animations complete notification not received, will attempt to continue.
+    t =    86.29s Waiting 8.0s for SearchField (First Match) to exist
+    t =    87.35s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    87.35s         Checking existence of `SearchField (First Match)`
+    t =    94.60s         Capturing element debug description
+    t =    94.60s     Checking existence of `SearchField (First Match)`
+    t =   125.72s     Checking existence of `SearchField (First Match)` (retry 1)
+    t =   126.37s Tap SearchField (First Match)
+    t =   126.37s     Wait for com.apple.springboard to idle
+    t =   127.54s     Find the SearchField (First Match)
+    t =   127.66s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =   127.76s     Synthesize event
+    t =   128.69s     Wait for com.apple.springboard to idle
+    t =   129.03s Type 'Verse Archway' into "Search Widgets" SearchField
+    t =   129.03s     Wait for com.apple.springboard to idle
+    t =   129.03s     Find the "Search Widgets" SearchField
+    t =   129.34s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =   129.59s     Synthesize event
+    t =   130.22s     Wait for com.apple.springboard to idle
+    t =   132.69s Added attachment named 'w3-search'
+    t =   132.69s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "Verse Archway"'
+    t =   132.82s Find the Any (Element at index 2)
+    t =   132.94s Find the Any (Element at index 1)
+    t =   133.12s Find the "Verse Archway" Cell
+    t =   133.25s Tap "Verse Archway" Cell
+    t =   133.25s     Wait for com.apple.springboard to idle
+    t =   133.25s     Find the "Verse Archway" Cell
+    t =   133.50s     Check for interrupting elements affecting "Verse Archway" Cell
+    t =   133.65s     Synthesize event
+    t =   134.92s     Wait for com.apple.springboard to idle
+    t =   138.36s Added attachment named 'w4-small'
+    t =   138.38s Swipe left Application 'com.apple.springboard'
+    t =   138.38s     Wait for com.apple.springboard to idle
+    t =   138.52s     Find the Application 'com.apple.springboard'
+    t =   138.77s     Check for interrupting elements affecting " " Application
+    t =   138.92s     Synthesize event
+    t =   139.36s     Wait for com.apple.springboard to idle
+    t =   141.74s Added attachment named 'w5-medium'
+    t =   141.74s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "Add Widget"'
+    t =   141.87s Tap Button (Element at index 0)
+    t =   141.87s     Wait for com.apple.springboard to idle
+    t =   141.88s     Find the Button (Element at index 0)
+    t =   142.00s     Check for interrupting elements affecting " Add Widget" Button
+    t =   142.12s     Synthesize event
+    t =   143.92s     Wait for com.apple.springboard to idle
+    t =   146.69s Pressing Home button
+    t =   149.52s Added attachment named 'w6-home'
+    t =   149.53s Tear Down
+Test Case '-[UITests.WidgetTests testAddRealWidget]' passed (151.352 seconds).
+Test Suite 'WidgetTests' passed at 2026-12-24 09:23:09.746.
+	 Executed 1 test, with 0 failures (0 unexpected) in 151.352 (151.360) seconds
+Test Suite 'UITests.xctest' passed at 2026-12-24 09:23:09.749.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 329.629 (329.648) seconds
+Test Suite 'All tests' passed at 2026-12-24 09:23:09.750.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 329.629 (329.651) seconds
+2026-12-24 09:23:50.798 xcodebuild[2639:11666] [MT] IDETestOperationsObserverDebug: 596.437 elapsed -- Testing started completed.
+2026-12-24 09:23:50.800 xcodebuild[2639:11666] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 09:23:50.800 xcodebuild[2639:11666] [MT] IDETestOperationsObserverDebug: 596.437 sec, +596.437 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
