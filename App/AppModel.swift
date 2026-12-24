@@ -51,9 +51,9 @@ final class AppModel {
     /// Decides which monthly additions are open.
     var today: Date {
         #if DEBUG
-        Debug.date ?? .now
+        return Debug.date ?? .now
         #else
-        .now
+        return .now
         #endif
     }
 
