@@ -5,10 +5,10 @@ on:
     inputs:
       ios:
         description: "26, 27 or both"
-        default: both
+        default: "26"
       device:
         description: "Only this phone, such as small. Empty runs all. Names are in Tools/test.sh."
-        default: ""
+        default: main
       only:
         description: "Only these tests, such as UITests/WalkTests. Empty runs each phone's own list."
         default: ""
@@ -19,6 +19,7 @@ jobs:
   test:
     strategy:
       fail-fast: false
+      max-parallel: 1 # The free Macs are shared with other projects.
       matrix:
         include:
           # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
