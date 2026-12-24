@@ -7,7 +7,7 @@ on:
         description: "26, 27 or both"
         default: "26"
       device:
-        description: "Only this phone, such as small. Empty runs all. Names are in Tools/test.sh."
+        description: "Only this phone, such as small. all runs every one. Names are in Tools/test.sh."
         default: main
       only:
         description: "Only these tests, such as UITests/WalkTests. Empty runs each phone's own list."
@@ -21,25 +21,26 @@ jobs:
       fail-fast: false
       max-parallel: 1 # The free Macs are shared with other projects.
       matrix:
-        include:
-          # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
-          - { ios: "26", mac: macos-15, xcode: "26.2" }
-          - { ios: "27", mac: xcode-27, xcode: "27.2" }
-    runs-on: ${{ matrix.mac }}
+        # Only the versions asked for get a job, so nothing waits in line for no reason.
+        ios: ${{ fromJSON(inputs.ios == 'both' && '["26","27"]' || format('["{0}"]', inputs.ios)) }}
+    # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
+    runs-on: ${{ matrix.ios == '27' && 'xcode-27' || 'macos-15' }}
     timeout-minutes: 75
-    env: { IOS: "${{ matrix.ios }}", DEVICE: "${{ inputs.device }}", ONLY: "${{ inputs.only }}" }
+    env:
+      IOS: "${{ matrix.ios }}"
+      XCODE: "${{ matrix.ios == '27' && '27.2' || '26.2' }}"
+      DEVICE: "${{ inputs.device }}"
+      ONLY: "${{ inputs.only }}"
     steps:
       - uses: actions/checkout@v4
-        if: inputs.ios == 'both' || inputs.ios == matrix.ios
       - name: Build and test
-        if: inputs.ios == 'both' || inputs.ios == matrix.ios
         run: |
-          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app && xcodebuild -version
+          sudo xcode-select -s /Applications/Xcode_$XCODE.app && xcodebuild -version
           curl -sSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
           unzip -q /tmp/xg.zip -d /tmp && /tmp/xcodegen/bin/xcodegen generate
           bash Tools/test.sh
       - name: Save pictures and logs
-        if: always() && (inputs.ios == 'both' || inputs.ios == matrix.ios)
+        if: always()
         run: |
           cd out && git init -q -b results && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Results of run $GITHUB_RUN_NUMBER"

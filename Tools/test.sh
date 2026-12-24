@@ -2,6 +2,7 @@
 # Builds once, then runs each simulated phone's list of tests. Everything lands in out/.
 # IOS is 26 or 27. DEVICE limits it to one phone, ONLY to some tests.
 set -uo pipefail
+[ "${DEVICE:-}" = all ] && DEVICE=""
 mkdir -p out
 FLAGS=(-project VerseArchway.xcodeproj -scheme VerseArchway -derivedDataPath /tmp/dd
   CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64)
