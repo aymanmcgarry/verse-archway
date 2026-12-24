@@ -1,0 +1,29 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guarda en tus fotos la imagen del versículo que compartes, por ejemplo del Salmo 23. La app nunca ve tus fotos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salva nas suas fotos a imagem do versículo que você compartilha, por exemplo do Salmo 23. O app nunca vê suas fotos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "共有する聖句の画像（詩篇23篇など）を写真に保存します。アプリが写真を見ることはありません。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

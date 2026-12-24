@@ -37,6 +37,8 @@ targets:
         UILaunchScreen: { UIColorName: LaunchBlue }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Without this, Save Image in the share sheet closes the app.
+        NSPhotoLibraryAddUsageDescription: Saves the verse picture you share, such as one of Psalm 23, to your photos. The app never looks at your photos.
         UIAppFonts: &fonts
           - Newsreader-Medium.ttf
           - Newsreader-SemiBold.ttf
