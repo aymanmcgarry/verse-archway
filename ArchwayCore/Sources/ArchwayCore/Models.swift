@@ -43,6 +43,13 @@ public enum Topic: String, CaseIterable, Codable, Identifiable, Sendable {
     case fear = "Fear"
     case love = "Love"
     case forgiveness = "Forgiveness"
+    // One more each month. See `Addition`.
+    case prayer = "Prayer"
+    case wisdom = "Wisdom"
+    case easter = "Easter"
+    case creation = "Creation"
+    case family = "Family"
+    case joy = "Joy"
 
     public var id: String { rawValue }
 
@@ -54,6 +61,12 @@ public enum Topic: String, CaseIterable, Codable, Identifiable, Sendable {
         case .grief: .night
         case .thanks: .olive
         case .fear: .rose
+        case .prayer: .lagoon
+        case .wisdom: .garnet
+        case .easter: .daybreak
+        case .creation: .meadow
+        case .family: .iris
+        case .joy: .summer
         }
     }
 }
@@ -65,6 +78,13 @@ public enum ArchStyle: String, CaseIterable, Codable, Identifiable, Sendable {
     case night = "Night"
     case rose = "Rose"
     case gold = "Gold"
+    // One more each month. See `Addition`.
+    case lagoon = "Lagoon"
+    case garnet = "Garnet"
+    case daybreak = "Daybreak"
+    case meadow = "Meadow"
+    case iris = "Iris"
+    case summer = "Summer"
 
     public var id: String { rawValue }
     public var isFree: Bool { self == .cobalt }
@@ -72,14 +92,14 @@ public enum ArchStyle: String, CaseIterable, Codable, Identifiable, Sendable {
 
 public enum PlusState: String, Codable, Sendable {
     case none
+    case monthly
     case yearly
-    case lifetime
 
     public var isActive: Bool { self != .none }
 
-    /// The "Plus has ended" message is for a yearly plan that ran out.
+    /// True when a plan ran out, was refunded or could not be paid for. Changing plans is not an end.
     public static func hasEnded(from old: PlusState, to new: PlusState) -> Bool {
-        old == .yearly && new == .none
+        old.isActive && !new.isActive
     }
 }
 

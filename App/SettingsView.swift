@@ -13,9 +13,6 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var managesPlan = false
     @State private var restored: Bool?
-    @State private var boughtOnce = false
-    @State private var failed = false
-    @State private var isBuying = false
 
     var body: some View {
         Page(title: "Settings") {
@@ -31,19 +28,18 @@ struct SettingsView: View {
             CardGroup {
                 switch model.plus {
                 case .none:
-                    Button { model.openPlus() } label: { Row(title: "Get Plus", value: model.shop.yearly.map { "\($0.displayPrice) a year" } ?? "") }
-                    Button { Task { restored = await model.restore() } } label: { Row(title: "Restore purchase", symbol: nil, last: true) }
+                    Button { model.openPlus() } label: { Row(title: "Get Plus", value: model.shop.monthly.map { "\($0.displayPrice) a month" } ?? "") }
+                case .monthly:
+                    Row(title: "Plus", value: "Monthly plan", symbol: "checkmark")
                 case .yearly:
-                    Button { managesPlan = true } label: { Row(title: "Plus", value: "Yearly") }
-                    if let once = model.shop.once {
-                        Button { keepForGood(once) } label: { Row(title: "Pay once instead", value: once.displayPrice, last: true) }
-                    }
-                case .lifetime:
-                    Row(title: "Plus", value: "Never expires", symbol: "checkmark", last: true)
+                    Row(title: "Plus", value: "Yearly plan", symbol: "checkmark")
                 }
-            }
-            if model.plus == .yearly, model.shop.once != nil {
-                Note("Paying once gives you a license to use Plus under the Terms below. It never expires.")
+                if model.plus.isActive || model.paymentFailed {
+                    // Apple's own page: change between monthly and yearly, cancel, or fix a refused card.
+                    Button { managesPlan = true } label: { Row(title: "Manage subscription") }
+                }
+                NavigationLink { NewEachMonthView() } label: { Row(title: "New each month") }
+                Button { Task { restored = await model.restore() } } label: { Row(title: "Restore purchase", symbol: nil, last: true) }
             }
             CardGroup {
                 NavigationLink { PrivacyView() } label: { Row(title: "Privacy policy") }
@@ -57,26 +53,6 @@ struct SettingsView: View {
         .alert(restored == true ? "Plus is back" : "No purchase found", isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } })) {
         } message: {
             Text(restored == true ? "Everything is open again." : "There is no active Plus on this Apple Account.")
-        }
-        .alert("Plus never expires now", isPresented: $boughtOnce) {
-            Button("Cancel yearly plan") { managesPlan = true }
-            Button("Later", role: .cancel) {}
-        } message: {
-            Text("Your yearly plan is still on. Cancel it so you are not charged again.")
-        }
-        .alert("Plus was not bought", isPresented: $failed) {} message: { Text("You were not charged. Your yearly plan keeps working.") }
-    }
-
-    private func keepForGood(_ product: Product) {
-        guard !isBuying else { return }
-        isBuying = true
-        Task {
-            defer { isBuying = false }
-            switch await model.buy(product) {
-            case .bought: boughtOnce = true
-            case .failed: failed = true
-            case .cancelled, .waiting: break
-            }
         }
     }
 }

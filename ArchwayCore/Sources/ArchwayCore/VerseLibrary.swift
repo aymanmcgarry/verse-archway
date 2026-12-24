@@ -33,6 +33,8 @@ public struct VerseLibrary: Sendable {
         })
     }
 
+    public func count(of topic: Topic) -> Int { topics[topic]?.count ?? 0 }
+
     /// `choices` must already be `inForce`.
     public func verse(at date: Date, choices: Choices, calendar: Calendar = .current) -> Verse {
         guard let topic = choices.topic, let list = topics[topic], !list.isEmpty else {

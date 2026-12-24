@@ -8,6 +8,7 @@ struct TopicsView: View {
 
     var body: some View {
         let choices = model.inForce, plus = model.plus.isActive
+        let new = Addition.newThisMonth(at: model.today)?.topic
         Page(title: "Topics") {
             CardGroup {
                 Button { model.pick(topic: nil) } label: {
@@ -17,10 +18,10 @@ struct TopicsView: View {
             }
             // One tile per row when text is large, so names stay clear of the doors.
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 13), count: textSize >= .xxLarge ? 1 : 2), spacing: 13) {
-                ForEach(Topic.allCases) { topic in
-                    Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: !plus, selected: choices.topic == topic) }
+                ForEach(Topic.open(at: model.today)) { topic in
+                    Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: !plus, selected: choices.topic == topic, isNew: topic == new) }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(topic.rawValue)
+                        .accessibilityLabel(topic == new ? "\(topic.rawValue), new" : topic.rawValue)
                         .accessibilityHint(plus ? "" : "Part of Plus")
                         .accessibilityAddTraits(choices.topic == topic ? .isSelected : [])
                 }
@@ -41,6 +42,7 @@ struct TopicsView: View {
                     }
                 }
             }
+            NewEachMonthLink()
             Note("Your widgets show verses from the topic you pick.")
         } footer: {
             if plus {
@@ -57,6 +59,7 @@ private struct TopicTile: View {
     let topic: Topic
     let locked: Bool
     let selected: Bool
+    let isNew: Bool
 
     var body: some View {
         GeometryReader { g in
@@ -64,7 +67,11 @@ private struct TopicTile: View {
         }
         .overlay(alignment: .leading) {
             VStack(alignment: .leading) {
-                Image(systemName: selected ? "checkmark" : "lock").font(.system(size: 15, weight: .bold)).opacity(selected || locked ? 1 : 0)
+                HStack(spacing: 7) {
+                    if selected || locked { Image(systemName: selected ? "checkmark" : "lock").font(.system(size: 15, weight: .bold)) }
+                    if isNew { NewMark() }
+                }
+                .frame(height: 20)
                 Spacer(minLength: 0)
                 Text(topic.rawValue).font(.ui(17.5, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
             }
@@ -82,14 +89,16 @@ struct StylesView: View {
 
     var body: some View {
         let current = model.inForce.style, plus = model.plus.isActive
+        let new = Addition.newThisMonth(at: model.today)?.style
         Page(title: "Styles") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 17), GridItem(.flexible())], spacing: 15) {
-                ForEach(ArchStyle.allCases) { style in
+                ForEach(ArchStyle.open(at: model.today)) { style in
                     Button { model.pick(style: style) } label: {
                         VStack(spacing: 10) {
                             Arches(style: style, top: 12, step: 11, opening: 66)
                                 .frame(height: 132)
                                 .clipShape(.rect(cornerRadius: 18))
+                                .overlay(alignment: .topLeading) { if style == new { NewMark().padding(10) } }
                                 .overlay { if style == current { RoundedRectangle(cornerRadius: 23).strokeBorder(Look.accent, lineWidth: 3).padding(-6) } }
                             HStack(spacing: 6) {
                                 Text(style.isFree && !plus ? "\(style.rawValue) (free)" : style.rawValue).font(.ui(16.5, .semibold))
@@ -103,12 +112,13 @@ struct StylesView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(style.rawValue)
+                    .accessibilityLabel(style == new ? "\(style.rawValue), new" : style.rawValue)
                     .accessibilityHint(style.isFree || plus ? "" : "Part of Plus")
                     .accessibilityAddTraits(style == current ? .isSelected : [])
                 }
             }
             .padding(.top, 6)
+            NewEachMonthLink()
             Note("Colors the app and your Home Screen widgets. The iPhone shows Lock Screen widgets in one color.")
         } footer: {
             Button("Done") { dismiss() }.buttonStyle(MainButton())

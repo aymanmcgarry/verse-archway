@@ -5,7 +5,7 @@ import SwiftUI
 struct PlusView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var choseOnce = false
+    @State private var choseYearly = false
     @State private var isBuying = false
     @State private var alert: Message?
 
@@ -20,7 +20,7 @@ struct PlusView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         HStack(alignment: .top) {
-                            Text("Open eight more topics").font(.verse(36, relativeTo: .largeTitle)).foregroundStyle(.white)
+                            Text("Open every topic").font(.verse(36, relativeTo: .largeTitle)).foregroundStyle(.white)
                                 .frame(maxWidth: 240, alignment: .leading).accessibilityAddTraits(.isHeader)
                             Spacer(minLength: 0)
                             RoundButton(symbol: "xmark", label: "Close") { dismiss() }
@@ -52,9 +52,12 @@ struct PlusView: View {
         }
     }
 
+    private var topics: Int { Topic.open(at: model.today).count }
+    private var styles: Int { ArchStyle.open(at: model.today).count }
+
     private func doors(height: CGFloat) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 4), spacing: 16) {
-            ForEach(Topic.allCases) { topic in
+            ForEach(Topic.allCases.prefix(8)) { topic in
                 VStack(spacing: 8) {
                     Door(style: topic.style).frame(height: height)
                     Text(topic.rawValue).font(.ui(13.5, .semibold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
@@ -67,21 +70,34 @@ struct PlusView: View {
 
     @ViewBuilder private var buying: some View {
         VStack(spacing: 12) {
-            Text("All 8 topics, a new verse every 3 hours, 6\u{00A0}styles and a daily reminder")
-                .font(.ui(17, .semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
-            if let yearly = model.shop.yearly, let once = model.shop.once {
+            VStack(spacing: 5) {
+                Text("Verse Archway Plus").font(.ui(18, .bold)).foregroundStyle(Look.gold)
+                Text("\(topics) topics, a new verse every 3 hours, \(styles)\u{00A0}styles and a daily reminder")
+                    .font(.ui(16.5, .semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
+            }
+            if !Addition.coming(after: model.today).isEmpty {
+                NavigationLink { NewEachMonthView() } label: {
+                    HStack(spacing: 6) {
+                        Text("1 new topic and 1 new style every month").multilineTextAlignment(.center)
+                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
+                    }
+                    .font(.ui(15, .semibold)).foregroundStyle(Look.gold).frame(minHeight: 44).contentShape(.rect)
+                }
+                .padding(.vertical, -6)
+            }
+            if let monthly = model.shop.monthly, let yearly = model.shop.yearly {
                 HStack(spacing: 12) {
-                    PriceCard(price: yearly.displayPrice, note: "a year", selected: !choseOnce) { choseOnce = false }
-                    PriceCard(price: once.displayPrice, note: "once, never expires", selected: choseOnce) { choseOnce = true }
+                    PriceCard(price: monthly.displayPrice, note: "a month", selected: !choseYearly) { choseYearly = false }
+                    PriceCard(price: yearly.displayPrice, note: "a year", selected: choseYearly) { choseYearly = true }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Button { buy() } label: {
                     if isBuying { ProgressView().tint(Color(hex: 0x2A14B8)) } else { Text("Open everything") }
                 }
                 .buttonStyle(MainButton(fill: .white, text: Color(hex: 0x2A14B8))).disabled(isBuying)
-                Text(choseOnce
-                    ? "One payment, nothing renews. You get a license to use Plus under the Terms below."
-                    : "\(yearly.displayPrice) today, then \(yearly.displayPrice) every year until you cancel. The daily verse stays free.")
+                Text(choseYearly
+                    ? "\(yearly.displayPrice) today. Renews every year until you cancel. The daily verse stays free."
+                    : "\(monthly.displayPrice) today. Renews every month until you cancel. The daily verse stays free.")
                     .font(.ui(14)).foregroundStyle(.white).multilineTextAlignment(.center)
             } else if model.shop.isLoading {
                 ProgressView().tint(.white).frame(height: 160)
@@ -102,7 +118,7 @@ struct PlusView: View {
     }
 
     private func buy() {
-        guard !isBuying, let product = choseOnce ? model.shop.once : model.shop.yearly else { return }
+        guard !isBuying, let product = choseYearly ? model.shop.yearly : model.shop.monthly else { return }
         isBuying = true
         Task {
             let outcome = await model.buy(product)
@@ -127,7 +143,7 @@ private struct PriceCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(price).font(.verse(27, bold: true)).foregroundStyle(selected ? Look.gold : .white).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(price).font(.verse(30, bold: true)).foregroundStyle(selected ? Look.gold : .white).lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                     if selected { Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Look.gold) }
                 }
@@ -145,25 +161,34 @@ private struct PriceCard: View {
     }
 }
 
-/// Shown once after a yearly plan runs out.
+/// Shown once after a plan stops.
 struct EndedView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var managesPlan = false
 
     var body: some View {
         VStack(spacing: 12) {
             Text("Plus has ended").font(.verse(28, bold: true, relativeTo: .title)).foregroundStyle(Look.ink)
-            Text("You’re back on the free daily verse. Your topic, style and reminder time are saved.")
+            Text(model.paymentFailed
+                ? "Apple could not take your payment. Your topic, style and reminder time are saved."
+                : "You’re back on the free daily verse. Your topic, style and reminder time are saved.")
                 .font(.ui(17)).foregroundStyle(Look.quiet).multilineTextAlignment(.center)
             Button("OK") { dismiss() }.buttonStyle(MainButton()).padding(.top, 8)
-            Button("Get Plus again") {
-                dismiss()
-                // The Plus page can only open after this sheet has gone.
-                Task { try? await Task.sleep(for: .seconds(0.6)); model.openPlus() }
+            if model.paymentFailed {
+                // Fixing the card brings the same plan back. Buying again is not needed.
+                Button("Check my payment") { managesPlan = true }.buttonStyle(QuietButton())
+            } else {
+                Button("Get Plus again") {
+                    dismiss()
+                    // The Plus page can only open after this sheet has gone.
+                    Task { try? await Task.sleep(for: .seconds(0.6)); model.openPlus() }
+                }
+                .buttonStyle(QuietButton())
             }
-            .buttonStyle(QuietButton())
         }
         .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 8)
+        .manageSubscriptionsSheet(isPresented: $managesPlan)
         .presentationDetents([.height(300), .medium])
         .presentationBackground(.white)
         .preferredColorScheme(.light)

@@ -73,7 +73,8 @@ final class WalkTests: AppCase {
         start("-reset", "-skipWelcome")
         tap("Topics"); shot("11-topics-free")
         tap("Peace"); shot("12-plus")
-        tap("$39.99"); shot("12b-plus-once"); tap("$19.99")
+        tap("$19.99"); shot("12b-plus-yearly"); tap("$4.99")
+        tap("1 new topic"); shot("12c-new-each-month"); back()
         button("Open everything").doubleTap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15), "Back on Topics after paying")
         XCTAssertTrue(app.buttons["Peace"].isSelected)
@@ -88,6 +89,19 @@ final class WalkTests: AppCase {
         XCTAssertFalse(app.buttons["Get Plus"].exists, "Selling stops after paying")
     }
 
+    /// The first additions open in January, marked as new.
+    func testNewThisMonth() {
+        start("-reset", "-skipWelcome", "-plus", "monthly", date: "2026-12-31 23:00")
+        tap("Topics"); XCTAssertFalse(button("Prayer").exists, "Not open before its month")
+        start("-reset", "-skipWelcome", "-plus", "monthly", date: "2027-01-01 08:00")
+        tap("Topics"); shot("22-topics-january"); tap("Prayer"); shot("22b-prayer-picked")
+        tap("New each month"); XCTAssertTrue(app.staticTexts["New this month"].waitForExistence(timeout: 5)); shot("22c-new-each-month"); back(); back()
+        tap("Styles"); tap("Lagoon"); shot("22d-styles-january"); tap("Done"); shot("22e-today-lagoon")
+        start("-skipWelcome", "-plus", "monthly", date: "2027-06-15 08:00")
+        tap("Styles"); shot("23-styles-june"); back(); tap("Topics"); shot("23b-topics-june"); back()
+        tap("Settings"); tap("New each month"); shot("23c-june-list")
+    }
+
     func testPlusEnded() {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10))
@@ -95,8 +109,8 @@ final class WalkTests: AppCase {
     }
 
     func testStylesLongVerseAndLargeText() {
-        start("-reset", "-skipWelcome", "-plus", "lifetime", "-style", "Night", "-topic", "Grief"); shot("30-night")
-        start("-reset", "-skipWelcome", "-plus", "lifetime", "-style", "Gold", "-topic", "Hope", "-bible", "web"); shot("31-gold")
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-style", "Night", "-topic", "Grief"); shot("30-night")
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-style", "Gold", "-topic", "Hope", "-bible", "web"); shot("31-gold")
         app.terminate()
         app.launchArguments = ["-reset", "-skipWelcome", "-date", "2026-12-24 09:41", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch(); shot("32-large-text-today")

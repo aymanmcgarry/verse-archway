@@ -13,8 +13,8 @@ final class HabitTests: AppCase {
         XCTAssertTrue(button("Topics").waitForExistence(timeout: 8))
         start()
         XCTAssertTrue(button("Topics").waitForExistence(timeout: 8), "The welcome shows once")
-        start("-plus", "lifetime"); tap("Styles"); tap("Rose"); tap("Done")
-        start("-plus", "lifetime")
+        start("-plus", "yearly"); tap("Styles"); tap("Rose"); tap("Done")
+        start("-plus", "yearly")
         XCTAssertTrue(app.staticTexts["Rose"].waitForExistence(timeout: 8) || button("Styles").label.contains("Rose"))
     }
 
@@ -22,7 +22,7 @@ final class HabitTests: AppCase {
         start("-reset", "-skipWelcome", "-AppleLocale", "de_DE")
         tap("Topics"); tap("Peace")
         XCTAssertTrue(button("Open everything").waitForExistence(timeout: 10)); shot("40-german-plus")
-        start("-reset", "-skipWelcome", "-plus", "lifetime", "-AppleLocale", "de_DE")
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-AppleLocale", "de_DE")
         tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap(); _ = answerPermission("Allow")
         shot("41-german-reminder")
         XCTAssertEqual(app.pickerWheels.count, 2, "Hours and minutes, no AM or PM")
@@ -58,7 +58,7 @@ final class HabitTests: AppCase {
 /// Runs first after a clean install, because an iPhone asks about notifications only once.
 final class RefusalTests: AppCase {
     func testRefusedNotifications() throws {
-        start("-reset", "-skipWelcome", "-plus", "lifetime")
+        start("-reset", "-skipWelcome", "-plus", "yearly")
         tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap()
         guard answerPermission("Don’t Allow") else { throw XCTSkip("This iPhone was asked before") }
         XCTAssertTrue(app.staticTexts["Notifications are off for Verse Archway"].waitForExistence(timeout: 8)); shot("18-refused")

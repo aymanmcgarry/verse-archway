@@ -32,9 +32,12 @@ final class PlusTests: XCTestCase {
         let shop = Shop()
         await shop.load()
         XCTAssertEqual(shop.yearly?.displayPrice, "$19.99")
-        XCTAssertEqual(shop.once?.displayPrice, "$39.99")
+        XCTAssertEqual(shop.monthly?.displayPrice, "$4.99")
         XCTAssertEqual(shop.yearly?.subscription?.subscriptionPeriod.unit, .year)
-        XCTAssertNil(shop.yearly?.subscription?.introductoryOffer)
+        XCTAssertEqual(shop.monthly?.subscription?.subscriptionPeriod.unit, .month)
+        XCTAssertNil(shop.yearly?.subscription?.introductoryOffer); XCTAssertNil(shop.monthly?.subscription?.introductoryOffer)
+        XCTAssertNotNil(shop.monthly?.subscription)
+        XCTAssertEqual(shop.monthly?.subscription?.subscriptionGroupID, shop.yearly?.subscription?.subscriptionGroupID, "Never both at once")
     }
 
     func testBuyingYearlyTurnsOnTheTappedTopic() async throws {
@@ -65,24 +68,62 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(model.choices.style, .rose, "Kept for when they come back")
     }
 
-    func testPayingOnceLastsAndRefundCloses() async throws {
+    func testMonthlyRefundCloses() async throws {
         let model = AppModel(store: store)
         await model.shop.load()
-        _ = await model.buy(try XCTUnwrap(model.shop.once))
-        XCTAssertEqual(model.plus, .lifetime)
-        let again = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
-        try await waitFor(.lifetime, again)
+        model.pick(topic: .peace)
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        XCTAssertEqual(model.plus, .monthly)
         try session.refundTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
         try await waitFor(.none, model)
-        XCTAssertFalse(model.showsEnded, "The message is only for a yearly plan")
+        XCTAssertNil(model.inForce.topic)
+        XCTAssertEqual(model.choices.topic, .peace)
     }
 
-    func testYearlyThenOnceIsLifetime() async throws {
+    /// A new phone, or the app deleted and installed again.
+    func testPlusComesBackOnANewPhone() async throws {
         let model = AppModel(store: store)
         await model.shop.load()
-        _ = await model.buy(try XCTUnwrap(model.shop.yearly))
-        _ = await model.buy(try XCTUnwrap(model.shop.once))
-        XCTAssertEqual(model.plus, .lifetime)
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        let again = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
+        XCTAssertEqual(again.plus, .none)
+        try await waitFor(.monthly, again)
+        XCTAssertFalse(again.showsEnded)
+    }
+
+    /// Cancelled, but the month is paid for.
+    func testCancelledPlanLastsUntilItsEnd() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        try session.disableAutoRenewForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        try await Task.sleep(for: .seconds(1))
+        await model.refreshPlus()
+        XCTAssertEqual(model.plus, .monthly)
+        try session.expireSubscription(productIdentifier: PlusProduct.monthly)
+        try await waitFor(.none, model)
+        XCTAssertFalse(model.paymentFailed)
+    }
+
+    /// Changing plans on Apple's page. Plus must stay on throughout, with only one plan running.
+    func testSwitchingFromMonthlyToYearly() async throws { try await switchPlan(PlusProduct.monthly, PlusProduct.yearly, .yearly) }
+    func testSwitchingFromYearlyToMonthly() async throws { try await switchPlan(PlusProduct.yearly, PlusProduct.monthly, .monthly) }
+
+    private func switchPlan(_ first: String, _ second: String, _ state: PlusState) async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        model.pick(topic: .hope)
+        _ = await model.buy(try XCTUnwrap(first == PlusProduct.monthly ? model.shop.monthly : model.shop.yearly))
+        _ = try await session.buyProduct(identifier: second)
+        await model.refreshPlus()
+        XCTAssertTrue(model.plus.isActive)
+        if model.plus != state { try session.forceRenewalOfSubscription(productIdentifier: first) }
+        try await waitFor(state, model)
+        XCTAssertEqual(model.inForce.topic, .hope)
+        XCTAssertFalse(model.showsEnded, "Switching is not an ending")
+        var running = 0
+        for await _ in Transaction.currentEntitlements { running += 1 }
+        XCTAssertEqual(running, 1)
     }
 
     func testFailedPaymentChangesNothing() async throws {
@@ -117,13 +158,13 @@ final class PlusTests: XCTestCase {
         defer { listening.cancel(); session.askToBuyEnabled = false }
         session.askToBuyEnabled = true
         model.pick(topic: .love)
-        let outcome = await model.buy(try XCTUnwrap(model.shop.once))
+        let outcome = await model.buy(try XCTUnwrap(model.shop.monthly))
         XCTAssertEqual(outcome, .waiting)
         XCTAssertEqual(model.plus, .none)
         XCTAssertNil(model.inForce.topic, "Nothing opens before the parent says yes")
         try session.approveAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
-        for _ in 0..<40 where model.plus != .lifetime { try await Task.sleep(for: .milliseconds(250)) }
-        XCTAssertEqual(model.plus, .lifetime, "Opens by itself")
+        for _ in 0..<40 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .monthly, "Opens by itself")
         XCTAssertEqual(model.inForce.topic, .love)
         XCTAssertFalse(model.showsPlus)
     }
@@ -148,13 +189,13 @@ final class PlusTests: XCTestCase {
         let listening = Task { await model.listenForPurchases() }
         defer { listening.cancel(); session.interruptedPurchasesEnabled = false }
         session.interruptedPurchasesEnabled = true
-        let outcome = await model.buy(try XCTUnwrap(model.shop.once))
+        let outcome = await model.buy(try XCTUnwrap(model.shop.monthly))
         XCTAssertNotEqual(outcome, .bought)
         XCTAssertEqual(model.plus, .none)
         session.interruptedPurchasesEnabled = false
         try session.resolveIssueForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
-        for _ in 0..<40 where model.plus != .lifetime { try await Task.sleep(for: .milliseconds(250)) }
-        XCTAssertEqual(model.plus, .lifetime)
+        for _ in 0..<40 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .monthly)
         XCTAssertEqual(session.allTransactions().filter { $0.state == .purchased }.count, 1, "Paid once")
     }
 
@@ -182,17 +223,33 @@ final class PlusTests: XCTestCase {
         try await waitFor(.none, model)
         XCTAssertNil(model.inForce.topic)
         XCTAssertEqual(model.choices.topic, .hope, "Kept for when the card works again")
+        XCTAssertTrue(model.paymentFailed, "The message points to the payment, not to buying again")
         session.shouldEnterBillingRetryOnRenewal = false
         let stuck = try XCTUnwrap(session.allTransactions().first { $0.hasPurchaseIssue } ?? session.allTransactions().last)
         try session.resolveIssueForTransaction(identifier: stuck.identifier)
         try await waitFor(.yearly, model)
         XCTAssertEqual(model.inForce.topic, .hope)
+        XCTAssertFalse(model.paymentFailed)
+    }
+
+    /// With Apple's grace period on, a refused card does not close Plus right away.
+    func testGracePeriodKeepsPlus() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        session.billingGracePeriodIsEnabled = true
+        session.shouldEnterBillingRetryOnRenewal = true
+        defer { session.billingGracePeriodIsEnabled = false; session.shouldEnterBillingRetryOnRenewal = false }
+        try session.forceRenewalOfSubscription(productIdentifier: PlusProduct.monthly)
+        try await Task.sleep(for: .seconds(1))
+        await model.refreshPlus()
+        XCTAssertEqual(model.plus, .monthly)
     }
 
     func testStoreOutOfReach() async throws {
         let model = AppModel(store: store)
         await model.shop.load()
-        _ = await model.buy(try XCTUnwrap(model.shop.once))
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
         try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
         let shop = Shop()
         await shop.load()
@@ -200,7 +257,7 @@ final class PlusTests: XCTestCase {
         XCTAssertFalse(shop.isLoading, "Shows Try again, not an endless spinner")
         let again = AppModel(store: store)
         await again.refreshPlus()
-        XCTAssertEqual(again.plus, .lifetime, "Whoever paid keeps Plus with no internet")
+        XCTAssertEqual(again.plus, .monthly, "Whoever paid keeps Plus with no internet")
         try await session.setSimulatedError(nil, forAPI: .loadProducts)
         await shop.load()
         XCTAssertTrue(shop.isReady)
@@ -233,9 +290,8 @@ final class MemoryTests: XCTestCase {
     }
 }
 
-/// Draws the widgets at their real sizes so they can be looked at.
-@MainActor
 /// Checks every verse, in both Bibles, against the curve of the arch.
+@MainActor
 final class DoorTests: XCTestCase {
     private func check(_ text: String, _ opening: CGFloat, _ height: CGFloat, _ margin: CGFloat, _ sizes: ClosedRange<CGFloat>, bold: Bool, smallest: Double, _ place: String) {
         let t = VerseInDoor.fit(text, opening: opening, height: height, margin: margin, sizes: sizes, bold: bold)
@@ -264,6 +320,7 @@ final class DoorTests: XCTestCase {
     }
 }
 
+/// Draws the widgets at their real sizes so they can be looked at.
 @MainActor
 final class PictureTests: XCTestCase {
     private func keep(_ name: String, _ view: some View) {
@@ -324,6 +381,13 @@ final class PictureTests: XCTestCase {
         keep("share", HStack(spacing: 14) {
             ForEach(picks.prefix(4), id: \.1) { verse, style in ShareCard(content: VerseContent(verse: verse, bible: .worldEnglish, style: style)) }
         })
+        keep("new-styles", LazyVGrid(columns: [GridItem(.fixed(338)), GridItem(.fixed(338)), GridItem(.fixed(338))], spacing: 14) {
+            ForEach(Addition.all) { a in
+                let v = VerseLibrary.shared.verse(at: a.start(), choices: { var c = Choices(); c.topic = a.topic; return c }())
+                MediumVerse(content: VerseContent(verse: v, bible: .worldEnglish, style: a.style)).frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24))
+                DoorVerse(content: VerseContent(verse: v, bible: .kingJames, style: a.style), large: true).frame(width: 338, height: 354).clipShape(.rect(cornerRadius: 24))
+            }
+        }.padding(20).frame(width: 1100))
         XCTAssertNotNil(VersePicture(VerseContent(verse: usual, bible: .kingJames, style: .cobalt)))
     }
 }

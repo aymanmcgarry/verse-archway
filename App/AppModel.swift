@@ -28,6 +28,8 @@ final class AppModel {
     private(set) var plus: PlusState
     var showsPlus = false
     var showsEnded = false
+    /// True when Plus stopped because a card was refused, not because the plan was cancelled.
+    private(set) var paymentFailed = false
     /// Set after a purchase that started from the reminder, so its page can ask for permission.
     var turnOnReminder = false
     /// True when the user has turned this app's notifications off.
@@ -45,6 +47,15 @@ final class AppModel {
     }
 
     var inForce: Choices { choices.inForce(plus) }
+
+    /// Decides which monthly additions are open.
+    var today: Date {
+        #if DEBUG
+        Debug.date ?? .now
+        #else
+        .now
+        #endif
+    }
 
     func content(at date: Date) -> VerseContent {
         let c = inForce
@@ -108,6 +119,7 @@ final class AppModel {
         if let forced = Debug.plus { new = forced }
         #endif
         set(plus: new)
+        paymentFailed = new.isActive ? false : await PlusProduct.paymentFailed()
     }
 
     func set(plus new: PlusState) {

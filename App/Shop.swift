@@ -5,19 +5,19 @@ import StoreKit
 final class Shop {
     enum Outcome { case bought, cancelled, waiting, failed }
 
+    private(set) var monthly: Product?
     private(set) var yearly: Product?
-    private(set) var once: Product?
     private(set) var isLoading = false
 
-    var isReady: Bool { yearly != nil && once != nil }
+    var isReady: Bool { monthly != nil && yearly != nil }
 
     func load() async {
         guard !isReady, !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         guard let products = try? await Product.products(for: PlusProduct.all) else { return }
+        monthly = products.first { $0.id == PlusProduct.monthly }
         yearly = products.first { $0.id == PlusProduct.yearly }
-        once = products.first { $0.id == PlusProduct.once }
     }
 
     func buy(_ product: Product) async -> Outcome {

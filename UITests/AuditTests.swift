@@ -28,8 +28,9 @@ final class AuditTests: AppCase {
         tap("Reminder"); check("reminder"); back()
         tap("Topics"); check("topics"); tap("Peace")
         XCTAssertTrue(button("Open everything").waitForExistence(timeout: 10)); check("plus")
-        for style in ["Coral", "Olive", "Night", "Rose", "Gold"] {
-            start("-reset", "-skipWelcome", "-plus", "lifetime", "-style", style); check("today \(style)")
+        tap("1 new topic"); check("new each month")
+        for style in ["Coral", "Olive", "Night", "Rose", "Gold", "Lagoon", "Garnet", "Daybreak", "Meadow", "Iris", "Summer"] {
+            start("-reset", "-skipWelcome", "-plus", "yearly", "-style", style); check("today \(style)")
         }
         start("-reset", "-skipWelcome", "-wasPlus", "yearly")
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); check("plus ended")

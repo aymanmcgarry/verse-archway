@@ -18,3 +18,6 @@ A daily Bible verse on the iPhone Lock Screen and Home Screen. iOS 18 and later,
 ## Sources and licenses
 - King James Version and World English Bible text: public domain in the US, from [open-bibles](https://github.com/seven1m/open-bibles).
 - Newsreader and Figtree fonts: SIL Open Font License, copies in `Shared/Fonts`.
+
+## New each month
+`Addition.swift` lists the topic and style that open on the first of each month. Every one is already in the app and shown on the "New each month" page. Each app update adds the next months.

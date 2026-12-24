@@ -15,8 +15,9 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(lib.daily.count, 366)
         XCTAssertEqual(Set(lib.daily.map(\.id)).count, 366)
         for t in Topic.allCases {
-            XCTAssertEqual(lib.topics[t]?.count, 60, t.rawValue)
-            XCTAssertEqual(Set(lib.topics[t]!.map(\.id)).count, 60, t.rawValue)
+            let ids = lib.topics[t]!.map(\.id), monthly = Addition.all.contains { $0.topic == t }
+            XCTAssertEqual(Set(ids).count, ids.count, t.rawValue)
+            XCTAssertTrue(monthly ? ids.count >= 30 : ids.count == 60, "\(t.rawValue) \(ids.count)")
         }
     }
 
@@ -98,9 +99,10 @@ final class CoreTests: XCTestCase {
         let free = c.inForce(.none)
         XCTAssertNil(free.topic); XCTAssertEqual(free.style, .cobalt); XCTAssertFalse(free.reminderOn)
         XCTAssertEqual(free.bible, .worldEnglish)
-        XCTAssertEqual(c.inForce(.yearly), c); XCTAssertEqual(c.inForce(.lifetime), c)
+        XCTAssertEqual(c.inForce(.yearly), c); XCTAssertEqual(c.inForce(.monthly), c)
         XCTAssertTrue(PlusState.hasEnded(from: .yearly, to: .none))
-        XCTAssertFalse(PlusState.hasEnded(from: .yearly, to: .lifetime))
+        XCTAssertTrue(PlusState.hasEnded(from: .monthly, to: .none))
+        XCTAssertFalse(PlusState.hasEnded(from: .yearly, to: .monthly)); XCTAssertFalse(PlusState.hasEnded(from: .monthly, to: .yearly))
         XCTAssertFalse(PlusState.hasEnded(from: .none, to: .none))
     }
 
@@ -109,8 +111,8 @@ final class CoreTests: XCTestCase {
         let s = ChoicesStore(defaults: d)
         XCTAssertEqual(s.choices, Choices()); XCTAssertEqual(s.plus, .none)
         var c = topic(.thanks); c.reminderMinutes = 1234; c.finishedWelcome = true
-        s.choices = c; s.plus = .lifetime
-        XCTAssertEqual(s.choices, c); XCTAssertEqual(s.plus, .lifetime)
+        s.choices = c; s.plus = .monthly
+        XCTAssertEqual(s.choices, c); XCTAssertEqual(s.plus, .monthly)
         let old = try JSONDecoder().decode(Choices.self, from: Data(#"{"bible":"worldEnglish","style":"Mauve"}"#.utf8))
         XCTAssertEqual(old.bible, .worldEnglish); XCTAssertEqual(old.style, .cobalt); XCTAssertNil(old.topic)
     }
@@ -161,6 +163,42 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(seen.count, 1)
         XCTAssertEqual(free.style, .cobalt)
         XCTAssertFalse(free.reminderOn)
-        XCTAssertEqual(Topic.allCases.count, 8); XCTAssertEqual(ArchStyle.allCases.count, 6)
+    }
+
+    /// Eight topics and six styles on day one, then one more of each on the first of every month.
+    func testMonthlyAdditionsOpenOnTime() {
+        for zone in ["America/Chicago", "Pacific/Auckland"] {
+            let c = cal(zone)
+            XCTAssertEqual(Topic.open(at: date(2026, 12, 31, 23, 59, c), calendar: c).count, 8)
+            XCTAssertEqual(ArchStyle.open(at: date(2026, 12, 31, 23, 59, c), calendar: c).count, 6)
+            XCTAssertNil(Addition.newThisMonth(at: date(2026, 12, 31, 23, 59, c), calendar: c))
+            for (i, a) in Addition.all.enumerated() {
+                let first = date(a.year, a.month, 1, 0, 0, c), before = first.addingTimeInterval(-1)
+                XCTAssertFalse(a.isOpen(at: before, calendar: c)); XCTAssertTrue(a.isOpen(at: first, calendar: c))
+                XCTAssertFalse(Topic.open(at: before, calendar: c).contains(a.topic))
+                XCTAssertEqual(Topic.open(at: first, calendar: c).count, 9 + i); XCTAssertEqual(ArchStyle.open(at: first, calendar: c).count, 7 + i)
+                XCTAssertEqual(Addition.newThisMonth(at: first, calendar: c)?.topic, a.topic)
+                XCTAssertEqual(Addition.coming(after: first, calendar: c).count, Addition.all.count - 1 - i)
+                XCTAssertEqual(c.component(.month, from: a.start(calendar: c)), a.month)
+            }
+            // They stay, also years later.
+            XCTAssertEqual(Topic.open(at: date(2029, 2, 1, 0, 0, c), calendar: c).count, Topic.allCases.count)
+            XCTAssertNil(Addition.newThisMonth(at: date(2029, 2, 1, 0, 0, c), calendar: c))
+        }
+    }
+
+    func testAdditionsAreOneAMonthWithNoneMissing() {
+        XCTAssertGreaterThanOrEqual(Addition.all.count, 6)
+        for (a, b) in zip(Addition.all, Addition.all.dropFirst()) { XCTAssertEqual(b.id, a.id + 1) }
+        XCTAssertEqual(Set(Addition.all.map(\.topic)).count, Addition.all.count)
+        XCTAssertEqual(Set(Addition.all.map(\.style)).count, Addition.all.count)
+        for a in Addition.all { XCTAssertEqual(a.topic.style, a.style) }
+    }
+
+    /// The old one-time purchase was never sold. A phone that tested it goes back to free.
+    func testOldOneTimePurchaseIsNotPlus() {
+        let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
+        d.set("lifetime", forKey: "plus")
+        XCTAssertEqual(ChoicesStore(defaults: d).plus, .none)
     }
 }
