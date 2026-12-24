@@ -246,6 +246,39 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(model.plus, .monthly)
     }
 
+    private func shouldShow(_ store: ChoicesStore, widget: Bool = true, _ change: @MainActor (AppModel) -> Void = { _ in }) async -> Bool {
+        let model = AppModel(store: store)
+        model.widgetIsAdded = { widget }
+        change(model)
+        return await model.shouldShowPlusOnce()
+    }
+
+    func testPlusPageOpensByItselfAtTheRightTimeOnly() async throws {
+        func new() -> ChoicesStore { ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!) }
+        var shown = await shouldShow(new(), widget: false); XCTAssertFalse(shown, "No widget yet")
+        shown = await shouldShow(new()) { $0.justFinishedWelcome = true }; XCTAssertFalse(shown, "Still in the first setup")
+        shown = await shouldShow(new()) { $0.pick(topic: .hope); $0.showsPlus = false }; XCTAssertFalse(shown, "Saw it by tapping a topic")
+        let one = new()
+        shown = await shouldShow(one); XCTAssertTrue(shown)
+        AppModel(store: one).openPlus()
+        shown = await shouldShow(one); XCTAssertFalse(shown, "Once ever")
+
+        try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
+        let two = new()
+        shown = await shouldShow(two); XCTAssertFalse(shown, "No prices")
+        try await session.setSimulatedError(nil, forAPI: .loadProducts)
+        shown = await shouldShow(two); XCTAssertTrue(shown, "Its turn is not used up")
+
+        let payer = AppModel(store: store)
+        await payer.shop.load()
+        _ = await payer.buy(try XCTUnwrap(payer.shop.monthly))
+        shown = await shouldShow(new()); XCTAssertFalse(shown, "Has Plus")
+        try session.expireSubscription(productIdentifier: PlusProduct.monthly)
+        try await waitFor(.none, payer)
+        payer.showsEnded = false; payer.widgetIsAdded = { true }
+        shown = await payer.shouldShowPlusOnce(); XCTAssertFalse(shown, "Had Plus")
+    }
+
     func testStoreOutOfReach() async throws {
         let model = AppModel(store: store)
         await model.shop.load()

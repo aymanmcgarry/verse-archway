@@ -5,6 +5,7 @@ enum Place: Hashable { case topics, styles, reminder, settings }
 
 struct TodayView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var phase
     @State private var path: [Place] = []
     @State private var sharing = false
 
@@ -26,6 +27,13 @@ struct TodayView: View {
                 case .settings: SettingsView()
                 }
             }
+        }
+        .task(id: phase) {
+            guard phase == .active, await model.shouldShowPlusOnce() else { return }
+            // Time to read the verse first. If the user is busy by then, it waits for another day.
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled, path.isEmpty, !sharing, !model.showsPlus, !model.showsEnded else { return }
+            model.openPlus()
         }
         // Light clock and battery on the door, dark ones on the lilac pages.
         .preferredColorScheme(path.isEmpty ? .dark : .light)

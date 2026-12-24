@@ -4,7 +4,7 @@ import XCTest
 /// Adds the real widgets to the simulator's Home Screen the way a person does.
 final class WidgetTests: AppCase {
     func testAddRealWidget() throws {
-        app.launchArguments = ["-reset", "-skipWelcome"]
+        app.launchArguments = ["-reset", "-skipWelcome", "-newUser"]
         app.launch()
         Thread.sleep(forTimeInterval: 2)
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -31,6 +31,8 @@ final class WidgetTests: AppCase {
         // A paid style must reach the widget by itself, so the widget has to see the purchase too.
         app.launchArguments = ["-skipWelcome"]
         app.launch()
+        // The widget is on the Home Screen now, so the Plus page opens by itself, this one time.
+        XCTAssertTrue(button("Open everything").waitForExistence(timeout: 15)); shot("w6b-plus-by-itself"); tap("Close")
         tap("Styles"); tap("Olive"); tap("Open everything")
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w7-olive")

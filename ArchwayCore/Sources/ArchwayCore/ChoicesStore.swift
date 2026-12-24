@@ -5,6 +5,7 @@ public struct ChoicesStore {
     private let defaults: UserDefaults
     private static let choicesKey = "choices"
     private static let plusKey = "plus"
+    private static let sawPlusPageKey = "sawPlusPage"
 
     public init(defaults: UserDefaults) { self.defaults = defaults }
 
@@ -20,5 +21,11 @@ public struct ChoicesStore {
     public var plus: PlusState {
         get { defaults.string(forKey: Self.plusKey).flatMap(PlusState.init) ?? .none }
         nonmutating set { defaults.set(newValue.rawValue, forKey: Self.plusKey) }
+    }
+
+    /// The Plus page opens by itself only while this is false, so at most once.
+    public var sawPlusPage: Bool {
+        get { defaults.bool(forKey: Self.sawPlusPageKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.sawPlusPageKey) }
     }
 }

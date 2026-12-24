@@ -102,6 +102,19 @@ final class WalkTests: AppCase {
         tap("Settings"); tap("New each month"); shot("23c-june-list")
     }
 
+    /// The Plus page opens by itself once ever, never on the first day and never without a widget.
+    func testPlusPageOpensByItselfOnce() {
+        let page = button("Open everything")
+        start("-reset", "-newUser", "-hasWidget")
+        tap("Continue"); tap("I’ve added it")
+        XCTAssertFalse(page.waitForExistence(timeout: 7), "Not right after the welcome")
+        start(); XCTAssertFalse(page.waitForExistence(timeout: 7), "Not without a widget")
+        start("-hasWidget"); XCTAssertTrue(button("Topics").waitForExistence(timeout: 5), "The verse comes first")
+        XCTAssertTrue(page.waitForExistence(timeout: 12)); shot("24-plus-by-itself")
+        tap("Close"); XCTAssertTrue(button("Topics").waitForExistence(timeout: 5), "Back on the verse")
+        start("-hasWidget"); XCTAssertFalse(page.waitForExistence(timeout: 7), "Only once")
+    }
+
     func testPlusEnded() {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10))

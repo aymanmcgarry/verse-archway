@@ -20,11 +20,11 @@ struct PlusView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         HStack(alignment: .top) {
-                            Text("Open every topic").font(.verse(36, relativeTo: .largeTitle)).foregroundStyle(.white)
+                            Text("A verse for what you’re going through").font(.verse(36, relativeTo: .largeTitle)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
                             RoundButton(symbol: "xmark", label: "Close") { dismiss() }
                         }
-                        doors(height: min(116, max(76, g.size.height * 0.15)))
+                        doors(height: min(110, max(70, g.size.height * 0.13)))
                         Spacer(minLength: 0)
                         buying
                     }

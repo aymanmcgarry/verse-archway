@@ -110,6 +110,7 @@ final class CoreTests: XCTestCase {
         let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
         let s = ChoicesStore(defaults: d)
         XCTAssertEqual(s.choices, Choices()); XCTAssertEqual(s.plus, .none)
+        XCTAssertFalse(s.sawPlusPage); s.sawPlusPage = true; XCTAssertTrue(ChoicesStore(defaults: d).sawPlusPage)
         var c = topic(.thanks); c.reminderMinutes = 1234; c.finishedWelcome = true
         s.choices = c; s.plus = .monthly
         XCTAssertEqual(s.choices, c); XCTAssertEqual(s.plus, .monthly)

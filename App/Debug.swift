@@ -13,6 +13,8 @@ enum Debug {
 
     static var plus: PlusState? { value("-plus").flatMap(PlusState.init) }
 
+    static var hasWidget: Bool { args.contains("-hasWidget") }
+
     static var date: Date? {
         value("-date").flatMap {
             let f = DateFormatter()
@@ -24,6 +26,8 @@ enum Debug {
 
     static func prepare(_ store: ChoicesStore) {
         if args.contains("-reset") { store.choices = Choices(); store.plus = .none }
+        // Keeps the Plus page from opening by itself in tests of other things.
+        if args.contains("-reset") { store.sawPlusPage = !args.contains("-newUser") }
         var c = store.choices
         if args.contains("-skipWelcome") { c.finishedWelcome = true }
         if let t = value("-topic") { c.topic = Topic(rawValue: t) }

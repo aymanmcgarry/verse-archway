@@ -34,6 +34,9 @@ final class AppModel {
     var turnOnReminder = false
     /// True when the user has turned this app's notifications off.
     private(set) var remindersRefused = false
+    /// True from the end of the welcome until the user leaves the app.
+    var justFinishedWelcome = false
+    var widgetIsAdded: () async -> Bool = AppModel.hasWidget
     private var want: Want?
     private var scheduling: Task<Void, Never>?
 
@@ -80,7 +83,31 @@ final class AppModel {
 
     func openPlus(for want: Want? = nil) {
         self.want = want
+        store.sawPlusPage = true
         showsPlus = true
+    }
+
+    /// The Plus page opens by itself once ever, after the verse has reached a widget and the user is back in the app.
+    /// Not for anyone who has seen the page or has Plus, and not when the prices can't load.
+    func shouldShowPlusOnce() async -> Bool {
+        guard !store.sawPlusPage, !justFinishedWelcome, await widgetIsAdded() else { return false }
+        await refreshPlus()
+        guard !plus.isActive else { return false }
+        await shop.load()
+        // Someone else may have started loading.
+        for _ in 0..<50 where shop.isLoading { try? await Task.sleep(for: .milliseconds(100)) }
+        return shop.isReady && !store.sawPlusPage && !showsEnded
+    }
+
+    private static func hasWidget() async -> Bool {
+        #if DEBUG
+        if Debug.hasWidget { return true }
+        #endif
+        return await withCheckedContinuation { done in
+            WidgetCenter.shared.getCurrentConfigurations { result in
+                done.resume(returning: ((try? result.get()) ?? []).isEmpty == false)
+            }
+        }
     }
 
     func pick(topic: Topic?) {
@@ -123,6 +150,8 @@ final class AppModel {
     }
 
     func set(plus new: PlusState) {
+        // Whoever has had Plus knows the page.
+        if new.isActive { store.sawPlusPage = true }
         guard new != plus else { return }
         if PlusState.hasEnded(from: plus, to: new) { showsEnded = true }
         plus = new

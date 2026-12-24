@@ -55,7 +55,7 @@ if [ -z "${ONLY:-}${DEVICE:-}" ]; then
   app=$(find /tmp/dd/Build/Products/Release-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
   echo "== Release build" >> out/summary.txt
   for f in "$app/VerseArchway" "$app"/PlugIns/*.appex/VerseArchwayWidgets; do
-    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
+    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset|-newUser|-hasWidget" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
     else echo "no test switches in $(basename "$f")" >> out/summary.txt; fi
     strings - "$f" | grep -E "https?://" | sort -u | sed 's/^/link: /' >> out/summary.txt
   done
