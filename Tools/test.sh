@@ -24,6 +24,10 @@ phone() {
   local sim; sim=$(xcrun simctl create "$name" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}") \
     || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; failed=1; return; }
   local log="out/$name.log" pick=()
+  if [ "$name" = store ]; then
+    xcrun simctl bootstatus "$sim" -b > /dev/null
+    xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+  fi
   for t in ${ONLY:-$*}; do pick+=("-only-testing:$t"); done
   echo "== $name: $model, iOS $version" >> out/summary.txt
   local start=$SECONDS
@@ -41,6 +45,8 @@ if [ "$IOS" = 26 ]; then
   phone main "iPhone 17" 26.2 $FULL
   phone small "iPhone SE (3rd generation)" 26.2 UITests/RefusalTests $SCREENS
   phone oldest "iPhone 16" 18.6 UITests/RandomTapTests UITests/WalkTests
+  # The App Store pictures, only when asked for by name.
+  [ "${DEVICE:-}" = store ] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
 else
   phone main "iPhone 17" 27.2 $FULL
   phone large "iPhone 18 Pro Max" 27.2 UITests/RefusalTests $SCREENS
@@ -55,8 +61,10 @@ if [ -z "${ONLY:-}${DEVICE:-}" ]; then
   app=$(find /tmp/dd/Build/Products/Release-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
   echo "== Release build" >> out/summary.txt
   for f in "$app/VerseArchway" "$app"/PlugIns/*.appex/VerseArchwayWidgets; do
-    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset|-newUser|-hasWidget" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
+    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset|-newUser|-hasWidget|^-(plus|topic|style|bible|date)$" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
     else echo "no test switches in $(basename "$f")" >> out/summary.txt; fi
+    # Next month's additions must stay outside the app.
+    if strings - "$f" | grep -E "^(Lagoon|Garnet|Daybreak|Meadow|Iris|Summer)$" ; then echo "UNRELEASED ADDITION IN $f" >> out/summary.txt; failed=1; fi
     strings - "$f" | grep -E "https?://" | sort -u | sed 's/^/link: /' >> out/summary.txt
   done
   tail -c 50000 out/release.log > out/t && mv out/t out/release.log

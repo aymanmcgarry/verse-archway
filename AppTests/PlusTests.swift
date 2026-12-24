@@ -390,9 +390,18 @@ final class DoorTests: XCTestCase {
 /// Draws the widgets at their real sizes so they can be looked at.
 @MainActor
 final class PictureTests: XCTestCase {
-    private func keep(_ name: String, _ view: some View) {
+    /// The first App Store picture: one verse in both Bibles.
+    func testStoreWidgets() throws {
+        let verse = try XCTUnwrap(VerseLibrary.shared.all.first { $0.id == "1CO 16:14" })
+        for (name, bible) in [("widget-kjv", Bible.kingJames), ("widget-web", .worldEnglish)] {
+            keep(name, MediumVerse(content: VerseContent(verse: verse, bible: bible, style: .cobalt), tappable: true)
+                .frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24)), scale: 3)
+        }
+    }
+
+    private func keep(_ name: String, _ view: some View, scale: CGFloat = 2) {
         let r = ImageRenderer(content: view)
-        r.scale = 2
+        r.scale = scale
         guard let image = r.uiImage else { return XCTFail(name) }
         let a = XCTAttachment(image: image)
         a.name = name; a.lifetime = .keepAlways
