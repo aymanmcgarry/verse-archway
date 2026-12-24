@@ -141,4 +141,26 @@ final class CoreTests: XCTestCase {
         }
         XCTAssertEqual(DoorText.fit("Jesus wept.", opening: 120, height: 100, margin: 7, sizes: 7...17, width: width).size, 17)
     }
+
+    func testDamagedSettingsFallBackSafely() {
+        let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
+        let s = ChoicesStore(defaults: d)
+        for broken in ["", "{", "[]", #"{"bible":7,"topic":"Peace","reminderMinutes":"x"}"#] {
+            d.set(Data(broken.utf8), forKey: "choices")
+            _ = s.choices
+        }
+        d.set("not data", forKey: "choices"); d.set("gold", forKey: "plus")
+        XCTAssertEqual(s.choices, Choices()); XCTAssertEqual(s.plus, .none)
+    }
+
+    func testFreeLimitIsOneVerseADay() {
+        // Every hour of one day, with every paid choice made but not paid for.
+        let c = cal(); var ch = topic(.hope); ch.style = .gold; ch.reminderOn = true
+        let free = ch.inForce(.none)
+        let seen = Set((0..<24).map { lib.verse(at: date(2027, 5, 6, $0, 30), choices: free, calendar: c).id })
+        XCTAssertEqual(seen.count, 1)
+        XCTAssertEqual(free.style, .cobalt)
+        XCTAssertFalse(free.reminderOn)
+        XCTAssertEqual(Topic.allCases.count, 8); XCTAssertEqual(ArchStyle.allCases.count, 6)
+    }
 }

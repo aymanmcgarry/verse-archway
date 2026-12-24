@@ -119,9 +119,7 @@ struct StylesView: View {
 
 struct ReminderView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.scenePhase) private var phase
     @Environment(\.openURL) private var openURL
-    @State private var refused = false
 
     static func date(_ minutes: Int) -> Date {
         Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
@@ -130,7 +128,7 @@ struct ReminderView: View {
     static func time(_ minutes: Int) -> String { date(minutes).formatted(date: .omitted, time: .shortened) }
 
     var body: some View {
-        let on = model.inForce.reminderOn
+        let on = model.inForce.reminderOn, refused = on && model.remindersRefused
         Page(title: "Reminder") {
             CardGroup {
                 Toggle(isOn: Binding(get: { on && !refused }, set: { $0 ? turnOn() : turnOff() })) {
@@ -170,10 +168,6 @@ struct ReminderView: View {
             model.turnOnReminder = false
             turnOn()
         }
-        .onChange(of: phase, initial: true) { _, new in
-            guard new == .active, model.choices.reminderOn else { return }
-            Task { refused = await Reminders.isRefused() }
-        }
     }
 
     private func save(_ date: Date) {
@@ -183,16 +177,10 @@ struct ReminderView: View {
 
     private func turnOn() {
         guard model.plus.isActive else { return model.openPlus(for: .reminder) }
-        Task {
-            let allowed = await Reminders.ask()
-            refused = !allowed
-            // Saved even when refused, so the reminder starts once the user allows it in Settings.
-            model.choices.reminderOn = true
-        }
+        Task { await model.turnReminderOn() }
     }
 
     private func turnOff() {
-        refused = false
         model.choices.reminderOn = false
     }
 }

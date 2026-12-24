@@ -3,48 +3,43 @@ name: Build and test
 on:
   workflow_dispatch:
     inputs:
+      ios:
+        description: "26, 27 or both"
+        default: both
+      device:
+        description: "Only this phone, such as small. Empty runs all. Names are in Tools/test.sh."
+        default: ""
       only:
-        description: "Test to run, such as UITests/WalkTests. Empty runs everything."
+        description: "Only these tests, such as UITests/WalkTests. Empty runs each phone's own list."
         default: ""
 permissions:
   contents: write
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
-  build:
-    runs-on: macos-15 # macos-26 can sit in line for a long time; this one has Xcode 26.2 too
-    timeout-minutes: 25
-    # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
-    env: { ONLY: "${{ inputs.only }}" }
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
+          - { ios: "26", mac: macos-15, xcode: "26.2" }
+          - { ios: "27", mac: xcode-27, xcode: "27.2" }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 75
+    env: { IOS: "${{ matrix.ios }}", DEVICE: "${{ inputs.device }}", ONLY: "${{ inputs.only }}" }
     steps:
       - uses: actions/checkout@v4
-      - name: Make the Xcode project
+        if: inputs.ios == 'both' || inputs.ios == matrix.ios
+      - name: Build and test
+        if: inputs.ios == 'both' || inputs.ios == matrix.ios
         run: |
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app && xcodebuild -version
           curl -sSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
           unzip -q /tmp/xg.zip -d /tmp && /tmp/xcodegen/bin/xcodegen generate
-          mkdir -p out
-      - name: Pick Xcode 26.2 and an iPhone with iOS 26.2
+          bash Tools/test.sh
+      - name: Save pictures and logs
+        if: always() && (inputs.ios == 'both' || inputs.ios == matrix.ios)
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.2.app && xcodebuild -version
-          SIM=$(xcrun simctl create test "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-26-2)
-          echo "DEVICE=id=$SIM" >> "$GITHUB_ENV"
-      - name: Build
-        run: |
-          set -o pipefail
-          xcodebuild build-for-testing -project VerseArchway.xcodeproj -scheme VerseArchway -destination "$DEVICE" -derivedDataPath /tmp/dd \
-            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO > out/build.log 2>&1 \
-            || { grep -E "error:|warning: .*(deprec|never)" out/build.log | sort -u | head -60 | tee out/errors.txt; exit 1; }
-      - name: Test
-        run: |
-          set -o pipefail
-          xcodebuild test-without-building -project VerseArchway.xcodeproj -scheme VerseArchway -destination "$DEVICE" -derivedDataPath /tmp/dd \
-            ${ONLY:+-only-testing:$ONLY} -resultBundlePath /tmp/r.xcresult > out/test.log 2>&1
-      - name: Save pictures and logs to the ci-results branch
-        if: always()
-        run: |
-          [ -d /tmp/r.xcresult ] && xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path out/shots || true
-          cd out
-          grep -E "error:|Test Case.*(passed|failed|skipped)|Executed" test.log > summary.txt 2>/dev/null || true
-          tail -c 300000 build.log > b && mv b build.log; [ -f test.log ] && tail -c 600000 test.log > t && mv t test.log
-          git init -q -b ci-results && git add -A
+          cd out && git init -q -b results && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Results of run $GITHUB_RUN_NUMBER"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ci-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" results:ci-results-$IOS

@@ -1,0 +1,63 @@
+#!/bin/bash
+# Builds once, then runs each simulated phone's list of tests. Everything lands in out/.
+# IOS is 26 or 27. DEVICE limits it to one phone, ONLY to some tests.
+set -uo pipefail
+mkdir -p out
+FLAGS=(-project VerseArchway.xcodeproj -scheme VerseArchway -derivedDataPath /tmp/dd
+  CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64)
+SCREENS="UITests/WalkTests UITests/HabitTests/testLongestVerse"
+FULL="AppTests UITests/WalkTests UITests/HabitTests UITests/AuditTests UITests/WidgetTests"
+failed=0
+
+if ! xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > out/build.log 2>&1; then
+  grep -E "error:" out/build.log | sort -u | head -60 | tee out/errors.txt
+  tail -c 200000 out/build.log > out/b && mv out/b out/build.log
+  exit 1
+fi
+grep -E "warning:.*(deprecated|never)" out/build.log | grep -v StoreKitTest | sort -u | head -40 > out/warnings.txt
+
+# phone <name> <model> <iOS version> <tests...>
+phone() {
+  local name=$1 model=$2 version=$3; shift 3
+  [ -n "${DEVICE:-}" ] && [ "$DEVICE" != "$name" ] && return
+  local sim; sim=$(xcrun simctl create "$name" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}") \
+    || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; failed=1; return; }
+  local log="out/$name.log" pick=()
+  for t in ${ONLY:-$*}; do pick+=("-only-testing:$t"); done
+  echo "== $name: $model, iOS $version" >> out/summary.txt
+  local start=$SECONDS
+  xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -parallel-testing-enabled NO \
+    -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1
+  grep -E "error:|Test Case.*(passed|failed|skipped)|MEMORY\||AUDIT\|" "$log" | sed -E 's#^/Users/[^:]*/##' | awk '!seen[$0]++' >> out/summary.txt
+  echo "   $((SECONDS - start)) seconds" >> out/summary.txt
+  xcrun xcresulttool export attachments --path "/tmp/$name.xcresult" --output-path "out/shots-$name" > /dev/null 2>&1
+  tail -c 300000 "$log" > out/t && mv out/t "$log"
+  xcrun simctl delete "$sim"
+}
+
+# The refusal test comes first in each list that has it: an iPhone asks about notifications only once.
+if [ "$IOS" = 26 ]; then
+  phone main "iPhone 17" 26.2 $FULL
+  phone small "iPhone SE (3rd generation)" 26.2 UITests/RefusalTests $SCREENS
+  phone oldest "iPhone 16" 18.6 UITests/RandomTapTests UITests/WalkTests
+else
+  phone main "iPhone 17" 27.2 $FULL
+  phone large "iPhone 18 Pro Max" 27.2 UITests/RefusalTests $SCREENS
+  phone ipad "iPad (A16)" 27.2 UITests/RandomTapTests UITests/WalkTests
+  phone duo "iPhone Duo" 27.2 UITests/WalkTests/testFirstDayAndFreeUse
+fi
+
+# The version customers get must hold no test switches.
+if [ -z "${ONLY:-}${DEVICE:-}" ]; then
+  xcodebuild build "${FLAGS[@]}" -configuration Release -destination "generic/platform=iOS Simulator" > out/release.log 2>&1 \
+    || { echo "Release build failed" >> out/summary.txt; grep "error:" out/release.log | sort -u >> out/summary.txt; failed=1; }
+  app=$(find /tmp/dd/Build/Products/Release-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
+  echo "== Release build" >> out/summary.txt
+  for f in "$app/VerseArchway" "$app"/PlugIns/*.appex/VerseArchwayWidgets; do
+    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
+    else echo "no test switches in $(basename "$f")" >> out/summary.txt; fi
+    strings - "$f" | grep -E "https?://" | sort -u | sed 's/^/link: /' >> out/summary.txt
+  done
+  tail -c 50000 out/release.log > out/t && mv out/t out/release.log
+fi
+exit $failed

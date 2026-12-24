@@ -52,7 +52,7 @@ private struct TodayDoor: View {
                     VStack(spacing: 0) {
                         DoorRow(symbol: "text.alignleft", title: "Topics", value: choices.topic?.rawValue ?? "Daily verse", ink: c.ink) { path = [.topics] }
                         DoorRow(symbol: "paintpalette", title: "Styles", value: choices.style.rawValue, ink: c.ink) { path = [.styles] }
-                        DoorRow(symbol: "bell", title: "Reminder", value: choices.reminderOn ? ReminderView.time(choices.reminderMinutes) : "Off", ink: c.ink) { path = [.reminder] }
+                        DoorRow(symbol: "bell", title: "Reminder", value: model.reminderIsOn ? ReminderView.time(choices.reminderMinutes) : "Off", ink: c.ink) { path = [.reminder] }
                     }
                     .padding(.bottom, 8)
                 }

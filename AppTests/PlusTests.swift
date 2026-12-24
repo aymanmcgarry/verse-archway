@@ -96,6 +96,141 @@ final class PlusTests: XCTestCase {
         XCTAssertNil(model.inForce.topic)
         try await session.setSimulatedError(nil, forAPI: .purchase)
     }
+
+    func testCancellingChangesNothing() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase)
+        model.pick(style: .gold)
+        let outcome = await model.buy(try XCTUnwrap(model.shop.yearly))
+        XCTAssertEqual(outcome, .cancelled)
+        XCTAssertEqual(model.plus, .none)
+        XCTAssertTrue(model.showsPlus, "Stays on the page they were reading")
+        try await session.setSimulatedError(nil, forAPI: .purchase)
+    }
+
+    /// A child buys and a parent approves later.
+    func testParentApproves() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        let listening = Task { await model.listenForPurchases() }
+        defer { listening.cancel(); session.askToBuyEnabled = false }
+        session.askToBuyEnabled = true
+        model.pick(topic: .love)
+        let outcome = await model.buy(try XCTUnwrap(model.shop.once))
+        XCTAssertEqual(outcome, .waiting)
+        XCTAssertEqual(model.plus, .none)
+        XCTAssertNil(model.inForce.topic, "Nothing opens before the parent says yes")
+        try session.approveAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        for _ in 0..<40 where model.plus != .lifetime { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .lifetime, "Opens by itself")
+        XCTAssertEqual(model.inForce.topic, .love)
+        XCTAssertFalse(model.showsPlus)
+    }
+
+    func testParentDeclines() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        defer { session.askToBuyEnabled = false }
+        session.askToBuyEnabled = true
+        let outcome = await model.buy(try XCTUnwrap(model.shop.yearly))
+        XCTAssertEqual(outcome, .waiting)
+        try session.declineAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        try await Task.sleep(for: .seconds(1))
+        await model.refreshPlus()
+        XCTAssertEqual(model.plus, .none)
+    }
+
+    /// Apple stops the purchase to ask for something, such as new terms, and it finishes later.
+    func testInterruptedPurchaseFinishesOnce() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        let listening = Task { await model.listenForPurchases() }
+        defer { listening.cancel(); session.interruptedPurchasesEnabled = false }
+        session.interruptedPurchasesEnabled = true
+        let outcome = await model.buy(try XCTUnwrap(model.shop.once))
+        XCTAssertNotEqual(outcome, .bought)
+        XCTAssertEqual(model.plus, .none)
+        session.interruptedPurchasesEnabled = false
+        try session.resolveIssueForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        for _ in 0..<40 where model.plus != .lifetime { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .lifetime)
+        XCTAssertEqual(session.allTransactions().filter { $0.state == .purchased }.count, 1, "Paid once")
+    }
+
+    func testRenewalKeepsPlus() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.yearly))
+        try session.forceRenewalOfSubscription(productIdentifier: PlusProduct.yearly)
+        try await Task.sleep(for: .seconds(1))
+        await model.refreshPlus()
+        XCTAssertEqual(model.plus, .yearly)
+        XCTAssertFalse(model.showsEnded)
+    }
+
+    /// The card is refused at renewal, then fixed.
+    func testRefusedCardAtRenewal() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        model.pick(topic: .hope)
+        _ = await model.buy(try XCTUnwrap(model.shop.yearly))
+        session.billingGracePeriodIsEnabled = false
+        session.shouldEnterBillingRetryOnRenewal = true
+        defer { session.shouldEnterBillingRetryOnRenewal = false }
+        try session.forceRenewalOfSubscription(productIdentifier: PlusProduct.yearly)
+        try await waitFor(.none, model)
+        XCTAssertNil(model.inForce.topic)
+        XCTAssertEqual(model.choices.topic, .hope, "Kept for when the card works again")
+        session.shouldEnterBillingRetryOnRenewal = false
+        let stuck = try XCTUnwrap(session.allTransactions().first { $0.hasPurchaseIssue } ?? session.allTransactions().last)
+        try session.resolveIssueForTransaction(identifier: stuck.identifier)
+        try await waitFor(.yearly, model)
+        XCTAssertEqual(model.inForce.topic, .hope)
+    }
+
+    func testStoreOutOfReach() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.once))
+        try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
+        let shop = Shop()
+        await shop.load()
+        XCTAssertFalse(shop.isReady)
+        XCTAssertFalse(shop.isLoading, "Shows Try again, not an endless spinner")
+        let again = AppModel(store: store)
+        await again.refreshPlus()
+        XCTAssertEqual(again.plus, .lifetime, "Whoever paid keeps Plus with no internet")
+        try await session.setSimulatedError(nil, forAPI: .loadProducts)
+        await shop.load()
+        XCTAssertTrue(shop.isReady)
+    }
+}
+
+/// Memory must level off, however many verses are drawn.
+@MainActor
+final class MemoryTests: XCTestCase {
+    private func megabytes() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let ok = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return ok == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
+    }
+
+    func testDrawingManyPicturesLevelsOff() {
+        func draw(_ verses: ArraySlice<Verse>) {
+            for verse in verses { autoreleasepool { _ = VersePicture(VerseContent(verse: verse, bible: .kingJames, style: .rose)) } }
+        }
+        let all = VerseLibrary.shared.all
+        draw(all[0..<40])
+        let before = megabytes()
+        draw(all[40..<240])
+        let after = megabytes()
+        print("MEMORY| \(before) MB, then \(after) MB")
+        XCTAssertLessThan(after - before, 40)
+    }
 }
 
 /// Draws the widgets at their real sizes so they can be looked at.

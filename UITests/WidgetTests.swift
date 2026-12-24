@@ -1,0 +1,50 @@
+import StoreKitTest
+import XCTest
+
+/// Adds the real widgets to the simulator's Home Screen the way a person does.
+final class WidgetTests: AppCase {
+    func testAddRealWidget() throws {
+        app.launchArguments = ["-reset", "-skipWelcome"]
+        app.launch()
+        Thread.sleep(forTimeInterval: 2)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1.5)
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)
+        Thread.sleep(forTimeInterval: 1)
+        let edit = home.buttons["Edit"]
+        guard edit.waitForExistence(timeout: 5) else { shot("w0"); throw XCTSkip("No Edit button") }
+        edit.tap()
+        let addButton = home.buttons["Add Widget"]
+        guard addButton.waitForExistence(timeout: 5) else { shot("w1"); throw XCTSkip("No Add Widget") }
+        addButton.tap()
+        let search = home.searchFields.firstMatch
+        guard search.waitForExistence(timeout: 8) else { shot("w2"); throw XCTSkip("No search") }
+        search.tap(); search.typeText("Verse Archway"); Thread.sleep(forTimeInterval: 2); shot("w3-search")
+        let hit = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Verse Archway'")).allElementsBoundByIndex.last { $0.isHittable && $0.elementType != .searchField }
+        guard let hit else { throw XCTSkip("Widget not listed") }
+        hit.tap(); Thread.sleep(forTimeInterval: 2.5); shot("w4-small")
+        home.swipeLeft(); Thread.sleep(forTimeInterval: 1.5); shot("w5-medium")
+        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).allElementsBoundByIndex.last
+        put?.tap(); Thread.sleep(forTimeInterval: 2)
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); shot("w6-home")
+
+        // A paid style must reach the widget by itself, so the widget has to see the purchase too.
+        app.launchArguments = ["-skipWelcome"]
+        app.launch()
+        tap("Styles"); tap("Olive"); tap("Open everything")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); tap("Done")
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w7-olive")
+        let c = color(x: 0.15, y: 0.285)
+        XCTAssertTrue(c.green > c.blue && c.green > c.red, "The widget is still in the old style: \(c)")
+    }
+
+    private func color(x: Double, y: Double) -> (red: UInt8, green: UInt8, blue: UInt8) {
+        let image = XCUIScreen.main.screenshot().image.cgImage!
+        var px = [UInt8](repeating: 0, count: 4)
+        let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let w = Double(image.width), h = Double(image.height)
+        ctx.draw(image, in: CGRect(x: -x * w, y: -(1 - y) * h, width: w, height: h))
+        return (px[0], px[1], px[2])
+    }
+}

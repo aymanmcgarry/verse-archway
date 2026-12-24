@@ -25,8 +25,10 @@ struct VerseProvider: TimelineProvider {
             // Only the app saves the result, because it also shows the "Plus has ended" message.
             let choices = AppGroup.store.choices.inForce(await PlusProduct.currentState())
             let count = choices.topic != nil && choices.everyThreeHours ? 17 : 4
+            // The later entries are spares. Asking again at every change keeps the widget right after
+            // a flight to another time zone.
             let dates = VerseLibrary.shared.changes(from: .now, count: count, choices: choices)
-            completion(Timeline(entries: dates.map { entry(at: $0, choices) }, policy: .atEnd))
+            completion(Timeline(entries: dates.map { entry(at: $0, choices) }, policy: .after(dates[1])))
         }
     }
 }

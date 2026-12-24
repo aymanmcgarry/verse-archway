@@ -30,6 +30,8 @@ final class AppModel {
     var showsEnded = false
     /// Set after a purchase that started from the reminder, so its page can ask for permission.
     var turnOnReminder = false
+    /// True when the user has turned this app's notifications off.
+    private(set) var remindersRefused = false
     private var want: Want?
     private var scheduling: Task<Void, Never>?
 
@@ -47,6 +49,20 @@ final class AppModel {
     func content(at date: Date) -> VerseContent {
         let c = inForce
         return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible, style: c.style)
+    }
+
+    // MARK: Reminder
+
+    var reminderIsOn: Bool { inForce.reminderOn && !remindersRefused }
+
+    func turnReminderOn() async {
+        remindersRefused = !(await Reminders.ask())
+        // Saved even when refused, so the reminder starts once the user allows it in Settings.
+        choices.reminderOn = true
+    }
+
+    func checkReminderPermission() async {
+        remindersRefused = choices.reminderOn ? await Reminders.isRefused() : false
     }
 
     // MARK: Choosing
@@ -127,6 +143,7 @@ final class AppModel {
 
     func becameActive() async {
         await refreshPlus()
+        await checkReminderPermission()
         applyEverywhere()
         await shop.load()
     }
@@ -134,7 +151,12 @@ final class AppModel {
     private func applyEverywhere() {
         WidgetCenter.shared.reloadAllTimelines()
         let c = inForce
-        scheduling?.cancel()
-        scheduling = Task { await Reminders.schedule(c) }
+        let previous = scheduling
+        previous?.cancel()
+        scheduling = Task {
+            // Wait for the old run to stop, or it could add one last reminder after this run has cleared them.
+            await previous?.value
+            await Reminders.schedule(c)
+        }
     }
 }

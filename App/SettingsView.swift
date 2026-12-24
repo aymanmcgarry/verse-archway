@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var restored: Bool?
     @State private var boughtOnce = false
     @State private var failed = false
+    @State private var isBuying = false
 
     var body: some View {
         Page(title: "Settings") {
@@ -67,7 +68,10 @@ struct SettingsView: View {
     }
 
     private func keepForGood(_ product: Product) {
+        guard !isBuying else { return }
+        isBuying = true
         Task {
+            defer { isBuying = false }
             switch await model.buy(product) {
             case .bought: boughtOnce = true
             case .failed: failed = true
