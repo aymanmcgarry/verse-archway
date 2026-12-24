@@ -3,10 +3,10 @@ import StoreKit
 import SwiftUI
 
 enum Links {
-    /// Apple's standard terms for apps.
-    static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    /// The support address. Settings shows "Contact us" only when this is filled in.
-    static let contact: URL? = nil
+    /// Our terms, which give each app under Apple's standard license.
+    static let terms = URL(string: "https://jobcatcherapp.com/terms")!
+    /// Answers to common questions, and how to write to us.
+    static let help = URL(string: "https://jobcatcherapp.com/support/verse-archway")!
 }
 
 struct SettingsView: View {
@@ -47,8 +47,8 @@ struct SettingsView: View {
             }
             CardGroup {
                 NavigationLink { PrivacyView() } label: { Row(title: "Privacy policy") }
-                Link(destination: Links.terms) { Row(title: "Terms", last: Links.contact == nil) }
-                if let contact = Links.contact { Link(destination: contact) { Row(title: "Contact us", last: true) } }
+                Link(destination: Links.terms) { Row(title: "Terms") }
+                Link(destination: Links.help) { Row(title: "Help and contact", last: true) }
             }
             Note("Nothing you do in this app leaves your iPhone.")
         }
