@@ -11,7 +11,7 @@ permissions:
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15 # macos-26 can sit in line for a long time; this one has Xcode 26.2 too
     timeout-minutes: 25
     # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
     env: { ONLY: "${{ inputs.only }}" }
