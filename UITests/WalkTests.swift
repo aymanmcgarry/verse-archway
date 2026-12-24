@@ -67,6 +67,10 @@ final class WalkTests: AppCase {
         shot("01-welcome")
         tap("World English Bible"); tap("King James"); tap("Continue"); shot("02-steps")
         tap("I’ve added it"); shot("07-today")
+        let words = { self.app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'good tidings'")).firstMatch }
+        XCTAssertTrue(words().waitForExistence(timeout: 5)); tap("Today’s English"); shot("07b-today-english")
+        XCTAssertTrue(button("King James").waitForExistence(timeout: 5)); XCTAssertFalse(words().exists, "Other words, same verse")
+        tap("King James"); XCTAssertTrue(words().waitForExistence(timeout: 5))
         tap("Share"); shot("08-share"); tap("Copy the words"); tap("Close")
         tap("Settings"); shot("10-settings")
         tap("Add to Home Screen"); shot("10b-home-steps"); back()

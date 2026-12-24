@@ -11,6 +11,14 @@ extension Bible {
         }
     }
 
+    /// On the button that shows the verse in this Bible.
+    var tapName: String {
+        switch self {
+        case .kingJames: String(localized: "King James")
+        case .worldEnglish: String(localized: "Today’s English")
+        }
+    }
+
     var note: String {
         switch self {
         case .kingJames: String(localized: "The classic words")

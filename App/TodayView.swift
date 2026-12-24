@@ -15,9 +15,9 @@ struct TodayView: View {
         NavigationStack(path: $path) {
             TimelineView(.everyMinute) { time in
                 #if DEBUG
-                TodayDoor(content: model.content(at: Debug.date ?? time.date), path: $path, sharing: $sharing)
+                TodayDoor(date: Debug.date ?? time.date, path: $path, sharing: $sharing)
                 #else
-                TodayDoor(content: model.content(at: time.date), path: $path, sharing: $sharing)
+                TodayDoor(date: time.date, path: $path, sharing: $sharing)
                 #endif
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -57,18 +57,19 @@ private extension TodayView {
 
 private struct TodayDoor: View {
     @Environment(AppModel.self) private var model
-    let content: VerseContent
+    let date: Date
     @Binding var path: [Place]
     @Binding var sharing: Bool
 
     var body: some View {
+        let content = model.content(at: date)
         let c = ArchColors.of(content.style)
         let choices = model.inForce
         GeometryReader { g in
             let w = g.size.width, step = w * 0.038, opening = w * 0.756, top: CGFloat = 19
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
-                    VerseBlock(content: content)
+                    VerseBlock(content: content) { model.swapBible(at: date) }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         .padding(.top, top + step * 3 + opening * 0.3)
                         .padding(.bottom, 12)
@@ -102,6 +103,7 @@ private struct TodayDoor: View {
 
 private struct VerseBlock: View {
     let content: VerseContent
+    let swap: () -> Void
 
     var body: some View {
         // Uses the largest size that fits, and scrolls only when even the smallest does not.
@@ -115,14 +117,25 @@ private struct VerseBlock: View {
 
     private func verse(_ size: CGFloat) -> some View {
         let c = ArchColors.of(content.style)
-        return VStack(spacing: 14) {
-            Text(content.full).font(.verse(size, relativeTo: .title2)).lineSpacing(size * 0.08).foregroundStyle(c.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(content.verse.ref).font(.ui(16, .semibold)).foregroundStyle(c.accent)
+        return VStack(spacing: 4) {
+            VStack(spacing: 14) {
+                Text(content.full).font(.verse(size, relativeTo: .title2)).lineSpacing(size * 0.08).foregroundStyle(c.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(content.verse.ref).font(.ui(16, .semibold)).foregroundStyle(c.accent)
+            }
+            .accessibilityElement(children: .combine)
+            Button(action: swap) {
+                Label(content.bible.other.tapName, systemImage: "arrow.left.arrow.right")
+                    .font(.ui(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .foregroundStyle(c.ink)
+                    .padding(.horizontal, 12).frame(minHeight: 44).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows this verse in the other Bible")
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 }
 

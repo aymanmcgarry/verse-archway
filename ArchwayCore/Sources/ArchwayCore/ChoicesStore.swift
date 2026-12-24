@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads and writes the shared settings. The app writes; the widgets only read.
+/// Reads and writes the shared settings. The app writes; the widgets only read, except for `swapBible`.
 public struct ChoicesStore {
     private let defaults: UserDefaults
     private static let choicesKey = "choices"
@@ -8,6 +8,7 @@ public struct ChoicesStore {
     private static let sawPlusPageKey = "sawPlusPage"
     private static let firstDayKey = "firstDay"
     private static let askedForRatingKey = "askedForRating"
+    private static let otherBibleUntilKey = "otherBibleUntil"
 
     public init(defaults: UserDefaults) { self.defaults = defaults }
 
@@ -40,5 +41,20 @@ public struct ChoicesStore {
     public var askedForRating: Date? {
         get { defaults.object(forKey: Self.askedForRatingKey) as? Date }
         nonmutating set { defaults.set(newValue, forKey: Self.askedForRatingKey) }
+    }
+
+    /// Until this moment the verse shows in the Bible the user did not choose.
+    public var otherBibleUntil: Date? {
+        get { defaults.object(forKey: Self.otherBibleUntilKey) as? Date }
+        nonmutating set { defaults.set(newValue, forKey: Self.otherBibleUntilKey) }
+    }
+
+    /// A tap on the verse. Shows the same verse in the other Bible, or goes back. The next verse is in the chosen Bible again.
+    public func swapBible(at date: Date, calendar: Calendar = .current) {
+        if let until = otherBibleUntil, date < until {
+            otherBibleUntil = nil
+        } else {
+            otherBibleUntil = VerseLibrary.shared.nextChange(after: date, choices: choices.inForce(plus), calendar: calendar)
+        }
     }
 }

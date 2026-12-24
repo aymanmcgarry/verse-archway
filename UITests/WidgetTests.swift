@@ -33,6 +33,16 @@ final class WidgetTests: AppCase {
         XCTAssertLessThan(seconds, 120)
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); shot("w6-home")
 
+        // A tap on the verse shows it in the other Bible, without opening the app.
+        let verse = home.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s).*[0-9]+:[0-9]+.*")).firstMatch
+        XCTAssertTrue(verse.waitForExistence(timeout: 8), "The verse is not a button")
+        if verse.exists {
+            let before = verse.label
+            verse.tap(); Thread.sleep(forTimeInterval: 3); shot("w6a-other-bible")
+            XCTAssertNotEqual(verse.label, before); XCTAssertNotEqual(app.state, .runningForeground, "The app opened")
+            verse.tap(); Thread.sleep(forTimeInterval: 3); XCTAssertEqual(verse.label, before)
+        }
+
         // A paid style must reach the widget by itself, so the widget has to see the purchase too.
         app.launchArguments = ["-skipWelcome"]
         app.launch()

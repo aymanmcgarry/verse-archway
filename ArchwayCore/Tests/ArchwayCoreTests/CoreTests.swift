@@ -107,6 +107,28 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(PlusState.hasEnded(from: .none, to: .none))
     }
 
+    func testTapShowsTheOtherBibleUntilTheNextVerse() {
+        let s = ChoicesStore(defaults: UserDefaults(suiteName: "t.\(UUID().uuidString)")!), c = cal()
+        func bible(_ d: Date) -> Bible { s.choices.inForce(s.plus).bible(at: d, otherUntil: s.otherBibleUntil) }
+        let noon = date(2026, 12, 24, 12)
+        XCTAssertEqual(bible(noon), .kingJames)
+        s.swapBible(at: noon, calendar: c); XCTAssertEqual(bible(noon), .worldEnglish)
+        XCTAssertEqual(bible(date(2026, 12, 24, 23, 59)), .worldEnglish)
+        XCTAssertEqual(bible(date(2026, 12, 25)), .kingJames, "The next verse is in the chosen Bible")
+        XCTAssertEqual(s.choices.bible, .kingJames, "The choice itself never changes")
+        s.swapBible(at: noon, calendar: c); XCTAssertEqual(bible(noon), .kingJames, "A second tap goes back")
+        // Yesterday's tap is over, so today's tap swaps again.
+        s.swapBible(at: noon, calendar: c); s.swapBible(at: date(2026, 12, 25, 8), calendar: c)
+        XCTAssertEqual(bible(date(2026, 12, 25, 9)), .worldEnglish)
+        // With a Plus topic it lasts until the next change, three hours at most.
+        s.otherBibleUntil = nil; s.choices = topic(.hope); s.plus = .yearly
+        s.swapBible(at: noon.addingTimeInterval(60), calendar: c)
+        XCTAssertEqual(s.otherBibleUntil, date(2026, 12, 24, 15))
+        // Every verse reads differently in the two Bibles often enough to be worth a tap.
+        let same = VerseLibrary.shared.all.filter { $0.text(.kingJames) == $0.text(.worldEnglish) }.count
+        XCTAssertLessThan(Double(same) / Double(VerseLibrary.shared.all.count), 0.05, "\(same) verses are the same in both")
+    }
+
     func testStoreRoundTripAndOldData() throws {
         let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
         let s = ChoicesStore(defaults: d)

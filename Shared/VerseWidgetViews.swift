@@ -1,3 +1,4 @@
+import AppIntents
 import ArchwayCore
 import SwiftUI
 import WidgetKit
@@ -11,11 +12,67 @@ struct VerseContent {
     var short: String { verse.short(bible) }
 }
 
+/// A tap on the verse in a Home Screen widget. Runs without opening the app.
+struct SwapBibleIntent: AppIntent {
+    static let title: LocalizedStringResource = "Read this verse in the other Bible"
+    static let isDiscoverable = false
+
+    func perform() async throws -> some IntentResult {
+        AppGroup.store.swapBible(at: .now)
+        // iOS renews only the widget that was tapped.
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
+    }
+}
+
+/// Makes the verse in a real widget a button. In pictures of widgets it stays plain.
+struct Tappable<Words: View>: View {
+    let on: Bool
+    @ViewBuilder let words: Words
+
+    var body: some View {
+        if on {
+            Button(intent: SwapBibleIntent()) { words.contentShape(.rect) }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows this verse in the other Bible")
+        } else {
+            words
+        }
+    }
+}
+
+/// Where the verse is from and, if there is room, what a tap on it shows.
+struct Reference: View {
+    let content: VerseContent
+    let size: CGFloat
+    let tappable: Bool
+
+    var body: some View {
+        if tappable {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 5) {
+                    ref
+                    mark
+                    Text(content.bible.other.tapName).font(.ui(size - 1, .medium)).lineLimit(1)
+                }
+                HStack(spacing: 5) { ref; mark }
+                HStack(spacing: 5) { ref.minimumScaleFactor(0.75); mark }
+            }
+        } else {
+            ref.minimumScaleFactor(0.75)
+        }
+    }
+
+    private var ref: some View { Text(content.verse.ref).font(.ui(size, .semibold)).lineLimit(1) }
+    private var mark: some View { Image(systemName: "arrow.left.arrow.right").font(.system(size: size - 3, weight: .bold)).accessibilityHidden(true) }
+}
+
 /// Text left, door right.
 struct MediumVerse: View {
     let content: VerseContent
     /// False when the iPhone tints widgets in one color.
     var fullColor = true
+    var tappable = false
 
     var body: some View {
         GeometryReader { g in
@@ -24,10 +81,12 @@ struct MediumVerse: View {
                 if fullColor {
                     Arches(style: content.style, top: h * 0.1, step: h * 0.07, opening: h * 0.39, centerX: g.size.width * 0.762)
                 }
-                VStack(alignment: .leading, spacing: 7) {
-                    Text(content.full.count <= 95 ? content.full : content.short)
-                        .font(.verse(20)).lineSpacing(-1).minimumScaleFactor(0.55)
-                    Text(content.verse.ref).font(.ui(13, .semibold)).lineLimit(1).minimumScaleFactor(0.8).widgetAccentable()
+                Tappable(on: tappable) {
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text(content.full.count <= 95 ? content.full : content.short)
+                            .font(.verse(20)).lineSpacing(-1).minimumScaleFactor(0.55)
+                        Reference(content: content, size: 13, tappable: tappable).widgetAccentable()
+                    }
                 }
                 .foregroundStyle(.white)
                 .frame(maxHeight: h - 28)
@@ -78,6 +137,7 @@ struct DoorVerse: View {
     let content: VerseContent
     let large: Bool
     var fullColor = true
+    var tappable = false
 
     /// Where things sit in a widget of this size. The tests use it to check every verse.
     struct Plan {
@@ -102,17 +162,21 @@ struct DoorVerse: View {
                 let p = Plan(g.size, large: large)
                 ZStack(alignment: .top) {
                     Arches(style: content.style, top: p.top, step: p.step, opening: p.opening)
-                    VStack(spacing: large ? 8 : 3) {
-                        VerseInDoor(text: large ? content.full : content.short, opening: p.opening, height: p.text, margin: p.margin, sizes: p.sizes, bold: !large, ink: c.ink)
-                        Text(content.verse.ref).font(.ui(large ? 14 : 11.5, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
-                            .foregroundStyle(c.accent).frame(width: p.opening - 2 * p.margin)
+                    Tappable(on: tappable) {
+                        VStack(spacing: large ? 8 : 3) {
+                            VerseInDoor(text: large ? content.full : content.short, opening: p.opening, height: p.text, margin: p.margin, sizes: p.sizes, bold: !large, ink: c.ink)
+                            Reference(content: content, size: large ? 14 : 11.5, tappable: tappable)
+                                .foregroundStyle(c.accent).frame(width: p.opening - 2 * p.margin)
+                        }
                     }
                     .padding(.top, p.apex)
                 }
             } else {
-                VStack(spacing: large ? 12 : 5) {
-                    Text(large ? content.full : content.short).font(.verse(large ? 23 : 17, bold: !large)).minimumScaleFactor(0.5)
-                    Text(content.verse.ref).font(.ui(large ? 14 : 11.5, .semibold)).lineLimit(1).minimumScaleFactor(0.75).widgetAccentable()
+                Tappable(on: tappable) {
+                    VStack(spacing: large ? 12 : 5) {
+                        Text(large ? content.full : content.short).font(.verse(large ? 23 : 17, bold: !large)).minimumScaleFactor(0.5)
+                        Reference(content: content, size: large ? 14 : 11.5, tappable: tappable).widgetAccentable()
+                    }
                 }
                 .foregroundStyle(.white).multilineTextAlignment(.center)
                 .padding(14)

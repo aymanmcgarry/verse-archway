@@ -10,7 +10,7 @@ struct VerseEntry: TimelineEntry {
 struct VerseProvider: TimelineProvider {
     private func entry(at date: Date, _ choices: Choices) -> VerseEntry {
         VerseEntry(date: date, content: VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: choices),
-                                                     bible: choices.bible, style: choices.style))
+                                                     bible: choices.bible(at: date, otherUntil: AppGroup.store.otherBibleUntil), style: choices.style))
     }
 
     func placeholder(in context: Context) -> VerseEntry { entry(at: .now, Choices()) }
@@ -41,9 +41,9 @@ struct VerseWidgetView: View {
     var body: some View {
         switch family {
         case .systemSmall:
-            DoorVerse(content: entry.content, large: false, fullColor: mode == .fullColor)
+            DoorVerse(content: entry.content, large: false, fullColor: mode == .fullColor, tappable: true)
         case .systemLarge:
-            DoorVerse(content: entry.content, large: true, fullColor: mode == .fullColor)
+            DoorVerse(content: entry.content, large: true, fullColor: mode == .fullColor, tappable: true)
         case .accessoryRectangular:
             LockVerse(content: entry.content)
         case .accessoryInline:
@@ -53,7 +53,7 @@ struct VerseWidgetView: View {
                 Text(entry.content.verse.ref)
             }
         default:
-            MediumVerse(content: entry.content, fullColor: mode == .fullColor)
+            MediumVerse(content: entry.content, fullColor: mode == .fullColor, tappable: true)
         }
     }
 }

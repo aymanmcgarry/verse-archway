@@ -3243,6 +3243,75 @@
           }
         }
       }
+    },
+    "Today’s English": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inglés actual"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inglês atual"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "現代英語"
+          }
+        }
+      }
+    },
+    "Shows this verse in the other Bible": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra este versículo en la otra Biblia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra este versículo na outra Bíblia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この聖句をもう一つの聖書で表示します"
+          }
+        }
+      }
+    },
+    "Read this verse in the other Bible": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leer este versículo en la otra Biblia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ler este versículo na outra Bíblia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この聖句をもう一つの聖書で読む"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -3,6 +3,9 @@ import Foundation
 public enum Bible: String, CaseIterable, Codable, Sendable {
     case kingJames
     case worldEnglish
+
+    /// The Bible that a tap on the verse shows.
+    public var other: Bible { self == .kingJames ? .worldEnglish : .kingJames }
 }
 
 public struct Verse: Codable, Hashable, Identifiable, Sendable {
@@ -105,6 +108,12 @@ public struct Choices: Codable, Equatable, Sendable {
         reminderOn = (try? c.decode(Bool.self, forKey: .reminderOn)) ?? d.reminderOn
         reminderMinutes = (try? c.decode(Int.self, forKey: .reminderMinutes)) ?? d.reminderMinutes
         finishedWelcome = (try? c.decode(Bool.self, forKey: .finishedWelcome)) ?? d.finishedWelcome
+    }
+
+    /// The Bible to show at a moment: the chosen one, or the other one after a tap on the verse.
+    public func bible(at date: Date, otherUntil: Date?) -> Bible {
+        guard let otherUntil, date < otherUntil else { return bible }
+        return bible.other
     }
 
     /// What is really in force. Without Plus the paid choices are ignored but stay saved.

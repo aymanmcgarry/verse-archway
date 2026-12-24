@@ -21,11 +21,18 @@ final class AppModel {
         didSet {
             guard choices != oldValue else { return }
             store.choices = choices
+            // A new Bible, or another verse, starts in the chosen Bible.
+            if choices.bible != oldValue.bible || choices.topic != oldValue.topic || choices.everyThreeHours != oldValue.everyThreeHours {
+                store.otherBibleUntil = nil
+                otherBibleUntil = nil
+            }
             applyEverywhere()
         }
     }
 
     private(set) var plus: PlusState
+    /// Until when the verse shows in the other Bible. A tap on a widget changes it too.
+    private(set) var otherBibleUntil: Date?
     /// Set when the user has just picked a topic or style, or shared a verse. Apple's rating request may follow.
     private(set) var finishedSomething = false
     /// True once the Plus page or the rating request has appeared, until the user leaves the app. Never both in one visit.
@@ -51,13 +58,20 @@ final class AppModel {
         self.store = store
         choices = store.choices
         plus = store.plus
+        otherBibleUntil = store.otherBibleUntil
     }
 
     var inForce: Choices { choices.inForce(plus) }
 
     func content(at date: Date) -> VerseContent {
         let c = inForce
-        return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible, style: c.style)
+        return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible(at: date, otherUntil: otherBibleUntil), style: c.style)
+    }
+
+    func swapBible(at date: Date) {
+        store.swapBible(at: date)
+        otherBibleUntil = store.otherBibleUntil
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: Reminder
@@ -213,6 +227,7 @@ final class AppModel {
     }
 
     func becameActive() async {
+        otherBibleUntil = store.otherBibleUntil
         await refreshPlus()
         await checkReminderPermission()
         applyEverywhere()

@@ -279,6 +279,17 @@ final class PlusTests: XCTestCase {
         shown = await payer.shouldShowPlusOnce(); XCTAssertFalse(shown, "Had Plus")
     }
 
+    func testTapOnTheVerseShowsTheOtherBible() async {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
+        let now = Date.now
+        model.swapBible(at: now); XCTAssertEqual(model.content(at: now).bible, .worldEnglish)
+        XCTAssertEqual(AppModel(store: store).content(at: now).bible, .worldEnglish, "Still there after closing the app")
+        store.swapBible(at: now); await model.becameActive()
+        XCTAssertEqual(model.content(at: now).bible, .kingJames, "A tap on a widget reaches the app")
+        model.swapBible(at: now); model.choices.bible = .worldEnglish
+        XCTAssertEqual(model.content(at: now).bible, .worldEnglish, "Choosing a Bible ends the tap")
+    }
+
     func testRatingRequestOnlyAfterFinishingSomething() {
         let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
         let later = Date.now.addingTimeInterval(4 * 86400)
@@ -422,16 +433,16 @@ final class PictureTests: XCTestCase {
             ForEach(picks, id: \.1) { verse, style in
                 let c = VerseContent(verse: verse, bible: .kingJames, style: style)
                 HStack(alignment: .top, spacing: 14) {
-                    DoorVerse(content: c, large: false).frame(width: 158, height: 158).clipShape(.rect(cornerRadius: 24))
-                    MediumVerse(content: c).frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24))
-                    MediumVerse(content: c, fullColor: false).frame(width: 338, height: 158).background(.gray).clipShape(.rect(cornerRadius: 24))
+                    DoorVerse(content: c, large: false, tappable: true).frame(width: 158, height: 158).clipShape(.rect(cornerRadius: 24))
+                    MediumVerse(content: c, tappable: true).frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24))
+                    MediumVerse(content: c, fullColor: false, tappable: true).frame(width: 338, height: 158).background(.gray).clipShape(.rect(cornerRadius: 24))
                     LockVerse(content: c).foregroundStyle(.white).frame(width: 160, height: 72).padding(8).background(.black)
                 }
             }
         }.padding(20).background(Color(white: 0.9)))
         keep("widgets-large", HStack(spacing: 14) {
             ForEach(picks.prefix(4), id: \.1) { verse, style in
-                DoorVerse(content: VerseContent(verse: verse, bible: .kingJames, style: style), large: true).frame(width: 338, height: 354).clipShape(.rect(cornerRadius: 24))
+                DoorVerse(content: VerseContent(verse: verse, bible: .kingJames, style: style), large: true, tappable: true).frame(width: 338, height: 354).clipShape(.rect(cornerRadius: 24))
             }
         }.padding(20))
         keep("share", HStack(spacing: 14) {
