@@ -1,4 +1,4 @@
-# Started by hand only, because Mac minutes are limited.
+# Started by hand only. The repo is public, so Mac minutes are free, but GitHub can restrict heavy use.
 name: Build and test
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 25
     # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
-    env: { DEVICE: "platform=iOS Simulator,name=iPhone 17,OS=26.2", ONLY: "${{ inputs.only }}" }
+    env: { ONLY: "${{ inputs.only }}" }
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
@@ -22,6 +22,11 @@ jobs:
           curl -sSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
           unzip -q /tmp/xg.zip -d /tmp && /tmp/xcodegen/bin/xcodegen generate
           mkdir -p out
+      - name: Pick Xcode 26.2 and an iPhone with iOS 26.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.2.app && xcodebuild -version
+          SIM=$(xcrun simctl create test "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          echo "DEVICE=id=$SIM" >> "$GITHUB_ENV"
       - name: Build
         run: |
           set -o pipefail
