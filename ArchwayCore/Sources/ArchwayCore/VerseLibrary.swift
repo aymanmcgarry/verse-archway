@@ -1,0 +1,85 @@
+import Foundation
+
+/// Decides which verse shows at a given moment. The app, the widgets and the
+/// reminder all ask this one place, so they always show the same verse.
+public struct VerseLibrary: Sendable {
+    public static let shared = VerseLibrary()
+
+    public static let slotHours = 3
+    static let slotsPerDay = 24 / slotHours
+
+    let daily: [Verse]
+    let topics: [Topic: [Verse]]
+
+    private struct File: Decodable {
+        let verses: [Verse]
+        let daily: [String]
+        let topics: [String: [String]]
+    }
+
+    init() {
+        guard
+            let url = Bundle.module.url(forResource: "verses", withExtension: "json"),
+            let data = try? Data(contentsOf: url),
+            let file = try? JSONDecoder().decode(File.self, from: data)
+        else { fatalError("verses.json is missing or damaged") }
+        let byID = Dictionary(uniqueKeysWithValues: file.verses.map { ($0.id, $0) })
+        daily = file.daily.compactMap { byID[$0] }
+        topics = Dictionary(uniqueKeysWithValues: Topic.allCases.map { topic in
+            (topic, (file.topics[topic.rawValue] ?? []).compactMap { byID[$0] })
+        })
+    }
+
+    /// `choices` must already be `inForce`.
+    public func verse(at date: Date, choices: Choices, calendar: Calendar = .current) -> Verse {
+        guard let topic = choices.topic, let list = topics[topic], !list.isEmpty else {
+            return daily[Self.dayOfLeapYear(date, calendar) % daily.count]
+        }
+        let day = Self.dayNumber(date, calendar)
+        guard choices.everyThreeHours else { return list[day % list.count] }
+        let slot = calendar.component(.hour, from: date) / Self.slotHours
+        return list[(day * Self.slotsPerDay + slot) % list.count]
+    }
+
+    /// The moments the verse changes, starting with `start` itself.
+    public func changes(from start: Date, count: Int, choices: Choices, calendar: Calendar = .current) -> [Date] {
+        var dates = [start]
+        while dates.count < count {
+            dates.append(nextChange(after: dates[dates.count - 1], choices: choices, calendar: calendar))
+        }
+        return dates
+    }
+
+    public func nextChange(after date: Date, choices: Choices, calendar: Calendar = .current) -> Date {
+        let today = calendar.startOfDay(for: date)
+        // Noon plus a day is always inside tomorrow, also when the clocks change.
+        let tomorrow = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: today.addingTimeInterval(12 * 3600))!)
+        guard choices.topic != nil, choices.everyThreeHours else { return tomorrow }
+        for slot in 1..<Self.slotsPerDay {
+            if let d = calendar.date(bySettingHour: slot * Self.slotHours, minute: 0, second: 0, of: today), d > date {
+                return d
+            }
+        }
+        return tomorrow
+    }
+
+    /// 0...365. February 29 has its own verse, so a date shows the same verse every year.
+    static func dayOfLeapYear(_ date: Date, _ calendar: Calendar) -> Int {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let c = gregorian.dateComponents([.month, .day], from: date)
+        let before = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
+        return before[c.month! - 1] + c.day! - 1
+    }
+
+    /// Whole local days since Jan 1, 2024. Never negative.
+    static func dayNumber(_ date: Date, _ calendar: Calendar) -> Int {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = calendar.timeZone
+        let day = utc.date(from: local.dateComponents([.year, .month, .day], from: date))!
+        let start = utc.date(from: DateComponents(year: 2024, month: 1, day: 1))!
+        return abs(Int((day.timeIntervalSince(start) / 86400).rounded()))
+    }
+}

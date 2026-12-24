@@ -1,0 +1,69 @@
+import ArchwayCore
+import SwiftUI
+
+struct WelcomeView: View {
+    @Environment(AppModel.self) private var model
+    @State private var showsSteps = false
+    private let blue = Color(hex: 0x1A0C86)
+
+    var body: some View {
+        NavigationStack {
+            GeometryReader { g in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("A Bible verse on your Lock Screen, every day")
+                            .font(.verse(34, relativeTo: .largeTitle)).foregroundStyle(.white)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Which Bible would you like?").font(.ui(16.5)).foregroundStyle(.white).padding(.top, 6)
+                        ForEach(Bible.allCases, id: \.self) { bible in BibleCard(bible: bible, selected: model.choices.bible == bible) { model.choices.bible = bible } }
+                        Button("Continue") { showsSteps = true }
+                            .buttonStyle(MainButton(fill: Look.gold, text: Color(hex: 0x2A14B8))).padding(.top, 6)
+                        Text("Free to use. No account, no ads.").font(.ui(15)).foregroundStyle(.white).frame(maxWidth: .infinity)
+                    }
+                    .padding(.horizontal, 26).padding(.bottom, 12)
+                    .frame(minHeight: g.size.height, alignment: .bottom)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .defaultScrollAnchor(.bottom)
+            }
+            .background(alignment: .top) {
+                Arches(style: .cobalt, top: 84, step: 34, opening: 112)
+                    .frame(height: 430)
+                    .overlay(alignment: .bottom) { LinearGradient(colors: [blue.opacity(0), blue], startPoint: .top, endPoint: .bottom).frame(height: 180) }
+                    .ignoresSafeArea()
+            }
+            .background(blue.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .preferredColorScheme(.dark)
+            .navigationDestination(isPresented: $showsSteps) {
+                StepsView(place: .lockScreen) { model.choices.finishedWelcome = true }
+            }
+        }
+    }
+}
+
+private struct BibleCard: View {
+    let bible: Bible
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(bible.name).font(.ui(18, .semibold)).foregroundStyle(selected ? Look.ink : .white)
+                    Text(bible.note).font(.ui(15)).foregroundStyle(selected ? Look.quiet : .white)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 25)).foregroundStyle(selected ? Look.accent : .white)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 13)
+            .background(selected ? .white : .white.opacity(0.12), in: .rect(cornerRadius: 18))
+            .overlay { if !selected { RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.5), lineWidth: 1.5) } }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}

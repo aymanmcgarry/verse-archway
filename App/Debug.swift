@@ -1,0 +1,36 @@
+#if DEBUG
+import ArchwayCore
+import Foundation
+
+/// Switches used only by the automatic tests. Not part of the App Store build.
+enum Debug {
+    private static let args = ProcessInfo.processInfo.arguments
+
+    private static func value(_ name: String) -> String? {
+        guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    static var plus: PlusState? { value("-plus").flatMap(PlusState.init) }
+
+    static var date: Date? {
+        value("-date").flatMap {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyy-MM-dd HH:mm"
+            return f.date(from: $0)
+        }
+    }
+
+    static func prepare(_ store: ChoicesStore) {
+        if args.contains("-reset") { store.choices = Choices(); store.plus = .none }
+        var c = store.choices
+        if args.contains("-skipWelcome") { c.finishedWelcome = true }
+        if let t = value("-topic") { c.topic = Topic(rawValue: t) }
+        if let s = value("-style").flatMap(ArchStyle.init) { c.style = s }
+        if value("-bible") == "web" { c.bible = .worldEnglish }
+        store.choices = c
+        if let was = value("-wasPlus").flatMap(PlusState.init) { store.plus = was }
+    }
+}
+#endif

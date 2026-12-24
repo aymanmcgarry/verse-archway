@@ -1,0 +1,196 @@
+import ArchwayCore
+import SwiftUI
+
+struct TopicsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let choices = model.inForce, plus = model.plus.isActive
+        Page(title: "Topics") {
+            CardGroup {
+                Button { model.pick(topic: nil) } label: {
+                    Row(title: "Daily verse", value: "Free", symbol: choices.topic == nil ? "checkmark" : nil, last: true)
+                }
+                .accessibilityAddTraits(choices.topic == nil ? .isSelected : [])
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 13), GridItem(.flexible())], spacing: 13) {
+                ForEach(Topic.allCases) { topic in
+                    Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: !plus, selected: choices.topic == topic) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(topic.rawValue)
+                        .accessibilityHint(plus ? "" : "Part of Plus")
+                        .accessibilityAddTraits(choices.topic == topic ? .isSelected : [])
+                }
+            }
+            CardGroup {
+                if !plus {
+                    Button { model.openPlus() } label: { Row(title: "New verse", value: "Once a day", symbol: "lock", last: true) }
+                } else if choices.topic == nil {
+                    Row(title: "New verse", value: "Once a day", symbol: nil, last: true)
+                } else {
+                    Menu {
+                        Picker("New verse", selection: Bindable(model).choices.everyThreeHours) {
+                            Text("Every 3 hours").tag(true)
+                            Text("Once a day").tag(false)
+                        }
+                    } label: {
+                        Row(title: "New verse", value: choices.everyThreeHours ? "Every 3 hours" : "Once a day", symbol: "chevron.up.chevron.down", last: true)
+                    }
+                }
+            }
+            Note("Your widgets show verses from the topic you pick.")
+        } footer: {
+            if plus {
+                Button("Done") { dismiss() }.buttonStyle(MainButton())
+            } else {
+                Button("See Plus") { model.openPlus() }.buttonStyle(MainButton())
+            }
+        }
+        .sensoryFeedback(.selection, trigger: choices.topic)
+    }
+}
+
+private struct TopicTile: View {
+    let topic: Topic
+    let locked: Bool
+    let selected: Bool
+
+    var body: some View {
+        GeometryReader { g in
+            Arches(style: topic.style, top: 10, step: 9, opening: 22, centerX: g.size.width - 24)
+        }
+        .overlay(alignment: .leading) {
+            VStack(alignment: .leading) {
+                Image(systemName: selected ? "checkmark" : "lock").font(.system(size: 15, weight: .bold)).opacity(selected || locked ? 1 : 0)
+                Spacer(minLength: 0)
+                Text(topic.rawValue).font(.ui(17.5, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .foregroundStyle(.white).padding(.horizontal, 14).padding(.vertical, 11)
+        }
+        .frame(height: 78)
+        .clipShape(.rect(cornerRadius: 16))
+        .overlay { if selected { RoundedRectangle(cornerRadius: 21).strokeBorder(Look.accent, lineWidth: 3).padding(-6) } }
+    }
+}
+
+struct StylesView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let current = model.inForce.style, plus = model.plus.isActive
+        Page(title: "Styles") {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 17), GridItem(.flexible())], spacing: 15) {
+                ForEach(ArchStyle.allCases) { style in
+                    Button { model.pick(style: style) } label: {
+                        VStack(spacing: 10) {
+                            Arches(style: style, top: 12, step: 11, opening: 66)
+                                .frame(height: 132)
+                                .clipShape(.rect(cornerRadius: 18))
+                                .overlay { if style == current { RoundedRectangle(cornerRadius: 23).strokeBorder(Look.accent, lineWidth: 3).padding(-6) } }
+                            HStack(spacing: 6) {
+                                Text(style.isFree && !plus ? "\(style.rawValue) (free)" : style.rawValue).font(.ui(16.5, .semibold))
+                                if style == current {
+                                    Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Look.accent)
+                                } else if !style.isFree, !plus {
+                                    Image(systemName: "lock").font(.system(size: 13, weight: .semibold)).foregroundStyle(Look.quiet)
+                                }
+                            }
+                            .foregroundStyle(Look.ink)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(style.rawValue)
+                    .accessibilityHint(style.isFree || plus ? "" : "Part of Plus")
+                    .accessibilityAddTraits(style == current ? .isSelected : [])
+                }
+            }
+            .padding(.top, 6)
+            Note("Colors the app and your Home Screen widgets. The iPhone shows Lock Screen widgets in one color.")
+        } footer: {
+            Button("Done") { dismiss() }.buttonStyle(MainButton())
+        }
+        .sensoryFeedback(.selection, trigger: current)
+    }
+}
+
+struct ReminderView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.openURL) private var openURL
+    @State private var refused = false
+
+    static func date(_ minutes: Int) -> Date {
+        Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
+    }
+
+    static func time(_ minutes: Int) -> String { date(minutes).formatted(date: .omitted, time: .shortened) }
+
+    var body: some View {
+        let on = model.inForce.reminderOn
+        Page(title: "Reminder") {
+            CardGroup {
+                Toggle(isOn: Binding(get: { on && !refused }, set: { $0 ? turnOn() : turnOff() })) {
+                    HStack(spacing: 8) {
+                        Text("Remind me daily").font(.ui(19, .semibold)).foregroundStyle(Look.ink)
+                        if !model.plus.isActive {
+                            Image(systemName: "lock").font(.system(size: 14, weight: .semibold)).foregroundStyle(Look.quiet).accessibilityLabel("Part of Plus")
+                        }
+                    }
+                }
+                .tint(Look.accent).padding(.horizontal, 16).frame(minHeight: 64)
+            }
+            if refused {
+                VStack(alignment: .leading, spacing: 12) {
+                    Image(systemName: "bell").font(.system(size: 20, weight: .semibold)).foregroundStyle(Color(hex: 0x8F3A00))
+                        .frame(width: 44, height: 44).background(Color(hex: 0xFFE6CF), in: .circle).accessibilityHidden(true)
+                    Text("Notifications are off for Verse Archway").font(.ui(20, .bold)).foregroundStyle(Look.ink)
+                    Text("Turn them on in iPhone Settings, then come back. Your widgets still change every day.").font(.ui(16.5)).foregroundStyle(Look.quiet)
+                    Button("Open iPhone Settings") {
+                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                    }
+                    .buttonStyle(MainButton())
+                }
+                .padding(20).background(.white, in: .rect(cornerRadius: 22))
+            } else if on {
+                CardGroup {
+                    DatePicker("Time", selection: Binding(get: { Self.date(model.choices.reminderMinutes) }, set: save), displayedComponents: .hourAndMinute)
+                        .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity)
+                }
+                Note("One notification a day with the verse in it. Nothing else, ever.")
+            } else {
+                Note("One notification a day with the verse in it, at the time you pick.")
+            }
+        }
+        .onChange(of: model.turnOnReminder, initial: true) { _, wanted in
+            guard wanted else { return }
+            model.turnOnReminder = false
+            turnOn()
+        }
+        .onChange(of: phase, initial: true) { _, new in
+            guard new == .active, model.choices.reminderOn else { return }
+            Task { refused = await Reminders.isRefused() }
+        }
+    }
+
+    private func save(_ date: Date) {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        model.choices.reminderMinutes = (c.hour ?? 7) * 60 + (c.minute ?? 0)
+    }
+
+    private func turnOn() {
+        guard model.plus.isActive else { return model.openPlus(for: .reminder) }
+        Task {
+            let allowed = await Reminders.ask()
+            refused = !allowed
+            // Saved even when refused, so the reminder starts once the user allows it in Settings.
+            model.choices.reminderOn = true
+        }
+    }
+
+    private func turnOff() {
+        refused = false
+        model.choices.reminderOn = false
+    }
+}

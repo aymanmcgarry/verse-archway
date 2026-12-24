@@ -1,0 +1,27 @@
+{
+  "identifier" : "A7C11D20",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "39.99", "familyShareable" : false, "internalID" : "6700000002",
+      "localizations" : [ { "description" : "All topics, styles and the reminder, yours to keep", "displayName" : "Verse Archway Plus", "locale" : "en_US" } ],
+      "productID" : "app.versearchway.plus.once", "referenceName" : "Plus once", "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_locale" : "en_US", "_storefront" : "USA" },
+  "subscriptionGroups" : [
+    {
+      "id" : "21500001", "localizations" : [], "name" : "Plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "19.99", "familyShareable" : false,
+          "groupNumber" : 1, "internalID" : "6700000001", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "All topics, styles and the reminder", "displayName" : "Verse Archway Plus", "locale" : "en_US" } ],
+          "productID" : "app.versearchway.plus.yearly", "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Plus yearly", "subscriptionGroupID" : "21500001", "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 3, "minor" : 0 }
+}

@@ -1,0 +1,44 @@
+# Started by hand only, because Mac minutes are limited.
+name: Build and test
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Test to run, such as UITests/WalkTests. Empty runs everything."
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: build, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env: { DEVICE: "platform=iOS Simulator,name=iPhone 17,OS=latest", ONLY: "${{ inputs.only }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          curl -sSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q /tmp/xg.zip -d /tmp && /tmp/xcodegen/bin/xcodegen generate
+          mkdir -p out
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project VerseArchway.xcodeproj -scheme VerseArchway -destination "$DEVICE" -derivedDataPath /tmp/dd \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO > out/build.log 2>&1 \
+            || { grep -E "error:|warning: .*(deprec|never)" out/build.log | sort -u | head -60 | tee out/errors.txt; exit 1; }
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project VerseArchway.xcodeproj -scheme VerseArchway -destination "$DEVICE" -derivedDataPath /tmp/dd \
+            ${ONLY:+-only-testing:$ONLY} -resultBundlePath /tmp/r.xcresult > out/test.log 2>&1
+      - name: Save pictures and logs to the ci-results branch
+        if: always()
+        run: |
+          [ -d /tmp/r.xcresult ] && xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path out/shots || true
+          cd out
+          grep -E "error:|Test Case.*(passed|failed|skipped)|Executed" test.log > summary.txt 2>/dev/null || true
+          tail -c 300000 build.log > b && mv b build.log; [ -f test.log ] && tail -c 600000 test.log > t && mv t test.log
+          git init -q -b ci-results && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Results of run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ci-results

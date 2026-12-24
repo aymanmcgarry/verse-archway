@@ -1,0 +1,140 @@
+import ArchwayCore
+import Observation
+import StoreKit
+import SwiftUI
+import WidgetKit
+
+/// What the user tapped before the Plus page opened. It is switched on once they have paid.
+enum Want: Equatable {
+    case topic(Topic)
+    case style(ArchStyle)
+    case reminder
+}
+
+@MainActor @Observable
+final class AppModel {
+    let shop = Shop()
+    private let store: ChoicesStore
+
+    /// The user's saved choices, including paid ones that are resting without Plus.
+    var choices: Choices {
+        didSet {
+            guard choices != oldValue else { return }
+            store.choices = choices
+            applyEverywhere()
+        }
+    }
+
+    private(set) var plus: PlusState
+    var showsPlus = false
+    var showsEnded = false
+    /// Set after a purchase that started from the reminder, so its page can ask for permission.
+    var turnOnReminder = false
+    private var want: Want?
+    private var scheduling: Task<Void, Never>?
+
+    init(store: ChoicesStore = AppGroup.store) {
+        #if DEBUG
+        Debug.prepare(store)
+        #endif
+        self.store = store
+        choices = store.choices
+        plus = store.plus
+    }
+
+    var inForce: Choices { choices.inForce(plus) }
+
+    func content(at date: Date) -> VerseContent {
+        let c = inForce
+        return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible, style: c.style)
+    }
+
+    // MARK: Choosing
+
+    func openPlus(for want: Want? = nil) {
+        self.want = want
+        showsPlus = true
+    }
+
+    func pick(topic: Topic?) {
+        if let topic, !plus.isActive { return openPlus(for: .topic(topic)) }
+        choices.topic = topic
+    }
+
+    func pick(style: ArchStyle) {
+        if !style.isFree, !plus.isActive { return openPlus(for: .style(style)) }
+        choices.style = style
+    }
+
+    // MARK: Plus
+
+    func buy(_ product: Product) async -> Shop.Outcome {
+        let outcome = await shop.buy(product)
+        if outcome == .bought {
+            await refreshPlus()
+            grantWant()
+        }
+        return outcome
+    }
+
+    /// True if something was found.
+    func restore() async -> Bool {
+        try? await AppStore.sync()
+        await refreshPlus()
+        return plus.isActive
+    }
+
+    func plusPageClosed() { want = nil }
+
+    func refreshPlus() async {
+        var new = await PlusProduct.currentState()
+        #if DEBUG
+        if let forced = Debug.plus { new = forced }
+        #endif
+        set(plus: new)
+    }
+
+    func set(plus new: PlusState) {
+        guard new != plus else { return }
+        if PlusState.hasEnded(from: plus, to: new) { showsEnded = true }
+        plus = new
+        store.plus = new
+        applyEverywhere()
+    }
+
+    func grantWant() {
+        guard plus.isActive else { return }
+        switch want {
+        case .topic(let topic): choices.topic = topic
+        case .style(let style): choices.style = style
+        case .reminder: turnOnReminder = true
+        case nil: break
+        }
+        want = nil
+    }
+
+    func listenForPurchases() async {
+        // Renewals, refunds, family approvals and purchases on another device all arrive here.
+        for await result in Transaction.updates {
+            if case .verified(let t) = result { await t.finish() }
+            await refreshPlus()
+            if plus.isActive, showsPlus {
+                grantWant()
+                showsPlus = false
+            }
+        }
+    }
+
+    func becameActive() async {
+        await refreshPlus()
+        applyEverywhere()
+        await shop.load()
+    }
+
+    private func applyEverywhere() {
+        WidgetCenter.shared.reloadAllTimelines()
+        let c = inForce
+        scheduling?.cancel()
+        scheduling = Task { await Reminders.schedule(c) }
+    }
+}

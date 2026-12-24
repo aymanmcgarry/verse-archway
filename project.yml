@@ -1,0 +1,96 @@
+name: VerseArchway
+options:
+  bundleIdPrefix: app.versearchway
+  deploymentTarget: { iOS: "17.0" }
+  createIntermediateGroups: true
+packages:
+  ArchwayCore: { path: ArchwayCore }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_EMIT_LOC_STRINGS: NO
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+targets:
+  VerseArchway:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: ArchwayCore
+      - target: VerseArchwayWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.versearchway.ios
+        PRODUCT_NAME: VerseArchway
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Verse Archway
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: LaunchBlue }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: &fonts
+          - Newsreader-Medium.ttf
+          - Newsreader-SemiBold.ttf
+          - Figtree-Medium.ttf
+          - Figtree-SemiBold.ttf
+          - Figtree-Bold.ttf
+    entitlements:
+      path: App/VerseArchway.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.versearchway]
+  VerseArchwayWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets, Shared]
+    dependencies:
+      - package: ArchwayCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.versearchway.ios.widgets
+        PRODUCT_NAME: VerseArchwayWidgets
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Verse Archway
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+        UIAppFonts: *fonts
+    entitlements:
+      path: Widgets/VerseArchwayWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.versearchway]
+  AppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests, Plus.storekit]
+    dependencies:
+      - target: VerseArchway
+      - package: ArchwayCore
+    settings:
+      base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: app.versearchway.ios.tests }
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests, Plus.storekit]
+    dependencies: [{ target: VerseArchway }]
+    settings:
+      base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: app.versearchway.ios.uitests }
+schemes:
+  VerseArchway:
+    build: { targets: { VerseArchway: all } }
+    run: { config: Debug, storeKitConfiguration: Plus.storekit }
+    test: { config: Debug, targets: [AppTests, UITests] }

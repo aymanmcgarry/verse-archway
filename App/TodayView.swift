@@ -1,0 +1,129 @@
+import ArchwayCore
+import SwiftUI
+
+enum Place: Hashable { case topics, styles, reminder, settings }
+
+struct TodayView: View {
+    @Environment(AppModel.self) private var model
+    @State private var path: [Place] = []
+    @State private var sharing = false
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            TimelineView(.everyMinute) { time in
+                #if DEBUG
+                TodayDoor(content: model.content(at: Debug.date ?? time.date), path: $path, sharing: $sharing)
+                #else
+                TodayDoor(content: model.content(at: time.date), path: $path, sharing: $sharing)
+                #endif
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Place.self) { place in
+                switch place {
+                case .topics: TopicsView()
+                case .styles: StylesView()
+                case .reminder: ReminderView()
+                case .settings: SettingsView()
+                }
+            }
+        }
+    }
+}
+
+private struct TodayDoor: View {
+    @Environment(AppModel.self) private var model
+    let content: VerseContent
+    @Binding var path: [Place]
+    @Binding var sharing: Bool
+
+    var body: some View {
+        let c = ArchColors.of(content.style)
+        let choices = model.inForce
+        GeometryReader { g in
+            let w = g.size.width, step = w * 0.038, opening = w * 0.756, top: CGFloat = 19
+            ZStack(alignment: .top) {
+                VStack(spacing: 0) {
+                    VerseBlock(content: content)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .padding(.top, top + step * 3 + opening * 0.3)
+                        .padding(.bottom, 12)
+                    VStack(spacing: 0) {
+                        DoorRow(symbol: "text.alignleft", title: "Topics", value: choices.topic?.rawValue ?? "Daily verse", ink: c.ink) { path = [.topics] }
+                        DoorRow(symbol: "paintpalette", title: "Styles", value: choices.style.rawValue, ink: c.ink) { path = [.styles] }
+                        DoorRow(symbol: "bell", title: "Reminder", value: choices.reminderOn ? ReminderView.time(choices.reminderMinutes) : "Off", ink: c.ink) { path = [.reminder] }
+                    }
+                    .padding(.bottom, 8)
+                }
+                .frame(width: opening - 40)
+                HStack {
+                    RoundButton(symbol: "slider.horizontal.3", label: "Settings") { path = [.settings] }
+                    Spacer()
+                    RoundButton(symbol: "square.and.arrow.up", label: "Share") { sharing = true }
+                }
+                .padding(.horizontal, 20)
+            }
+            .frame(width: w)
+            .background {
+                GeometryReader { full in
+                    Arches(style: content.style, top: g.safeAreaInsets.top + top, step: step, opening: opening)
+                        .frame(width: full.size.width, height: full.size.height)
+                }
+                .ignoresSafeArea()
+            }
+        }
+        .sheet(isPresented: $sharing) { ShareView(content: content) }
+        .preferredColorScheme(.dark)
+    }
+}
+
+private struct VerseBlock: View {
+    let content: VerseContent
+
+    var body: some View {
+        // Uses the largest size that fits, and scrolls only when even the smallest does not.
+        ViewThatFits(in: .vertical) {
+            verse(25)
+            verse(22)
+            verse(19)
+            ScrollView { verse(19) }
+        }
+    }
+
+    private func verse(_ size: CGFloat) -> some View {
+        let c = ArchColors.of(content.style)
+        return VStack(spacing: 14) {
+            Text(content.full).font(.verse(size, relativeTo: .title2)).lineSpacing(size * 0.08).foregroundStyle(c.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(content.verse.ref).font(.ui(16, .semibold)).foregroundStyle(c.accent)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct DoorRow: View {
+    let symbol: String
+    let title: String
+    let value: String
+    let ink: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).font(.system(size: 18, weight: .medium)).frame(width: 24).accessibilityHidden(true)
+                Text(title).font(.ui(17, .semibold))
+                Spacer(minLength: 6)
+                Text(value).font(.ui(15.5))
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(ink)
+            .frame(minHeight: 52)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { ink.opacity(0.22).frame(height: 1) }
+        .accessibilityElement(children: .combine)
+    }
+}
