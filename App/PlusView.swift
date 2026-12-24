@@ -5,6 +5,7 @@ import SwiftUI
 struct PlusView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var choseYearly = false
     @State private var isBuying = false
     @State private var alert: Message?
@@ -77,7 +78,9 @@ struct PlusView: View {
             Text("1 new topic and 1 new style in each monthly update")
                 .font(.ui(15, .semibold)).foregroundStyle(Look.gold).multilineTextAlignment(.center)
             if let monthly = model.shop.monthly, let yearly = model.shop.yearly {
-                HStack(spacing: 12) {
+                // One above the other when text is very large, so a price is never cut off.
+                let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
                     PriceCard(price: monthly.displayPrice, note: "a month", selected: !choseYearly) { choseYearly = false }
                     PriceCard(price: yearly.displayPrice, note: "a year", selected: choseYearly) { choseYearly = true }
                 }
@@ -101,15 +104,20 @@ struct PlusView: View {
                 Button("Try again") { Task { await model.shop.load() } }.buttonStyle(MainButton(fill: .white, text: Color(hex: 0x2A14B8)))
             }
             HStack(spacing: 28) {
-                Button("Restore") {
+                Button {
                     Task { if await model.restore() { model.grantWant(); dismiss() } else { alert = .nothingFound } }
-                }
-                Link("Terms", destination: Links.terms)
-                NavigationLink("Privacy") { PrivacyView() }
+                } label: { smallLink("Restore") }
+                Link(destination: Links.terms) { smallLink("Terms") }
+                NavigationLink { PrivacyView() } label: { smallLink("Privacy") }
             }
-            .font(.ui(14, .semibold)).foregroundStyle(.white).frame(minHeight: 44)
+            .font(.ui(14, .semibold)).foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Small to read, but as tall to tap as any other button.
+    private func smallLink(_ title: LocalizedStringKey) -> some View {
+        Text(title).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
     }
 
     private func buy() {
@@ -160,9 +168,19 @@ private struct PriceCard: View {
 struct EndedView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var managesPlan = false
 
     var body: some View {
+        ScrollView { message }
+            .scrollBounceBehavior(.basedOnSize)
+            .manageSubscriptionsSheet(isPresented: $managesPlan)
+            .presentationDetents(textSize.isAccessibilitySize ? [.large] : [.height(300), .medium])
+            .presentationBackground(.white)
+            .preferredColorScheme(.light)
+    }
+
+    private var message: some View {
         VStack(spacing: 12) {
             Text("Plus has ended").font(.verse(28, bold: true, relativeTo: .title)).foregroundStyle(Look.ink)
             Text(model.paymentFailed
@@ -183,9 +201,5 @@ struct EndedView: View {
             }
         }
         .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 8)
-        .manageSubscriptionsSheet(isPresented: $managesPlan)
-        .presentationDetents([.height(300), .medium])
-        .presentationBackground(.white)
-        .preferredColorScheme(.light)
     }
 }

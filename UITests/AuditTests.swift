@@ -5,12 +5,27 @@ import XCTest
 final class AuditTests: AppCase {
     private var found: [String] = []
 
+    /// Findings we looked at and decided to keep. Everything else fails the test.
+    private func isExpected(_ screen: String, _ type: XCUIAccessibilityAuditType, _ name: String) -> Bool {
+        // Drawings of a phone and of the picture that is sent. VoiceOver skips them or reads one label.
+        if screen.hasSuffix("steps"), name == "9:41" { return true }
+        if screen == "share", !["Share picture", "Copy the words", "Close"].contains(name), !name.hasPrefix("Sends this") { return true }
+        // The verse takes the largest size that fits its door. ContrastTests checks its colors in every style.
+        if screen.hasPrefix("today"), type == .dynamicType || type == .contrast, !["Topics", "Styles", "Reminder"].contains(name) { return true }
+        // The names under the eight small doors stop growing so that all of them fit side by side.
+        if screen == "plus", type == .dynamicType, Self.topics.contains(name) { return true }
+        return false
+    }
+
+    private static let topics = ["Peace", "Strength", "Hope", "Grief", "Thanks", "Fear", "Love", "Forgiveness"]
+
     private func check(_ screen: String) {
         Thread.sleep(forTimeInterval: 0.8)
         do {
             try app.performAccessibilityAudit { issue in
                 let e = issue.element
                 let name = e.map { $0.label.isEmpty ? "\($0.elementType.rawValue)" : $0.label } ?? "?"
+                if self.isExpected(screen, issue.auditType, name) { return true }
                 self.found.append("\(screen) | \(issue.compactDescription) | \(name.prefix(60)) | \(e?.frame.debugDescription ?? "")")
                 return true
             }

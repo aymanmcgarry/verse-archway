@@ -127,6 +127,8 @@ private struct DoorRow: View {
                 Text(value).font(.ui(15.5))
             }
             .lineLimit(1).minimumScaleFactor(0.7)
+            // Larger than this, the words no longer fit inside the door.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(ink)
             .frame(minHeight: 52)
             .contentShape(.rect)
