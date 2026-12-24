@@ -3105,14 +3105,6 @@
 "webShort": "there is a future for the man of peace"
 },
 {
-"id": "LEV 26:6",
-"ref": "Leviticus 26:6",
-"kjv": "And I will give peace in the land, and ye shall lie down, and none shall make you afraid: and I will rid evil beasts out of the land, neither shall the sword go through your land.",
-"kjvShort": "And I will give peace in the land, and ye shall lie down",
-"web": "I will give peace in the land, and you shall lie down, and no one will make you afraid. I will remove evil animals out of the land, neither shall the sword go through your land.",
-"webShort": "I will give peace in the land, and you shall lie down"
-},
-{
 "id": "PSA 37:11",
 "ref": "Psalm 37:11",
 "kjv": "But the meek shall inherit the earth; and shall delight themselves in the abundance of peace.",
@@ -4737,14 +4729,6 @@
 "webShort": "I command these things to you, that you may love one another."
 },
 {
-"id": "ROM 8:35",
-"ref": "Romans 8:35",
-"kjv": "Who shall separate us from the love of Christ? shall tribulation, or distress, or persecution, or famine, or nakedness, or peril, or sword?",
-"kjvShort": "Who shall separate us from the love of Christ?",
-"web": "Who shall separate us from the love of Christ? Could oppression, or anguish, or persecution, or famine, or nakedness, or peril, or sword?",
-"webShort": "Who shall separate us from the love of Christ?"
-},
-{
 "id": "GAL 5:6",
 "ref": "Galatians 5:6",
 "kjv": "For in Jesus Christ neither circumcision availeth any thing, nor uncircumcision; but faith which worketh by love.",
@@ -5583,7 +5567,7 @@
 "PSA 107:29",
 "JOB 22:21",
 "PSA 37:37",
-"LEV 26:6",
+"GAL 5:22",
 "PSA 37:11",
 "PRO 14:30",
 "PSA 131:2",
@@ -5973,7 +5957,7 @@
 "JHN 14:15",
 "1CO 16:14",
 "JHN 15:17",
-"ROM 8:35",
+"1CO 13:4",
 "GAL 5:6",
 "HEB 13:1",
 "DEU 10:19",

@@ -43,6 +43,16 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    /// The age rating answers say the app never mentions weapons, alcohol, drugs or gambling.
+    func testNoVerseChangesTheAgeRating() {
+        let words = ["sword", "spear", "weapon", "wine", "drunk", "murder", "whore", "adulter", "lust"]
+        for verse in VerseLibrary.shared.all {
+            for text in [verse.text(.kingJames), verse.text(.worldEnglish)] {
+                for word in words { XCTAssertNil(text.range(of: "\\b\(word)", options: [.regularExpression, .caseInsensitive]), "\(verse.id): \(word)") }
+            }
+        }
+    }
+
     func testChristmas() {
         XCTAssertEqual(lib.verse(at: date(2026, 12, 25, 9), choices: Choices(), calendar: cal()).ref, "Luke 2:11")
     }
