@@ -22,7 +22,7 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "All topics, styles and the reminder",
+              "description": "All topics and styles, 1 new of each monthly",
               "displayName": "Verse Archway Plus Monthly",
               "locale": "en_US"
             }
@@ -43,7 +43,7 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "A full year of all topics, styles, reminder",
+              "description": "A year of topics and styles, new every month",
               "displayName": "Verse Archway Plus Yearly",
               "locale": "en_US"
             }

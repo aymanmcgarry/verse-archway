@@ -16,22 +16,25 @@ final class PlusTests: XCTestCase {
         session.disableDialogs = true
         session.clearTransactions()
         store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)
-        try await waitForTheTestStore()
+        try await skipWhereTheTestStoreIsEmpty()
     }
 
-    private static var waited = false
+    private static var storeIsEmpty: Bool?
 
-    /// On iOS 27 the simulated store may need a moment before it knows our plans.
-    private func waitForTheTestStore() async throws {
-        guard !Self.waited else { return }
-        Self.waited = true
-        for i in 0..<40 {
-            do {
-                if try await !Product.products(for: PlusProduct.all).isEmpty { return print("AUDIT| test store ready after \(i) tries") }
-                if i == 39 { print("AUDIT| test store: no plans and no error") }
-            } catch { if i == 39 { print("AUDIT| test store: \(error)") } }
-            try await Task.sleep(for: .milliseconds(500))
+    /// On iOS 27.2 the simulated store gives no plans to tests that run inside the app (seen Dec 24, 2026), so every test here
+    /// would fail for that reason alone. They are skipped only there, and run again by themselves once the store has plans.
+    /// iOS 26 never skips: an empty store fails there. On iOS 27, HabitTests and WalkTests still buy on screen.
+    private func skipWhereTheTestStoreIsEmpty() async throws {
+        guard #available(iOS 27, *) else { return }
+        if Self.storeIsEmpty == nil {
+            var isEmpty = true
+            for _ in 0..<20 where isEmpty {
+                isEmpty = ((try? await Product.products(for: PlusProduct.all)) ?? []).isEmpty
+                if isEmpty { try await Task.sleep(for: .milliseconds(500)) }
+            }
+            Self.storeIsEmpty = isEmpty
         }
+        try XCTSkipIf(Self.storeIsEmpty == true, "The simulated App Store has no plans in this iOS version. Purchases are proven on iOS 26.")
     }
 
     override func tearDown() async throws { session.clearTransactions() }
@@ -305,6 +308,27 @@ final class PlusTests: XCTestCase {
         shown = await payer.shouldShowPlusOnce(); XCTAssertFalse(shown, "Had Plus")
     }
 
+    func testStoreOutOfReach() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
+        let shop = Shop()
+        await shop.load()
+        XCTAssertFalse(shop.isReady)
+        XCTAssertFalse(shop.isLoading, "Shows Try again, not an endless spinner")
+        let again = AppModel(store: store)
+        await again.refreshPlus()
+        XCTAssertEqual(again.plus, .monthly, "Whoever paid keeps Plus with no internet")
+        try await session.setSimulatedError(nil, forAPI: .loadProducts)
+        await shop.load()
+        XCTAssertTrue(shop.isReady)
+    }
+}
+
+/// Rules of the app that need no App Store, so they run on every iOS version.
+@MainActor
+final class ModelTests: XCTestCase {
     func testTapOnTheVerseShowsTheOtherBible() async {
         let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
         let now = Date.now
@@ -345,23 +369,6 @@ final class PlusTests: XCTestCase {
         model.didFinishSomething()
         XCTAssertTrue(model.shouldAskForRating())
         let shown = await model.shouldShowPlusOnce(); XCTAssertFalse(shown)
-    }
-
-    func testStoreOutOfReach() async throws {
-        let model = AppModel(store: store)
-        await model.shop.load()
-        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
-        try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
-        let shop = Shop()
-        await shop.load()
-        XCTAssertFalse(shop.isReady)
-        XCTAssertFalse(shop.isLoading, "Shows Try again, not an endless spinner")
-        let again = AppModel(store: store)
-        await again.refreshPlus()
-        XCTAssertEqual(again.plus, .monthly, "Whoever paid keeps Plus with no internet")
-        try await session.setSimulatedError(nil, forAPI: .loadProducts)
-        await shop.load()
-        XCTAssertTrue(shop.isReady)
     }
 }
 
