@@ -91,7 +91,7 @@ final class RefusalTests: AppCase {
         guard allow.waitForExistence(timeout: 25) else {
             // iPhone Settings often stays blank in a simulator. The rest is then skipped, not passed, and is tried on a real iPhone.
             app.activate()
-            XCTAssertTrue(app.staticTexts["Notifications are off for Verse Archway"].waitForExistence(timeout: 8), "Still honest after coming back")
+            XCTAssertTrue(app.staticTexts[t("Notifications are off for Verse Archway")].waitForExistence(timeout: 8), "Still honest after coming back")
             throw XCTSkip("iPhone Settings stayed blank, so allowing notifications again was not tested")
         }
         (allow.switches.firstMatch.exists ? allow.switches.firstMatch : allow).tap()
