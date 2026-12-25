@@ -83,8 +83,8 @@ struct MediumVerse: View {
                 }
                 Tappable(on: tappable) {
                     VStack(alignment: .leading, spacing: 7) {
-                        Text(content.full.count <= 95 ? content.full : content.short)
-                            .font(.verse(20)).lineSpacing(-1).minimumScaleFactor(0.55)
+                        Text(content.full.count <= (Look.isArabic ? 45 : 95) ? content.full : content.short)
+                            .font(.verse(20)).lineSpacing(Look.isArabic ? -5 : -1).minimumScaleFactor(0.55).reads(content.bible)
                         Reference(content: content, size: 13, tappable: tappable).widgetAccentable()
                     }
                 }
@@ -110,18 +110,23 @@ struct VerseInDoor: View {
     let ink: Color
 
     static func fit(_ text: String, opening: CGFloat, height: CGFloat, margin: CGFloat, sizes: ClosedRange<CGFloat>, bold: Bool) -> DoorText {
-        let font = UIFont(name: bold ? "Newsreader-SemiBold" : "Newsreader-Medium", size: 100) ?? .systemFont(ofSize: 100)
-        return DoorText.fit(text, opening: opening, height: height, margin: margin, sizes: Double(sizes.lowerBound)...Double(sizes.upperBound)) {
+        let font = UIFont(name: Look.verseFont(bold: bold), size: 100) ?? .systemFont(ofSize: 100)
+        return DoorText.fit(text, opening: opening, height: height, margin: margin, sizes: Double(sizes.lowerBound)...Double(sizes.upperBound),
+                     leading: leading(bold: bold)) {
             ($0 as NSString).size(withAttributes: [.font: font]).width / 100
         }
     }
+
+    /// Arabic letters reach higher and lower, and vowel marks need more room still. The bold text has none.
+    static func leading(bold: Bool) -> Double { Look.isArabic ? (bold ? 1.35 : 1.6) : 1.1 }
 
     var body: some View {
         let t = Self.fit(text, opening: opening, height: height, margin: margin, sizes: sizes, bold: bold)
         VStack(spacing: 0) {
             ForEach(Array(t.lines.enumerated()), id: \.offset) { _, line in
-                Text(verbatim: line).font(.custom(bold ? "Newsreader-SemiBold" : "Newsreader-Medium", fixedSize: t.size))
-                    .lineLimit(1).minimumScaleFactor(0.8).frame(height: t.lineHeight)
+                let words = Text(verbatim: line).font(.custom(Look.verseFont(bold: bold), fixedSize: t.size)).lineLimit(1)
+                // An Arabic line is taller than its step, so it must not shrink to fit it.
+                if Look.isArabic { words.fixedSize().frame(height: t.lineHeight) } else { words.minimumScaleFactor(0.8).frame(height: t.lineHeight) }
             }
         }
         .foregroundStyle(ink)
@@ -164,7 +169,7 @@ struct DoorVerse: View {
                     Arches(style: content.style, top: p.top, step: p.step, opening: p.opening)
                     Tappable(on: tappable) {
                         VStack(spacing: large ? 8 : 3) {
-                            VerseInDoor(text: large ? content.full : content.short, opening: p.opening, height: p.text, margin: p.margin, sizes: p.sizes, bold: !large, ink: c.ink)
+                            VerseInDoor(text: large ? content.full : content.short, opening: p.opening, height: p.text, margin: p.margin, sizes: p.sizes, bold: !large, ink: c.ink).reads(content.bible)
                             Reference(content: content, size: large ? 14 : 11.5, tappable: tappable)
                                 .foregroundStyle(c.accent).frame(width: p.opening - 2 * p.margin)
                         }
@@ -174,7 +179,7 @@ struct DoorVerse: View {
             } else {
                 Tappable(on: tappable) {
                     VStack(spacing: large ? 12 : 5) {
-                        Text(large ? content.full : content.short).font(.verse(large ? 23 : 17, bold: !large)).minimumScaleFactor(0.5)
+                        Text(large ? content.full : content.short).font(.verse(large ? 23 : 17, bold: !large)).minimumScaleFactor(0.5).reads(content.bible)
                         Reference(content: content, size: large ? 14 : 11.5, tappable: tappable).widgetAccentable()
                     }
                 }
@@ -193,7 +198,7 @@ struct LockVerse: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(content.short).font(.verse(15, bold: true)).lineSpacing(-2).minimumScaleFactor(0.65)
+            Text(content.short).font(.verse(15, bold: true)).lineSpacing(Look.isArabic ? -5 : -2).minimumScaleFactor(0.65).reads(content.bible)
             Text(content.verse.ref).font(.ui(12, .semibold)).lineLimit(1).widgetAccentable()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

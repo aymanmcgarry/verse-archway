@@ -4,3 +4,5 @@
 xcuserdata/
 DerivedData/
 out/
+Languages/Build/
+UITests/texts.json

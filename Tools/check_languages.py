@@ -12,7 +12,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).parent.parent
-LANGUAGES = ["es-MX", "pt-BR", "ja"]
+LANGUAGES = ["es-MX", "pt-BR", "ja", "ar"]
+PLURALS = ["zero", "one", "two", "few", "many", "other"]
 problems, notes = [], []
 
 STRING = r'"((?:[^"\\]|\\\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|\\.)*)"'
@@ -47,7 +48,14 @@ for text, entry in catalog.items():
     if text not in in_code:
         problems.append(f"not in the app any more: {text}")
     for language in LANGUAGES:
-        value = entry["localizations"].get(language, {}).get("stringUnit", {}).get("value", "")
+        found = entry["localizations"].get(language, {})
+        value = found.get("stringUnit", {}).get("value", "")
+        # Counted words: each has a form for zero, one, two, few, many and other.
+        for name, part in found.get("substitutions", {}).items():
+            forms = part["variations"]["plural"]
+            if sorted(forms) != sorted(PLURALS) or not all(f["stringUnit"]["value"] for f in forms.values()):
+                problems.append(f"{language}: a plural form is missing: {text}")
+            value = value.replace(f"%#@{name}@", "%" + part["formatSpecifier"])
         if not value.strip():
             problems.append(f"{language}: empty: {text}")
         if re.findall(r"%\w*[@d]", value) != re.findall(r"%\w*[@d]", text):
@@ -55,7 +63,7 @@ for text, entry in catalog.items():
 
 english = {v["id"] for v in json.loads((ROOT / "ArchwayCore/Sources/ArchwayCore/Resources/verses.json").read_text())["verses"]}
 english |= {v["id"] for a in upcoming for v in a["verses"]}
-letters = lambda text: re.sub(r"\W", "", text).lower()
+letters = lambda text: re.sub(r"\W", "", text.replace("ٱ", "ا")).lower()
 for language in LANGUAGES:
     file = json.loads((ROOT / f"Languages/verses-{language}.json").read_text(encoding="utf-8"))
     if {v["id"] for v in file["verses"]} != english:

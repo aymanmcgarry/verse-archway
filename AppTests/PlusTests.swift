@@ -403,7 +403,7 @@ final class MemoryTests: XCTestCase {
 final class DoorTests: XCTestCase {
     private func check(_ text: String, _ opening: CGFloat, _ height: CGFloat, _ margin: CGFloat, _ sizes: ClosedRange<CGFloat>, bold: Bool, smallest: Double, _ place: String) {
         let t = VerseInDoor.fit(text, opening: opening, height: height, margin: margin, sizes: sizes, bold: bold)
-        let font = UIFont(name: bold ? "Newsreader-SemiBold" : "Newsreader-Medium", size: t.size)!
+        let font = UIFont(name: Look.verseFont(bold: bold), size: t.size)!
         XCTAssertEqual(t.lines.joined(separator: " "), text, place)
         XCTAssertGreaterThanOrEqual(t.size, smallest, "\(place): \(text)")
         XCTAssertLessThanOrEqual(t.top + Double(t.lines.count) * t.lineHeight, height + 0.01, place)

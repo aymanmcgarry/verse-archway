@@ -8,15 +8,15 @@ final class AuditTests: AppCase {
     /// Findings we looked at and decided to keep. Everything else fails the test.
     private func isExpected(_ screen: String, _ type: XCUIAccessibilityAuditType, _ name: String) -> Bool {
         // Drawings of a phone and of the picture that is sent. VoiceOver skips them or reads one label.
-        if screen.hasSuffix("steps"), name == "9:41" { return true }
-        if screen == "share", !["Share picture", "Copy the words", "Close"].contains(name), !name.hasPrefix("Sends this") { return true }
+        if screen.hasSuffix("steps"), ["9:41", "٩:٤١"].contains(name) { return true }
+        if screen == "share", !["Share picture", "Copy the words", "Close", "Sends this picture, with the app’s name in small print."].map(t).contains(name) { return true }
         // The verse takes the largest size that fits its door. ContrastTests checks its colors in every style.
         // The rows below it stop growing at the first of Apple's five largest sizes, where they fill the door.
         if screen.hasPrefix("today"), type == .dynamicType || type == .contrast { return true }
         // This sheet scrolls. The largest text is checked by eye in testLargestTextOnEveryScreen.
         if screen == "plus ended", type == .textClipped { return true }
         // The names under the eight small doors stop growing so that all of them fit side by side.
-        if screen == "plus", type == .dynamicType, Self.topics.contains(name) { return true }
+        if screen == "plus", type == .dynamicType, Self.topics.map(t).contains(name) { return true }
         return false
     }
 
@@ -51,7 +51,7 @@ final class AuditTests: AppCase {
             start("-reset", "-skipWelcome", "-plus", "yearly", "-style", style); check("today \(style)")
         }
         start("-reset", "-skipWelcome", "-wasPlus", "yearly")
-        XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); check("plus ended")
+        XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10)); check("plus ended")
         let a = XCTAttachment(string: found.joined(separator: "\n")); a.name = "audit"; a.lifetime = .keepAlways; add(a)
         for line in found { print("AUDIT| \(line)") }
         XCTAssertTrue(found.isEmpty, "\(found.count) findings")

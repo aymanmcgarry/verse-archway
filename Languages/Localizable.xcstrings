@@ -21,6 +21,12 @@
             "state": "needs_review",
             "value": "%@（無料）"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ (مجاني)"
+          }
         }
       }
     },
@@ -43,6 +49,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "月額%@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "⁨%@⁩ شهريًا"
           }
         }
       }
@@ -67,6 +79,12 @@
             "state": "needs_review",
             "value": "本日%@が請求されます。解約するまで1か月ごとに自動更新されます。「今日の聖句」は無料のままです。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "⁨%@⁩ اليوم. يتجدد الاشتراك تلقائيًا كل شهر حتى تلغيه. تبقى آية اليوم مجانية."
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "本日%@が請求されます。解約するまで1年ごとに自動更新されます。「今日の聖句」は無料のままです。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "⁨%@⁩ اليوم. يتجدد الاشتراك تلقائيًا كل سنة حتى تلغيه. تبقى آية اليوم مجانية."
           }
         }
       }
@@ -113,6 +137,12 @@
             "state": "needs_review",
             "value": "%@、新着"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@، جديد"
+          }
         }
       }
     },
@@ -136,6 +166,102 @@
             "state": "needs_review",
             "value": "%lldのテーマ、3時間ごとの新しい聖句、%lldのスタイル、毎日のリマインダー"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%#@topics@، وآية جديدة كل ثلاث ساعات، و%#@styles@، وتذكير يومي"
+          },
+          "substitutions": {
+            "topics": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "zero": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg موضوع"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "موضوع واحد"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "موضوعان"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg مواضيع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg موضوعًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg موضوع"
+                    }
+                  }
+                }
+              }
+            },
+            "styles": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "zero": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg شكل"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "شكل واحد"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "شكلان"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg أشكال"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg شكلًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg شكل"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -157,6 +283,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "毎月のアップデートで、新しいテーマ1つとスタイル1つを追加"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "موضوع جديد وشكل جديد في كل تحديث شهري"
           }
         }
       },
@@ -182,6 +314,12 @@
             "state": "needs_review",
             "value": "1. 何もない部分を長押し"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أولًا: اضغط مطولًا على مكان فارغ"
+          }
         }
       }
     },
@@ -204,6 +342,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "1. ロック画面を長押し"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أولًا: اضغط مطولًا على شاشة القفل"
           }
         }
       }
@@ -228,6 +372,12 @@
             "state": "needs_review",
             "value": "2.「編集」→「ウィジェットを追加」"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ثانيًا: اضغط على «تعديل» ثم «إضافة أداة»"
+          }
         }
       }
     },
@@ -250,6 +400,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "2. 時計の下のスペースをタップ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ثانيًا: اضغط على المساحة أسفل الساعة"
           }
         }
       }
@@ -274,6 +430,12 @@
             "state": "needs_review",
             "value": "3. Verse Archwayを選ぶ"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ثالثًا: اختر ⁨Verse Archway⁩"
+          }
         }
       }
     },
@@ -296,6 +458,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "3. スワイプしてサイズを選ぶ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ثالثًا: مرّر لاختيار الحجم"
           }
         }
       }
@@ -320,6 +488,12 @@
             "state": "needs_review",
             "value": "毎日、ロック画面に聖書のことばを"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية من الكتاب المقدس على شاشة القفل كل يوم"
+          }
         }
       }
     },
@@ -342,6 +516,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ウィジェットの一覧が開きます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تظهر قائمة الأدوات."
           }
         }
       }
@@ -366,6 +546,12 @@
             "state": "needs_review",
             "value": "毎日新しい聖書のことば"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية جديدة من الكتاب المقدس كل يوم"
+          }
         }
       }
     },
@@ -388,6 +574,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "今のあなたに寄り添う聖句"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية لكل ما تمر به"
           }
         }
       }
@@ -412,6 +604,12 @@
             "state": "needs_review",
             "value": "ウィジェットを追加"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إضافة الأداة"
+          }
         }
       }
     },
@@ -434,6 +632,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ホーム画面に追加"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الإضافة إلى الشاشة الرئيسية"
           }
         }
       }
@@ -458,6 +662,12 @@
             "state": "needs_review",
             "value": "ロック画面に追加"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الإضافة إلى شاشة القفل"
+          }
         }
       }
     },
@@ -480,6 +690,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Appleがお支払いを処理できませんでした。テーマ、スタイル、リマインダーの時刻は保存されています。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم تتمكن Apple من تحصيل الدفعة. الموضوع والشكل ووقت التذكير محفوظة."
           }
         }
       }
@@ -504,6 +720,12 @@
             "state": "needs_review",
             "value": "お支払いはすべてAppleが処理します。当社がお名前、カード情報、Appleアカウントを見ることはありません。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تتولى Apple جميع المدفوعات. لا نرى اسمك ولا بطاقتك ولا حساب Apple أبدًا."
+          }
         }
       }
     },
@@ -526,6 +748,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "聖書"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الكتاب المقدس"
           }
         }
       }
@@ -550,6 +778,12 @@
             "state": "needs_review",
             "value": "聖書の本文"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نص الكتاب المقدس"
+          }
         }
       }
     },
@@ -572,6 +806,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "支払い方法を確認"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مراجعة الدفع"
           }
         }
       }
@@ -596,6 +836,12 @@
             "state": "needs_review",
             "value": "閉じる"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إغلاق"
+          }
         }
       }
     },
@@ -618,6 +864,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "コバルト"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "كوبالت"
           }
         }
       }
@@ -642,6 +894,12 @@
             "state": "needs_review",
             "value": "アプリとホーム画面のウィジェットの色が変わります。ロック画面のウィジェットは、iPhoneの仕様により1色で表示されます。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يلوّن التطبيق وأدوات الشاشة الرئيسية. يعرض iPhone أدوات شاشة القفل بلون واحد."
+          }
         }
       }
     },
@@ -664,6 +922,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "続ける"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "متابعة"
           }
         }
       }
@@ -688,6 +952,12 @@
             "state": "needs_review",
             "value": "コピーしました"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم النسخ"
+          }
         }
       }
     },
@@ -710,6 +980,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "文章をコピー"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نسخ النص"
           }
         }
       }
@@ -734,6 +1010,12 @@
             "state": "needs_review",
             "value": "コーラル"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مرجاني"
+          }
         }
       }
     },
@@ -756,6 +1038,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "創造"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الخليقة"
           }
         }
       }
@@ -780,6 +1068,12 @@
             "state": "needs_review",
             "value": "今日の聖句"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية اليوم"
+          }
         }
       }
     },
@@ -802,6 +1096,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "夜明け"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "فجر"
           }
         }
       }
@@ -826,6 +1126,12 @@
             "state": "needs_review",
             "value": "ホーム画面で、アプリが揺れ始めるまで押し続けます。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "افعل ذلك على الشاشة الرئيسية حتى تهتز التطبيقات."
+          }
         }
       }
     },
@@ -848,6 +1154,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "完了"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تم"
           }
         }
       }
@@ -872,6 +1184,12 @@
             "state": "needs_review",
             "value": "復活祭"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "القيامة"
+          }
         }
       }
     },
@@ -894,6 +1212,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "3時間ごと"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "كل ثلاث ساعات"
           }
         }
       }
@@ -918,6 +1242,12 @@
             "state": "needs_review",
             "value": "すべてまた使えるようになりました。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "كل شيء متاح من جديد."
+          }
         }
       }
     },
@@ -940,6 +1270,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "家族"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "العائلة"
           }
         }
       }
@@ -964,6 +1300,12 @@
             "state": "needs_review",
             "value": "恐れ"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الخوف"
+          }
         }
       }
     },
@@ -986,6 +1328,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "赦し"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "المغفرة"
           }
         }
       }
@@ -1010,6 +1358,12 @@
             "state": "needs_review",
             "value": "無料"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مجاني"
+          }
         }
       }
     },
@@ -1032,6 +1386,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "無料で使えます。アカウントも広告もありません。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مجاني. بلا حساب وبلا إعلانات."
           }
         }
       }
@@ -1056,6 +1416,12 @@
             "state": "needs_review",
             "value": "ガーネット"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عقيقي"
+          }
         }
       }
     },
@@ -1078,6 +1444,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Plusに登録"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الاشتراك في Plus"
           }
         }
       }
@@ -1102,6 +1474,12 @@
             "state": "needs_review",
             "value": "もう一度Plusに登録"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الاشتراك في Plus من جديد"
+          }
         }
       }
     },
@@ -1124,6 +1502,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ゴールド"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ذهبي"
           }
         }
       }
@@ -1148,6 +1532,12 @@
             "state": "needs_review",
             "value": "悲しみ"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الحزن"
+          }
         }
       }
     },
@@ -1170,6 +1560,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ヘルプとお問い合わせ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "المساعدة والتواصل"
           }
         }
       }
@@ -1194,6 +1590,12 @@
             "state": "needs_review",
             "value": "希望"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الرجاء"
+          }
         }
       }
     },
@@ -1216,6 +1618,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "お問い合わせいただく場合"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إذا راسلتنا"
           }
         }
       }
@@ -1240,6 +1648,12 @@
             "state": "needs_review",
             "value": "アイリス"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سوسني"
+          }
         }
       }
     },
@@ -1262,6 +1676,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "追加しました"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أضفتها"
           }
         }
       }
@@ -1286,6 +1706,12 @@
             "state": "needs_review",
             "value": "喜び"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الفرح"
+          }
         }
       }
     },
@@ -1308,6 +1734,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "King James"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "العربية (فان دايك)"
           }
         }
       }
@@ -1332,6 +1764,12 @@
             "state": "needs_review",
             "value": "ラグーン"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لازوردي"
+          }
         }
       }
     },
@@ -1354,6 +1792,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "愛"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "المحبة"
           }
         }
       }
@@ -1378,6 +1822,12 @@
             "state": "needs_review",
             "value": "サブスクリプションを管理"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إدارة الاشتراك"
+          }
         }
       }
     },
@@ -1400,6 +1850,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "草原"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مروج"
           }
         }
       }
@@ -1424,6 +1880,12 @@
             "state": "needs_review",
             "value": "月額プラン"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اشتراك شهري"
+          }
         }
       }
     },
@@ -1446,6 +1908,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "新着"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "جديد"
           }
         }
       }
@@ -1470,6 +1938,12 @@
             "state": "needs_review",
             "value": "聖句の更新"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية جديدة"
+          }
         }
       }
     },
@@ -1492,6 +1966,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ナイト"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ليلي"
           }
         }
       }
@@ -1516,6 +1996,12 @@
             "state": "needs_review",
             "value": "購入が見つかりません"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم العثور على اشتراك"
+          }
         }
       }
     },
@@ -1538,6 +2024,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "今はしない"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ليس الآن"
           }
         }
       }
@@ -1562,6 +2054,12 @@
             "state": "needs_review",
             "value": "お問い合わせをいただく場合を除き、このアプリでの操作内容がiPhoneの外に出ることはありません。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يغادر iPhone أي شيء تفعله في هذا التطبيق، إلا إذا راسلتنا."
+          }
         }
       }
     },
@@ -1584,6 +2082,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "何も収集しません。Verse Archwayにはアカウントも広告も追跡もなく、あなたに関する情報を当社にも他の誰にも送信しません。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا شيء. ليس في ⁨Verse Archway⁩ حساب ولا إعلانات ولا تتبّع، ولا يرسل أي معلومات عنك إلينا أو إلى أي طرف آخر."
           }
         }
       }
@@ -1608,6 +2112,12 @@
             "state": "needs_review",
             "value": "Verse Archwayの通知がオフになっています"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الإشعارات متوقفة لتطبيق ⁨Verse Archway⁩"
+          }
         }
       }
     },
@@ -1630,6 +2140,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "OK"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "موافق"
           }
         }
       }
@@ -1654,6 +2170,12 @@
             "state": "needs_review",
             "value": "オフ"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "متوقف"
+          }
         }
       }
     },
@@ -1676,6 +2198,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "オリーブ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "زيتوني"
           }
         }
       }
@@ -1700,6 +2228,12 @@
             "state": "needs_review",
             "value": "1日1回"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مرة في اليوم"
+          }
         }
       }
     },
@@ -1722,6 +2256,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "選んだ時刻に、聖句が入った通知が1日1回届きます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إشعار واحد في اليوم يحمل الآية، في الوقت الذي تختاره."
           }
         }
       }
@@ -1746,6 +2286,12 @@
             "state": "needs_review",
             "value": "聖句が入った通知が1日1回届きます。それ以外の通知は一切ありません。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إشعار واحد في اليوم يحمل الآية، ولا شيء غير ذلك أبدًا."
+          }
         }
       }
     },
@@ -1768,6 +2314,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "iPhoneの「設定」を開く"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "فتح إعدادات iPhone"
           }
         }
       }
@@ -1792,6 +2344,12 @@
             "state": "needs_review",
             "value": "Plusで使えます"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ضمن Plus"
+          }
         }
       }
     },
@@ -1814,6 +2372,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "お支払い"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "المدفوعات"
           }
         }
       }
@@ -1838,6 +2402,12 @@
             "state": "needs_review",
             "value": "平安"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "السلام"
+          }
         }
       }
     },
@@ -1861,6 +2431,12 @@
             "state": "needs_review",
             "value": "聖句の画像。%@"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "صورة الآية. %@"
+          }
         }
       }
     },
@@ -1880,6 +2456,12 @@
           }
         },
         "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plus"
+          }
+        },
+        "ar": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Plus"
@@ -1907,6 +2489,12 @@
             "state": "needs_review",
             "value": "Plusが終了しました"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "انتهى اشتراك Plus"
+          }
         }
       }
     },
@@ -1929,6 +2517,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Plusが復元されました"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عاد اشتراك Plus"
           }
         }
       }
@@ -1953,6 +2547,12 @@
             "state": "needs_review",
             "value": "購入が承認されると、自動的にPlusが使えるようになります。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يُفتح Plus تلقائيًا بعد الموافقة على الشراء."
+          }
         }
       }
     },
@@ -1975,6 +2575,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Plusは購入されていません"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم شراء Plus"
           }
         }
       }
@@ -1999,6 +2605,12 @@
             "state": "needs_review",
             "value": "祈り"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الصلاة"
+          }
         }
       }
     },
@@ -2021,6 +2633,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "プライバシー"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الخصوصية"
           }
         }
       }
@@ -2045,6 +2663,12 @@
             "state": "needs_review",
             "value": "プライバシーポリシー"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سياسة الخصوصية"
+          }
         }
       }
     },
@@ -2067,6 +2691,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "毎日知らせる"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تذكير يومي"
           }
         }
       }
@@ -2091,6 +2721,12 @@
             "state": "needs_review",
             "value": "リマインダー"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "التذكير"
+          }
         }
       }
     },
@@ -2113,6 +2749,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "リマインダー"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "التذكيرات"
           }
         }
       }
@@ -2137,6 +2779,12 @@
             "state": "needs_review",
             "value": "復元"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "استعادة"
+          }
         }
       }
     },
@@ -2159,6 +2807,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "購入を復元"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "استعادة الشراء"
           }
         }
       }
@@ -2183,6 +2837,12 @@
             "state": "needs_review",
             "value": "ローズ"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وردي"
+          }
         }
       }
     },
@@ -2205,6 +2865,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Verse Archwayを検索します。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ابحث عن ⁨Verse Archway⁩."
           }
         }
       }
@@ -2229,6 +2895,12 @@
             "state": "needs_review",
             "value": "Plusを見る"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عرض Plus"
+          }
         }
       }
     },
@@ -2251,6 +2923,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ご意見を送る"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إرسال ملاحظات"
           }
         }
       }
@@ -2275,6 +2953,12 @@
             "state": "needs_review",
             "value": "この画像を送ります。アプリの名前が小さく入ります。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تُرسل هذه الصورة مع اسم التطبيق بخط صغير."
+          }
         }
       }
     },
@@ -2297,6 +2981,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "設定"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الإعدادات"
           }
         }
       }
@@ -2321,6 +3011,12 @@
             "state": "needs_review",
             "value": "共有"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مشاركة"
+          }
         }
       }
     },
@@ -2343,6 +3039,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "画像を共有"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مشاركة الصورة"
           }
         }
       }
@@ -2367,6 +3069,12 @@
             "state": "needs_review",
             "value": "あとで"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تخطي الآن"
+          }
         }
       }
     },
@@ -2389,6 +3097,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "力"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "القوة"
           }
         }
       }
@@ -2413,6 +3127,12 @@
             "state": "needs_review",
             "value": "スタイル"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأشكال"
+          }
         }
       }
     },
@@ -2434,6 +3154,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "月額%@で登録"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الاشتراك مقابل ⁨%@⁩ شهريًا"
           }
         }
       },
@@ -2457,6 +3183,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "年額%@で登録"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الاشتراك مقابل ⁨%@⁩ سنويًا"
           }
         }
       },
@@ -2482,6 +3214,12 @@
             "state": "needs_review",
             "value": "夏"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "صيفي"
+          }
         }
       }
     },
@@ -2504,6 +3242,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "「ウィジェットを追加」をタップし、「完了」をタップします。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اضغط على «إضافة أداة» ثم «تم»."
           }
         }
       }
@@ -2528,6 +3272,12 @@
             "state": "needs_review",
             "value": "「カスタマイズ」をタップし、ロック画面を選びます。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اضغط على «تخصيص» ثم «شاشة القفل»."
+          }
         }
       }
     },
@@ -2550,6 +3300,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "横長のウィジェットをタップし、「完了」をタップします。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اضغط على الأداة العريضة ثم «تم»."
           }
         }
       }
@@ -2574,6 +3330,12 @@
             "state": "needs_review",
             "value": "利用規約"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الشروط"
+          }
         }
       }
     },
@@ -2596,6 +3358,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "感謝"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الشكر"
           }
         }
       }
@@ -2620,6 +3388,12 @@
             "state": "needs_review",
             "value": "伝統的な訳文"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الترجمة العربية الكلاسيكية"
+          }
         }
       }
     },
@@ -2642,6 +3416,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "価格を読み込めませんでした。インターネット接続を確認してください。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعذّر تحميل السعر. تحقق من اتصالك بالإنترنت."
           }
         }
       }
@@ -2666,6 +3446,12 @@
             "state": "needs_review",
             "value": "同じ聖句を現代英語で"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الآيات نفسها بالإنجليزية الحديثة"
+          }
         }
       }
     },
@@ -2688,6 +3474,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "聖句は「フリーダム・バイブル」から引用しています。この翻訳はパブリックドメインです。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الآيات من ترجمة فان دايك العربية ومن ⁨World English Bible⁩. كلتاهما ملكية عامة في الولايات المتحدة."
           }
         }
       }
@@ -2712,6 +3504,12 @@
             "state": "needs_review",
             "value": "このAppleアカウントには、有効なPlusがありません。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا يوجد اشتراك Plus نشط في حساب Apple هذا."
+          }
         }
       }
     },
@@ -2734,6 +3532,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "時刻"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الوقت"
           }
         }
       }
@@ -2758,6 +3562,12 @@
             "state": "needs_review",
             "value": "テーマ"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "المواضيع"
+          }
         }
       }
     },
@@ -2780,6 +3590,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "もう一度試す"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إعادة المحاولة"
           }
         }
       }
@@ -2804,6 +3620,12 @@
             "state": "needs_review",
             "value": "iPhoneの「設定」でオンにしてから、ここに戻ってください。ウィジェットは今までどおり毎日変わります。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "فعّلها في إعدادات iPhone ثم عُد إلى هنا. تستمر أدواتك في التغيّر كل يوم."
+          }
         }
       }
     },
@@ -2823,6 +3645,12 @@
           }
         },
         "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verse Archway"
+          }
+        },
+        "ar": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Verse Archway"
@@ -2850,6 +3678,12 @@
             "state": "needs_review",
             "value": "Verse Archway Plus"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verse Archway Plus"
+          }
         }
       }
     },
@@ -2872,6 +3706,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "承認待ち"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "في انتظار الموافقة"
           }
         }
       }
@@ -2896,6 +3736,12 @@
             "state": "needs_review",
             "value": "メールアドレスと本文を受け取り、返信のためだけに使います。アプリが追加するのは、アプリの名前とバージョンだけです。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يصلنا عنوان بريدك الإلكتروني وما تكتبه، ونستخدمهما للرد عليك فقط. لا يضيف التطبيق إلا اسمه ورقم إصداره."
+          }
         }
       }
     },
@@ -2918,6 +3764,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "iPhoneに保存されるもの"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ما يبقى على iPhone"
           }
         }
       }
@@ -2942,6 +3794,12 @@
             "state": "needs_review",
             "value": "収集する情報"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ما نجمعه"
+          }
         }
       }
     },
@@ -2964,6 +3822,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "どの聖書で読みますか？"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بأي نص تريد القراءة؟"
           }
         }
       }
@@ -2988,6 +3852,12 @@
             "state": "needs_review",
             "value": "知恵"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الحكمة"
+          }
         }
       }
     },
@@ -3010,6 +3880,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "World English Bible"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الإنجليزية (⁨World English Bible⁩)"
           }
         }
       }
@@ -3034,6 +3910,12 @@
             "state": "needs_review",
             "value": "年額プラン"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اشتراك سنوي"
+          }
         }
       }
     },
@@ -3056,6 +3938,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "料金は発生していません。無料の「今日の聖句」は引き続き使えます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم يتم خصم أي مبلغ. تستمر آية اليوم مجانًا."
           }
         }
       }
@@ -3080,6 +3968,12 @@
             "state": "needs_review",
             "value": "リマインダーはiPhone自体が作成します。サーバーから送信されるものではありません。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ينشئ iPhone التذكيرات بنفسه، ولا تُرسل من خادم."
+          }
         }
       }
     },
@@ -3102,6 +3996,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "選んだテーマの聖句がウィジェットに表示されます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعرض أدواتك آيات من الموضوع الذي تختاره."
           }
         }
       }
@@ -3126,6 +4026,12 @@
             "state": "needs_review",
             "value": "無料の「今日の聖句」に戻りました。テーマ、スタイル、リマインダーの時刻は保存されています。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عدت إلى آية اليوم المجانية. الموضوع والشكل ووقت التذكير محفوظة."
+          }
         }
       }
     },
@@ -3148,6 +4054,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "／月"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "شهريًا"
           }
         }
       }
@@ -3172,6 +4084,12 @@
             "state": "needs_review",
             "value": "／年"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سنويًا"
+          }
         }
       }
     },
@@ -3194,6 +4112,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "好きな時刻に聖句を"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية في الوقت الذي يناسبك"
           }
         }
       }
@@ -3218,6 +4142,12 @@
             "state": "needs_review",
             "value": "このあとiPhoneに、Verse Archwayからの通知を許可するかどうかの確認が表示されます。通知は1日1回、聖句をお届けします。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سيسألك iPhone عن السماح لتطبيق ⁨Verse Archway⁩ بإرسال الإشعارات. يرسل التطبيق إشعارًا واحدًا في اليوم يحمل الآية."
+          }
         }
       }
     },
@@ -3240,6 +4170,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "現代英語"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الإنجليزية الحديثة"
           }
         }
       }
@@ -3264,6 +4200,12 @@
             "state": "needs_review",
             "value": "この聖句をもう一つの聖書で表示します"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يعرض هذه الآية باللغة الأخرى"
+          }
         }
       }
     },
@@ -3286,6 +4228,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "この聖句をもう一つの聖書で読む"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قراءة هذه الآية باللغة الأخرى"
           }
         }
       }
@@ -3310,6 +4258,12 @@
             "state": "needs_review",
             "value": "お気に入り"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "المفضلة"
+          }
         }
       }
     },
@@ -3332,6 +4286,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "お気に入りに保存"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "حفظ في المفضلة"
           }
         }
       }
@@ -3356,6 +4316,12 @@
             "state": "needs_review",
             "value": "お気に入りから削除"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إزالة من المفضلة"
+          }
         }
       }
     },
@@ -3378,6 +4344,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "すべてテキストで送る"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إرسال الكل كنص"
           }
         }
       }
@@ -3402,6 +4374,12 @@
             "state": "needs_review",
             "value": "このiPhoneだけに保存されます。"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "محفوظة على هذا الـ iPhone فقط."
+          }
         }
       }
     },
@@ -3425,6 +4403,12 @@
             "state": "needs_review",
             "value": "%@を共有"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مشاركة %@"
+          }
         }
       }
     },
@@ -3447,6 +4431,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "選んだ聖書、テーマ、スタイル、リマインダーの時刻、お気に入りの聖句は、アプリとウィジェットで使うためにiPhoneに保存されます。アプリを削除すると、これらも削除されます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تُحفظ على iPhone لغة الآيات والموضوع والشكل ووقت التذكير والآيات المفضلة ليستخدمها التطبيق وأدواته. حذف التطبيق يحذفها."
           }
         }
       }

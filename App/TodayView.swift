@@ -75,7 +75,7 @@ private struct TodayDoor: View {
                         .padding(.top, top + step * 3 + opening * 0.3)
                         .padding(.bottom, 12)
                     VStack(spacing: 0) {
-                        DoorRow(symbol: "text.alignleft", title: "Topics", value: choices.topic?.name ?? String(localized: "Daily verse"), ink: c.ink) { path = [.topics] }
+                        DoorRow(symbol: Look.isArabic ? "text.alignright" : "text.alignleft", title: "Topics", value: choices.topic?.name ?? String(localized: "Daily verse"), ink: c.ink) { path = [.topics] }
                         DoorRow(symbol: "paintpalette", title: "Styles", value: choices.style.name, ink: c.ink) { path = [.styles] }
                         DoorRow(symbol: "bell", title: "Reminder", value: model.reminderIsOn ? ReminderView.time(choices.reminderMinutes) : String(localized: "Off"), ink: c.ink) { path = [.reminder] }
                         let saved = model.savedVerses.count
@@ -126,7 +126,7 @@ private struct VerseBlock: View {
         let c = ArchColors.of(content.style)
         return VStack(spacing: 4) {
             VStack(spacing: 14) {
-                Text(content.full).font(.verse(size * scale, relativeTo: .title2)).lineSpacing(size * scale * 0.08).foregroundStyle(c.ink)
+                Text(content.full).font(.verse(size * scale, relativeTo: .title2)).lineSpacing(Look.isArabic ? 0 : size * scale * 0.08).foregroundStyle(c.ink).reads(content.bible)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(content.verse.ref).font(.ui(16 * min(scale, 1.25), .semibold)).foregroundStyle(c.accent)
             }

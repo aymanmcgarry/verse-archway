@@ -276,3 +276,29 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(ChoicesStore(defaults: d).plus, .none)
     }
 }
+
+/// Runs only where the repository's Languages folder is next to the package.
+final class ArabicTests: XCTestCase {
+    private func library(_ locale: String) throws -> VerseLibrary {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../Languages/verses-ar.json").standardizedFileURL
+        guard FileManager.default.fileExists(atPath: file.path) else { throw XCTSkip("No Languages folder here") }
+        return VerseLibrary(translation: file, locale: Locale(identifier: locale))
+    }
+
+    func testEveryVerseIsArabicAndTurnsIntoEnglish() throws {
+        let own = try library("ar_SA"), english = VerseLibrary(translation: nil)
+        XCTAssertEqual(own.all.map(\.id), english.all.map(\.id))
+        let latin = CharacterSet(charactersIn: "a"..."z").union(CharacterSet(charactersIn: "A"..."Z"))
+        for (a, e) in zip(own.all, english.all) {
+            XCTAssertNil((a.text(.kingJames) + a.short(.kingJames) + a.ref).rangeOfCharacter(from: latin), a.id)
+            XCTAssertEqual(a.text(.worldEnglish), e.text(.worldEnglish))
+            XCTAssertLessThanOrEqual(a.short(.kingJames).count, 92, a.id)
+        }
+    }
+
+    func testDigitsFollowTheCountry() throws {
+        XCTAssertEqual(try library("ar_SA").all.first { $0.id == "LUK 2:10" }?.ref, "لوقا ٢:١٠")
+        XCTAssertEqual(try library("ar_AE").all.first { $0.id == "LUK 2:10" }?.ref, "لوقا 2:10")
+        XCTAssertEqual("9:41".withDigits(of: Locale(identifier: "en_US")), "9:41")
+    }
+}

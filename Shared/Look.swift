@@ -8,6 +8,14 @@ extension Color {
 }
 
 enum Look {
+    /// True only in a build that holds the Arabic texts.
+    static let isArabic = Bundle.main.preferredLocalizations.first == "ar"
+
+    /// Newsreader has no Arabic letters. Amiri is drawn for Arabic books and for vowel marks.
+    static func verseFont(bold: Bool) -> String {
+        isArabic ? (bold ? "Amiri-Bold" : "Amiri-Regular") : (bold ? "Newsreader-SemiBold" : "Newsreader-Medium")
+    }
+
     static let page = Color(hex: 0xECE8FF)
     static let accent = Color(hex: 0x4A22E6)
     static let ink = Color(hex: 0x23104F)
@@ -44,12 +52,19 @@ struct ArchColors {
 extension Font {
     /// Newsreader, for verses and titles.
     static func verse(_ size: CGFloat, bold: Bool = false, relativeTo style: TextStyle = .body) -> Font {
-        .custom(bold ? "Newsreader-SemiBold" : "Newsreader-Medium", size: size, relativeTo: style)
+        .custom(Look.verseFont(bold: bold), size: size, relativeTo: style)
     }
 
     /// Figtree, for everything else.
     static func ui(_ size: CGFloat, _ weight: Weight = .medium, relativeTo style: TextStyle = .body) -> Font {
         let name = switch weight { case .bold: "Figtree-Bold"; case .semibold: "Figtree-SemiBold"; default: "Figtree-Medium" }
         return .custom(name, size: size, relativeTo: style)
+    }
+}
+
+extension View {
+    /// In an Arabic app the English verse still reads from left to right.
+    @ViewBuilder func reads(_ bible: Bible) -> some View {
+        if Look.isArabic, bible == .worldEnglish { environment(\.layoutDirection, .leftToRight) } else { self }
     }
 }

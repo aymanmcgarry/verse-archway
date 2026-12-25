@@ -24,6 +24,13 @@ phone() {
   local sim; sim=$(xcrun simctl create "$name" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}") \
     || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; xcrun simctl list devicetypes | grep -i -- "$name" >> out/summary.txt; xcrun simctl list runtimes >> out/summary.txt; failed=1; return; }
   local log="out/$name.log" pick=()
+  if [ -n "${LANGUAGE:-}" ]; then
+    # The whole phone speaks the language, the Home Screen and the widgets too.
+    xcrun simctl bootstatus "$sim" -b > /dev/null
+    xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLanguages -array "$LANGUAGE"
+    xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLocale -string "${LANGUAGE}_${REGION:-SA}"
+    xcrun simctl shutdown "$sim"
+  fi
   if [ "$name" = store ]; then
     xcrun simctl bootstatus "$sim" -b > /dev/null
     xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
@@ -43,7 +50,14 @@ phone() {
 }
 
 # The refusal test comes first in each list that has it: an iPhone asks about notifications only once.
-if [ "$IOS" = 26 ]; then
+if [ "${LANGUAGE:-}" = ar ]; then
+  # Double and German texts test English. The rest runs in Arabic, then the main screens as in the Emirates, with 0123 digits.
+  HABITS="UITests/HabitTests/testLargestTextOnEveryScreen UITests/HabitTests/testLongestVerse UITests/HabitTests/testNothingToRestore"
+  phone main "iPhone 17" 26.2 UITests/RefusalTests UITests/WalkTests $HABITS UITests/AuditTests UITests/WidgetTests AppTests/DoorTests AppTests/PictureTests/testWidgetPictures
+  phone small "iPhone SE (3rd generation)" 26.2 UITests/WalkTests UITests/HabitTests/testLongestVerse
+  REGION=AE phone emirates "iPhone 17" 26.2 UITests/WalkTests/testFirstDayAndFreeUse UITests/WalkTests/testBuyingPlus
+  phone ipad "iPad (A16)" 26.2 UITests/WalkTests/testFirstDayAndFreeUse UITests/WalkTests/testBuyingPlus
+elif [ "$IOS" = 26 ]; then
   phone main "iPhone 17" 26.2 $FULL
   phone small "iPhone SE (3rd generation)" 26.2 UITests/RefusalTests $SCREENS
   phone oldest "iPhone 16" 18.6 UITests/RandomTapTests UITests/WalkTests
@@ -57,7 +71,7 @@ else
 fi
 
 # The version customers get must hold no test switches.
-if [ -z "${ONLY:-}${DEVICE:-}" ]; then
+if [ -z "${ONLY:-}${DEVICE:-}${LANGUAGE:-}" ]; then
   xcodebuild build "${FLAGS[@]}" -configuration Release -destination "generic/platform=iOS Simulator" > out/release.log 2>&1 \
     || { echo "Release build failed" >> out/summary.txt; grep "error:" out/release.log | sort -u >> out/summary.txt; failed=1; }
   app=$(find /tmp/dd/Build/Products/Release-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
@@ -69,6 +83,10 @@ if [ -z "${ONLY:-}${DEVICE:-}" ]; then
     if strings - "$f" | grep -E "^(Lagoon|Garnet|Daybreak|Meadow|Iris|Summer)$" ; then echo "UNRELEASED ADDITION IN $f" >> out/summary.txt; failed=1; fi
     strings - "$f" | grep -E "https?://" | sort -u | sed 's/^/link: /' >> out/summary.txt
   done
+  # Waiting languages must stay outside too.
+  if find "$app" -name "verses-*.json" -o -name "Amiri*" -o -name "*.lproj" ! -name "en.lproj" ! -name "Base.lproj" | grep . ; then
+    echo "UNRELEASED LANGUAGE IN THE APP" >> out/summary.txt; failed=1
+  else echo "English only" >> out/summary.txt; fi
   tail -c 50000 out/release.log > out/t && mv out/t out/release.log
 fi
 cat out/summary.txt

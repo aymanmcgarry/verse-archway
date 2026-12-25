@@ -12,10 +12,10 @@ final class WidgetTests: AppCase {
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1.5)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)
         Thread.sleep(forTimeInterval: 1)
-        let edit = home.buttons["Edit"]
+        let edit = home.buttons[t("Edit")]
         guard edit.waitForExistence(timeout: 5) else { shot("w0"); throw XCTSkip("No Edit button") }
         edit.tap()
-        let addButton = home.buttons["Add Widget"]
+        let addButton = home.buttons[t("Add Widget")]
         guard addButton.waitForExistence(timeout: 5) else { shot("w1"); throw XCTSkip("No Add Widget") }
         addButton.tap()
         let search = home.searchFields.firstMatch
@@ -24,8 +24,8 @@ final class WidgetTests: AppCase {
         let hit = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Verse Archway'")).allElementsBoundByIndex.last { $0.isHittable && $0.elementType != .searchField }
         guard let hit else { throw XCTSkip("Widget not listed") }
         hit.tap(); Thread.sleep(forTimeInterval: 2.5); shot("w4-small")
-        home.swipeLeft(); Thread.sleep(forTimeInterval: 1.5); shot("w5-medium")
-        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).allElementsBoundByIndex.last
+        if Self.isTranslated { home.swipeRight() } else { home.swipeLeft() }; Thread.sleep(forTimeInterval: 1.5); shot("w5-medium")
+        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS %@", t("Add Widget"))).allElementsBoundByIndex.last
         put?.tap(); Thread.sleep(forTimeInterval: 2)
         // A new person must get here within 2 minutes.
         let seconds = Date.now.timeIntervalSince(opened)
@@ -34,7 +34,7 @@ final class WidgetTests: AppCase {
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); shot("w6-home")
 
         // A tap on the verse shows it in the other Bible, without opening the app.
-        let verse = home.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s).*[0-9]+:[0-9]+.*")).firstMatch
+        let verse = home.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s).*\\d+:\\d+.*")).firstMatch
         XCTAssertTrue(verse.waitForExistence(timeout: 8), "The verse is not a button")
         if verse.exists {
             let before = verse.label
@@ -49,7 +49,7 @@ final class WidgetTests: AppCase {
         // The widget is on the Home Screen now, so the Plus page opens by itself, this one time.
         XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 15)); shot("w6b-plus-by-itself"); tap("Close")
         tap("Styles"); tap("Olive"); tap("Subscribe for")
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); tap("Done")
+        XCTAssertTrue(app.buttons[t("Done")].waitForExistence(timeout: 15)); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w7-olive")
         let c = color(x: 0.15, y: 0.285)
         XCTAssertTrue(c.green > c.blue && c.green > c.red, "The widget is still in the old style: \(c)")

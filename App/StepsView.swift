@@ -1,3 +1,4 @@
+import ArchwayCore
 import SwiftUI
 
 struct StepsView: View {
@@ -59,7 +60,7 @@ private struct MiniPhone: View {
         ZStack(alignment: .top) {
             LinearGradient(colors: [Color(hex: 0x0A5CFF), Color(hex: 0x0A1F86)], startPoint: .top, endPoint: .bottom)
             if clock {
-                Text(verbatim: "9:41").font(.system(size: 29, weight: .semibold)).foregroundStyle(.white).padding(.top, 10)
+                Text(verbatim: "9:41".withDigits()).font(.system(size: 29, weight: .semibold)).foregroundStyle(.white).padding(.top, 10)
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(13), spacing: 6), count: 4), spacing: 6) {
                     ForEach(0..<4, id: \.self) { _ in RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.55)).frame(height: 13) }

@@ -24,15 +24,53 @@ class AppCase: XCTestCase {
         app.launch()
     }
 
+    // MARK: Other languages. Tools/switch_on.py adds texts.json; without it everything below stays English.
+
+    static let texts: [String: String] = Bundle(for: AppCase.self).url(forResource: "texts", withExtension: "json")
+        .flatMap { try? JSONDecoder().decode([String: String].self, from: Data(contentsOf: $0)) } ?? [:]
+    static var isTranslated: Bool { !texts.isEmpty }
+
+    /// The words on the screen for an English text. "Subscribe for" also finds "Subscribe for %@ a month", up to the blank.
+    func t(_ english: String) -> String {
+        if let own = Self.texts[english] { return own }
+        guard let long = Self.texts.first(where: { $0.key.hasPrefix(english + " %@") })?.value, let blank = long.range(of: "%@") else { return english }
+        return String(long[..<blank.lowerBound]).trimmingCharacters(in: CharacterSet(charactersIn: "\u{2068} "))
+    }
+
+    /// Names that stay in Latin letters.
+    private static let names = ["Verse Archway", "World English Bible", "Plus", "Apple", "iPhone", "US$", "USD"]
+    /// Set while an English verse is on the screen on purpose.
+    var showsEnglishVerse = false
+
+    /// Fails on a text left in English and on words outside the screen.
+    private func checkTranslation(_ screen: String) {
+        guard Self.isTranslated, app.state == .runningForeground, let all = try? app.snapshot() else { return }
+        let window = all.frame
+        func look(_ e: XCUIElementSnapshot) {
+            if [.staticText, .button, .switch].contains(e.elementType), !e.label.isEmpty {
+                var words = e.label
+                for name in Self.names { words = words.replacingOccurrences(of: name, with: "") }
+                let isEnglish = words.range(of: "[A-Za-z]{2,}", options: .regularExpression) != nil
+                if isEnglish, !(showsEnglishVerse && words.count > 40) { XCTFail("\(screen): still in English: \(e.label)") }
+                if e.elementType == .staticText, e.frame.width > 0, e.frame.minX < window.minX - 1 || e.frame.maxX > window.maxX + 1 {
+                    XCTFail("\(screen): outside the screen: \(e.label) \(e.frame)")
+                }
+            }
+            e.children.forEach(look)
+        }
+        look(all)
+    }
+
     func shot(_ name: String) {
         Thread.sleep(forTimeInterval: 0.7)
+        checkTranslation(name)
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways
         add(a)
     }
 
     func button(_ name: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t(name))).firstMatch
     }
 
     func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -43,17 +81,22 @@ class AppCase: XCTestCase {
         b.tap()
     }
 
+    /// The card with the price for "a month" or "a year".
+    func price(_ time: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label ENDSWITH %@ AND NOT label BEGINSWITH %@", t(time), t("Subscribe for"))).firstMatch
+    }
+
     func back() { app.navigationBars.buttons.firstMatch.tap() }
 
     /// Turns the reminder on. The page explains the iPhone's question first, if it was never asked.
     func turnReminderOn() {
         app.switches.firstMatch.switches.firstMatch.tap()
-        let go = app.buttons["Continue"]
+        let go = app.buttons[t("Continue")]
         if go.waitForExistence(timeout: 3) { shot("16-reminder-explained"); go.tap() }
     }
 
     func answerPermission(_ answer: String) -> Bool {
-        let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons[answer]
+        let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons[t(answer)]
         guard b.waitForExistence(timeout: 6) else { return false }
         shot("16-permission"); b.tap()
         return true
@@ -67,8 +110,9 @@ final class WalkTests: AppCase {
         shot("01-welcome")
         tap("World English Bible"); tap("King James"); tap("Continue"); shot("02-steps")
         tap("I’ve added it"); shot("07-today")
-        let words = { self.app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'good tidings'")).firstMatch }
-        XCTAssertTrue(words().waitForExistence(timeout: 5)); tap("Today’s English"); shot("07b-today-english")
+        if Self.isTranslated { XCTAssertGreaterThan(button("Settings").frame.midX, app.frame.midX, "Arabic pages start at the right") }
+        let words = { self.app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", self.t("good tidings"))).firstMatch }
+        XCTAssertTrue(words().waitForExistence(timeout: 5)); tap("Today’s English"); showsEnglishVerse = true; shot("07b-today-english"); showsEnglishVerse = false
         XCTAssertTrue(button("King James").waitForExistence(timeout: 5)); XCTAssertFalse(words().exists, "Other words, same verse")
         tap("King James"); XCTAssertTrue(words().waitForExistence(timeout: 5))
         tap("Share"); shot("08-share"); tap("Copy the words"); tap("Close")
@@ -77,17 +121,17 @@ final class WalkTests: AppCase {
         tap("Privacy policy"); shot("10c-privacy"); back(); back()
         tap("Styles"); shot("15a-styles-free"); tap("Coral"); shot("15b-locked-style"); tap("Close"); back()
         tap("Reminder"); shot("16a-reminder-free"); back()
-        XCTAssertTrue(app.staticTexts["Luke 2:10"].exists || app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Luke 2:10'")).firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", t("Luke 2:10"))).firstMatch.exists)
     }
 
     func testBuyingPlus() {
         start("-reset", "-skipWelcome")
         tap("Topics"); shot("11-topics-free")
         tap("Peace"); shot("12-plus")
-        tap("$19.99"); shot("12b-plus-yearly"); tap("$4.99")
+        price("a year").tap(); shot("12b-plus-yearly"); price("a month").tap()
         button("Subscribe for").doubleTap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15), "Back on Topics after paying")
-        XCTAssertTrue(app.buttons["Peace"].isSelected)
+        XCTAssertTrue(app.buttons[t("Done")].waitForExistence(timeout: 15), "Back on Topics after paying")
+        XCTAssertTrue(app.buttons[t("Peace")].isSelected)
         XCTAssertEqual(session.allTransactions().count, 1, "Two quick taps pay once")
         shot("14-topic-on")
         tap("Done"); shot("14b-today-topic")
@@ -96,7 +140,7 @@ final class WalkTests: AppCase {
         _ = answerPermission("Allow")
         XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8), "The time can be picked"); shot("17-reminder"); back()
         tap("Settings"); shot("10d-settings-plus")
-        XCTAssertFalse(app.buttons["Get Plus"].exists, "Selling stops after paying")
+        XCTAssertFalse(app.buttons[t("Get Plus")].exists, "Selling stops after paying")
     }
 
     func testFavorites() {
@@ -104,7 +148,7 @@ final class WalkTests: AppCase {
         XCTAssertFalse(button("Favorites").exists, "Nothing saved yet")
         tap("Save to favorites"); XCTAssertTrue(button("Favorites").waitForExistence(timeout: 5)); shot("18-today-favorite")
         start(); tap("Favorites"); shot("18b-favorites")
-        tap("Share Luke 2:10"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); tap("Close")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", t("Share"), t("Luke 2:10"))).firstMatch.tap(); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); tap("Close")
         XCTAssertTrue(button("Send all as text").exists)
         tap("Remove from favorites"); XCTAssertTrue(button("Save to favorites").waitForExistence(timeout: 5), "Can be saved again at once")
         XCTAssertFalse(button("Send all as text").exists)
@@ -126,13 +170,13 @@ final class WalkTests: AppCase {
 
     func testPlusEnded() {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
-        XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10))
         shot("21-ended"); tap("OK"); shot("21b-free-again")
     }
 
     func testStylesLongVerseAndLargeText() {
         start("-reset", "-skipWelcome", "-plus", "yearly", "-style", "Night", "-topic", "Grief"); shot("30-night")
-        start("-reset", "-skipWelcome", "-plus", "yearly", "-style", "Gold", "-topic", "Hope", "-bible", "web"); shot("31-gold")
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-style", "Gold", "-topic", "Hope", "-bible", "web"); showsEnglishVerse = true; shot("31-gold"); showsEnglishVerse = false
         app.terminate()
         app.launchArguments = ["-reset", "-skipWelcome", "-date", "2026-12-24 09:41", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch(); shot("32-large-text-today")

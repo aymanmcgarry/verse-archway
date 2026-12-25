@@ -10,7 +10,7 @@ struct VerseArchwayApp: App {
         let bar = UINavigationBarAppearance()
         bar.configureWithTransparentBackground()
         bar.titleTextAttributes = [
-            .font: UIFont(name: "Newsreader-SemiBold", size: 23) ?? .preferredFont(forTextStyle: .headline),
+            .font: UIFont(name: Look.verseFont(bold: true), size: 23) ?? .preferredFont(forTextStyle: .headline),
             .foregroundColor: UIColor(Look.ink),
         ]
         UINavigationBar.appearance().standardAppearance = bar

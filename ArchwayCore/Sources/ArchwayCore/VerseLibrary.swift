@@ -20,15 +20,34 @@ public struct VerseLibrary: Sendable {
         let topics: [String: [String]]
     }
 
-    init() {
+    /// The phone's language, for a build that holds verses in it. Today's releases hold none.
+    private struct Translation: Decodable {
+        struct Row: Decodable { let id, ref, classic, classicShort: String }
+        let verses: [Row]
+    }
+
+    static func translation() -> URL? {
+        Bundle.main.preferredLocalizations.first.flatMap { Bundle.main.url(forResource: "verses-\($0)", withExtension: "json") }
+    }
+
+    /// With a translation, its words take the place of the King James text, and a tap shows today's English.
+    init(translation: URL? = VerseLibrary.translation(), locale: Locale = .autoupdatingCurrent) {
         guard
             let url = Bundle.module.url(forResource: "verses", withExtension: "json"),
             let data = try? Data(contentsOf: url),
             let file = try? JSONDecoder().decode(File.self, from: data)
         else { fatalError("verses.json is missing or damaged") }
-        let byID = Dictionary(uniqueKeysWithValues: file.verses.map { ($0.id, $0) })
+        var verses = file.verses
+        if let translation, let data = try? Data(contentsOf: translation), let own = try? JSONDecoder().decode(Translation.self, from: data) {
+            let rows = Dictionary(uniqueKeysWithValues: own.verses.map { ($0.id, $0) })
+            verses = verses.map { v in
+                guard let r = rows[v.id] else { return v }
+                return Verse(id: v.id, ref: r.ref.withDigits(of: locale), kjv: r.classic, kjvShort: r.classicShort, web: v.web, webShort: v.webShort)
+            }
+        }
+        let byID = Dictionary(uniqueKeysWithValues: verses.map { ($0.id, $0) })
         self.byID = byID
-        all = file.verses
+        all = verses
         daily = file.daily.compactMap { byID[$0] }
         topics = Dictionary(uniqueKeysWithValues: Topic.allCases.map { topic in
             (topic, (file.topics[topic.rawValue] ?? []).compactMap { byID[$0] })
@@ -91,5 +110,13 @@ public struct VerseLibrary: Sendable {
         let day = utc.date(from: local.dateComponents([.year, .month, .day], from: date))!
         let start = utc.date(from: DateComponents(year: 2024, month: 1, day: 1))!
         return abs(Int((day.timeIntervalSince(start) / 86400).rounded()))
+    }
+}
+
+public extension String {
+    /// Some countries write ٣ where others write 3. Changes only the digits.
+    func withDigits(of locale: Locale = .autoupdatingCurrent) -> String {
+        let digits = (0...9).map { $0.formatted(.number.locale(locale)) }
+        return map { c in c.isASCII ? c.wholeNumberValue.map { digits[$0] } ?? String(c) : String(c) }.joined()
     }
 }

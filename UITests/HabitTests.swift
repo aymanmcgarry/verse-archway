@@ -40,7 +40,7 @@ final class HabitTests: AppCase {
         app.swipeUp(); shot("59-huge-plus-end")
         XCTAssertTrue(button("Subscribe for").isHittable || button("Restore").isHittable, "The end of the page can be reached")
         app.swipeDown(); tap("Close")
-        open(["-reset", "-skipWelcome", "-wasPlus", "yearly"]); XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); shot("59b-huge-ended")
+        open(["-reset", "-skipWelcome", "-wasPlus", "yearly"]); XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10)); shot("59b-huge-ended")
         app.swipeUp(); XCTAssertTrue(button("Get Plus again").isHittable); shot("59c-huge-ended-end")
     }
 
@@ -71,7 +71,7 @@ final class HabitTests: AppCase {
     func testNothingToRestore() {
         start("-reset", "-skipWelcome")
         tap("Settings"); tap("Restore purchase")
-        XCTAssertTrue(app.alerts["No purchase found"].waitForExistence(timeout: 20)); shot("62-nothing-to-restore")
+        XCTAssertTrue(app.alerts[t("No purchase found")].waitForExistence(timeout: 20)); shot("62-nothing-to-restore")
     }
 }
 
@@ -81,9 +81,9 @@ final class RefusalTests: AppCase {
         start("-reset", "-skipWelcome", "-plus", "yearly")
         tap("Reminder"); turnReminderOn()
         guard answerPermission("Don’t Allow") else { throw XCTSkip("This iPhone was asked before") }
-        XCTAssertTrue(app.staticTexts["Notifications are off for Verse Archway"].waitForExistence(timeout: 8)); shot("18-refused")
+        XCTAssertTrue(app.staticTexts[t("Notifications are off for Verse Archway")].waitForExistence(timeout: 8)); shot("18-refused")
         back()
-        XCTAssertTrue(button("Reminder").label.contains("Off"), "Says Off while nothing can arrive"); shot("18b-today-refused")
+        XCTAssertTrue(button("Reminder").label.contains(t("Off")), "Says Off while nothing can arrive"); shot("18b-today-refused")
         tap("Reminder"); tap("Open iPhone Settings")
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 10)); Thread.sleep(forTimeInterval: 2); shot("18c-iphone-settings")
@@ -91,7 +91,7 @@ final class RefusalTests: AppCase {
         guard allow.waitForExistence(timeout: 8) else { return XCTFail("No switch in iPhone Settings") }
         (allow.switches.firstMatch.exists ? allow.switches.firstMatch : allow).tap()
         app.activate()
-        XCTAssertTrue(app.staticTexts["One notification a day with the verse in it. Nothing else, ever."].waitForExistence(timeout: 8), "Works without asking again")
+        XCTAssertTrue(app.staticTexts[t("One notification a day with the verse in it. Nothing else, ever.")].waitForExistence(timeout: 8), "Works without asking again")
         shot("18d-allowed-again")
     }
 }

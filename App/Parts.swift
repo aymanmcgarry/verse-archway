@@ -61,7 +61,7 @@ struct CardGroup<Content: View>: View {
 struct Row: View {
     let title: LocalizedStringKey
     var value = ""
-    var symbol: String? = "chevron.right"
+    var symbol: String? = "chevron.forward"
     var last = false
 
     var body: some View {
@@ -73,7 +73,7 @@ struct Row: View {
             }
             if let symbol {
                 Image(systemName: symbol)
-                    .font(.system(size: symbol == "chevron.right" ? 13 : 15, weight: symbol == "checkmark" ? .bold : .semibold))
+                    .font(.system(size: symbol == "chevron.forward" ? 13 : 15, weight: symbol == "checkmark" ? .bold : .semibold))
                     .foregroundStyle(symbol == "checkmark" ? Look.accent : Look.quiet)
                     .frame(width: 20)
                     .accessibilityHidden(true)
