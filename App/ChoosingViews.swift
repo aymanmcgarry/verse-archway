@@ -108,7 +108,7 @@ struct StylesView: View {
                                 .overlay(alignment: .topLeading) { if style == new { NewMark().padding(10) } }
                                 .overlay { if style == current { RoundedRectangle(cornerRadius: 23).strokeBorder(Look.accent, lineWidth: 3).padding(-6) } }
                             HStack(spacing: 6) {
-                                Text(style.isFree && !plus ? String(localized: "\(style.name) (free)") : style.name).font(.ui(16.5, .semibold))
+                                Text(style.isFree && !plus ? String(localized: "\(style.name) (free)") : style.name).font(.ui(16.5, .semibold)).lineLimit(2).minimumScaleFactor(0.5)
                                 if style == current {
                                     Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Look.accent)
                                 } else if !style.isFree, !plus {

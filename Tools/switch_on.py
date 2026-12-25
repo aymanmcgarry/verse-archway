@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).parent.parent
 OUT = ROOT / "Languages/Build"
 # What the iPhone itself says, for the tests that leave the app, and words the tests look for in a verse.
 IPHONE = {"ar": {
-    "Edit": "تعديل", "Add Widget": "إضافة أداة", "Allow": "سماح", "Don’t Allow": "عدم السماح",
+    "Edit": "تعديل", "Add Widget": "إضافة أداة", "Allow": "السماح", "Don’t Allow": "عدم السماح",
     "Luke 2:10": "لوقا", "good tidings": "أُبَشِّرُكُمْ",
 }}
 FONTS = {"ar": ["Amiri-Regular.ttf", "Amiri-Bold.ttf"]}

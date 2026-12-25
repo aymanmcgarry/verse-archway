@@ -31,7 +31,7 @@ struct FavoritesView: View {
             LazyVStack(spacing: 13) {
                 ForEach(shown) { verse in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verse.text(bible)).font(.verse(20)).foregroundStyle(Look.ink).reads(bible)
+                        Text(verse.text(bible)).font(.verse(20, for: bible)).foregroundStyle(Look.ink).reads(bible)
                         HStack(spacing: 0) {
                             Text(verse.ref).font(.ui(15.5, .semibold)).foregroundStyle(Look.accent)
                             Spacer(minLength: 8)

@@ -12,9 +12,12 @@ enum Look {
     static let isArabic = Bundle.main.preferredLocalizations.first == "ar"
 
     /// Newsreader has no Arabic letters. Amiri is drawn for Arabic books and for vowel marks.
-    static func verseFont(bold: Bool) -> String {
-        isArabic ? (bold ? "Amiri-Bold" : "Amiri-Regular") : (bold ? "Newsreader-SemiBold" : "Newsreader-Medium")
+    /// English verses keep Newsreader, also in an Arabic app: Amiri would spread their lines and cut them short.
+    static func verseFont(bold: Bool, for bible: Bible? = nil) -> String {
+        usesAmiri(bible) ? (bold ? "Amiri-Bold" : "Amiri-Regular") : (bold ? "Newsreader-SemiBold" : "Newsreader-Medium")
     }
+
+    static func usesAmiri(_ bible: Bible?) -> Bool { isArabic && bible != .worldEnglish }
 
     static let page = Color(hex: 0xECE8FF)
     static let accent = Color(hex: 0x4A22E6)
@@ -51,8 +54,8 @@ struct ArchColors {
 
 extension Font {
     /// Newsreader, for verses and titles.
-    static func verse(_ size: CGFloat, bold: Bool = false, relativeTo style: TextStyle = .body) -> Font {
-        .custom(Look.verseFont(bold: bold), size: size, relativeTo: style)
+    static func verse(_ size: CGFloat, bold: Bool = false, relativeTo style: TextStyle = .body, for bible: Bible? = nil) -> Font {
+        .custom(Look.verseFont(bold: bold, for: bible), size: size, relativeTo: style)
     }
 
     /// Figtree, for everything else.

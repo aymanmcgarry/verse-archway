@@ -63,14 +63,21 @@ struct Row: View {
     var value = ""
     var symbol: String? = "chevron.forward"
     var last = false
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
+        // Side by side, very large Arabic words would break in the middle.
+        let stacked = Look.isArabic && textSize.isAccessibilitySize
+        let words = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
         HStack(spacing: 10) {
-            Text(title).font(.ui(17.5, .semibold)).foregroundStyle(Look.ink).multilineTextAlignment(.leading)
-            Spacer(minLength: 8)
-            if !value.isEmpty {
-                Text(value).font(.ui(15.5)).foregroundStyle(Look.quiet).multilineTextAlignment(.trailing)
+            words {
+                Text(title).font(.ui(17.5, .semibold)).foregroundStyle(Look.ink).multilineTextAlignment(.leading)
+                if !stacked { Spacer(minLength: 8) }
+                if !value.isEmpty {
+                    Text(value).font(.ui(15.5)).foregroundStyle(Look.quiet).multilineTextAlignment(stacked ? .leading : .trailing)
+                }
             }
+            if stacked { Spacer(minLength: 8) }
             if let symbol {
                 Image(systemName: symbol)
                     .font(.system(size: symbol == "chevron.forward" ? 13 : 15, weight: symbol == "checkmark" ? .bold : .semibold))

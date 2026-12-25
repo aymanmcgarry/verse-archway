@@ -13,7 +13,7 @@ struct ShareCard: View {
         ZStack(alignment: .top) {
             Arches(style: content.style, top: 14, step: 16, opening: Self.opening)
             VStack(spacing: 8) {
-                VerseInDoor(text: content.full, opening: Self.opening, height: Self.textHeight, margin: Self.margin, sizes: Self.sizes, ink: c.ink).reads(content.bible)
+                VerseInDoor(text: content.full, bible: content.bible, opening: Self.opening, height: Self.textHeight, margin: Self.margin, sizes: Self.sizes, ink: c.ink).reads(content.bible)
                 Text(content.verse.ref).font(.custom("Figtree-SemiBold", fixedSize: 16)).foregroundStyle(c.accent)
                 Text("Verse Archway").font(.custom("Figtree-SemiBold", fixedSize: 12.5)).foregroundStyle(c.ink.opacity(0.75)).padding(.top, 2)
             }

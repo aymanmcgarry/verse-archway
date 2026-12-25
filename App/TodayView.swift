@@ -131,7 +131,7 @@ private struct VerseBlock: View {
         let c = ArchColors.of(content.style)
         return VStack(spacing: 4) {
             VStack(spacing: 14) {
-                Text(content.full).font(.verse(size * scale, relativeTo: .title2)).lineSpacing(Look.isArabic ? 0 : size * scale * 0.08).foregroundStyle(c.ink).reads(content.bible)
+                Text(content.full).font(.verse(size * scale, relativeTo: .title2, for: content.bible)).lineSpacing(Look.usesAmiri(content.bible) ? 0 : size * scale * 0.08).foregroundStyle(c.ink).reads(content.bible)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(content.verse.ref).font(.ui(16 * min(scale, 1.25), .semibold)).foregroundStyle(c.accent)
             }

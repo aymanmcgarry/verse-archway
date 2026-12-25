@@ -2,6 +2,7 @@ import ArchwayCore
 import StoreKit
 import StoreKitTest
 import SwiftUI
+import UserNotifications
 import XCTest
 @testable import VerseArchway
 
@@ -337,6 +338,17 @@ final class ModelTests: XCTestCase {
         XCTAssertLessThan(Date.now.timeIntervalSince(start), 6)
     }
 
+    func testPlannedRemindersKeepTheMinute() {
+        var choices = Choices()
+        choices.reminderOn = true; choices.reminderMinutes = 8 * 60 + 45
+        let planned = Reminders.requests(choices)
+        XCTAssertEqual(planned.count, 60); XCTAssertEqual(Set(planned.map(\.identifier)).count, 60)
+        for request in planned {
+            let time = (request.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+            XCTAssertEqual(time?.hour, 8); XCTAssertEqual(time?.minute, 45); XCTAssertFalse(request.content.body.isEmpty)
+        }
+    }
+
     func testTapOnTheVerseShowsTheOtherBible() async {
         let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
         let now = Date.now
@@ -409,9 +421,9 @@ final class MemoryTests: XCTestCase {
 /// Checks every verse, in both Bibles, against the curve of the arch.
 @MainActor
 final class DoorTests: XCTestCase {
-    private func check(_ text: String, _ opening: CGFloat, _ height: CGFloat, _ margin: CGFloat, _ sizes: ClosedRange<CGFloat>, bold: Bool, smallest: Double, _ place: String) {
-        let t = VerseInDoor.fit(text, opening: opening, height: height, margin: margin, sizes: sizes, bold: bold)
-        let font = UIFont(name: Look.verseFont(bold: bold), size: t.size)!
+    private func check(_ text: String, _ bible: Bible, _ opening: CGFloat, _ height: CGFloat, _ margin: CGFloat, _ sizes: ClosedRange<CGFloat>, bold: Bool, smallest: Double, _ place: String) {
+        let t = VerseInDoor.fit(text, bible: bible, opening: opening, height: height, margin: margin, sizes: sizes, bold: bold)
+        let font = UIFont(name: Look.verseFont(bold: bold, for: bible), size: t.size)!
         XCTAssertEqual(t.lines.joined(separator: " "), text, place)
         XCTAssertGreaterThanOrEqual(t.size, smallest, "\(place): \(text)")
         XCTAssertLessThanOrEqual(t.top + Double(t.lines.count) * t.lineHeight, height + 0.01, place)
@@ -428,9 +440,9 @@ final class DoorTests: XCTestCase {
         for verse in VerseLibrary.shared.all {
             for bible in Bible.allCases {
                 let p = smallPhone, q = smallPhoneLarge
-                check(verse.short(bible), p.opening, p.text, p.margin, p.sizes, bold: true, smallest: 10.5, "small")
-                check(verse.text(bible), q.opening, q.text, q.margin, q.sizes, bold: false, smallest: 15, "large")
-                check(verse.text(bible), ShareCard.opening, ShareCard.textHeight, ShareCard.margin, ShareCard.sizes, bold: false, smallest: 18, "share")
+                check(verse.short(bible), bible, p.opening, p.text, p.margin, p.sizes, bold: true, smallest: 10.5, "small")
+                check(verse.text(bible), bible, q.opening, q.text, q.margin, q.sizes, bold: false, smallest: 15, "large")
+                check(verse.text(bible), bible, ShareCard.opening, ShareCard.textHeight, ShareCard.margin, ShareCard.sizes, bold: false, smallest: 18, "share")
             }
         }
     }

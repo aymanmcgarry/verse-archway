@@ -77,7 +77,8 @@ class AppCase: XCTestCase {
         let b = button(name)
         XCTAssertTrue(b.waitForExistence(timeout: 8), "No button: \(name)", file: file, line: line)
         guard b.exists else { return }
-        for _ in 0..<4 where !b.isHittable { app.swipeUp() }
+        // A tile below the screen can count as hittable in an Arabic app.
+        for _ in 0..<4 where !b.isHittable || b.frame.midY > app.frame.maxY - 10 { app.swipeUp() }
         b.tap()
     }
 
@@ -90,6 +91,39 @@ class AppCase: XCTestCase {
         // On an iPhone Duo the button is beside the page, not in the bar above it.
         let named = app.buttons["BackButton"].firstMatch
         (named.exists ? named : app.navigationBars.buttons.firstMatch).tap()
+    }
+
+    /// Scrolls to the end of a page. Its last words must stand above the buttons that stay in place.
+    func checkEnd(_ words: String, above name: String, file: StaticString = #filePath, line: UInt = #line) {
+        let whole = Self.texts.first { $0.key.hasPrefix(words) }?.value ?? words
+        let last = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", whole)).firstMatch
+        var before = CGRect.null
+        for _ in 0..<10 {
+            app.swipeUp()
+            guard last.exists else { continue }
+            if last.frame == before { break }
+            before = last.frame
+        }
+        shot("70-end-\(name)")
+        guard last.exists, button(name).exists else { return XCTFail("Not found: \(words), or \(name)", file: file, line: line) }
+        XCTAssertLessThanOrEqual(last.frame.maxY, button(name).frame.minY, "\(words) is under \(name)", file: file, line: line)
+    }
+
+    /// Arabic digits as 0 to 9.
+    func latin(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.map { (0x660...0x669).contains($0.value) ? Unicode.Scalar($0.value - 0x660 + 48)! : $0 }))
+    }
+
+    /// Turns the wheels from the first time, 7:00. They are found by what they show, because their order differs by language.
+    func pick(hour: Int, minute: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let wheels = app.pickerWheels.allElementsBoundByIndex
+        func shows(_ wheel: XCUIElement, _ start: String) -> Bool { latin(wheel.value as? String ?? "").drop { !$0.isNumber }.hasPrefix(start) }
+        guard let hours = wheels.first(where: { shows($0, "7") }), let minutes = wheels.first(where: { shows($0, "00") }) else {
+            return XCTFail("No wheels at 7:00: \(wheels.map { $0.value as? String ?? "?" })", file: file, line: line)
+        }
+        let arabic = latin(hours.value as? String ?? "") != hours.value as? String
+        func digits(_ n: Int) -> String { arabic ? String(String.UnicodeScalarView("\(n)".unicodeScalars.map { Unicode.Scalar($0.value - 48 + 0x660)! })) : "\(n)" }
+        minutes.adjust(toPickerWheelValue: digits(minute)); hours.adjust(toPickerWheelValue: digits(hour))
     }
 
     /// Turns the reminder on. The page explains the iPhone's question first, if it was never asked.
@@ -143,9 +177,13 @@ final class WalkTests: AppCase {
         tap("Styles"); tap("Olive"); shot("15-styles"); tap("Done"); shot("15c-today-olive")
         tap("Reminder"); turnReminderOn()
         _ = answerPermission("Allow")
-        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8), "The time can be picked"); shot("17-reminder"); back()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8), "The time can be picked"); shot("17-reminder")
+        pick(hour: 8, minute: 45); shot("17b-new-time")
+        back(); XCTAssertTrue(latin(button("Reminder").label).contains("8:45"), "The time that was picked: \(button("Reminder").label)")
         tap("Settings"); shot("10d-settings-plus")
         XCTAssertFalse(app.buttons[t("Get Plus")].exists, "Selling stops after paying")
+        start(); XCTAssertTrue(button("Reminder").waitForExistence(timeout: 8))
+        XCTAssertTrue(latin(button("Reminder").label).contains("8:45"), "Kept after closing the app: \(button("Reminder").label)")
     }
 
     func testFavorites() {
@@ -191,6 +229,20 @@ final class WalkTests: AppCase {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10))
         shot("21-ended"); tap("OK"); shot("21b-free-again")
+    }
+
+    /// On every page with buttons that stay in place, at the usual and at the largest letters.
+    func testLastWordsStandAboveTheButtons() {
+        for size in ["L", "AccessibilityXXXL"] {
+            app.terminate()
+            app.launchArguments = ["-reset", "-date", "2026-12-24 09:41", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size]
+            app.launch()
+            tap("Continue"); checkEnd("Tap the wide one", above: "I’ve added it"); tap("Skip for now")
+            tap("Topics"); checkEnd("Your widgets show verses", above: "See Plus"); back()
+            tap("Styles"); checkEnd("Colors the app", above: "Done"); back()
+            tap("Share"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); checkEnd("Sends this picture", above: "Share picture"); tap("Close")
+            tap("Save to favorites"); tap("Favorites"); checkEnd("Saved on this iPhone only", above: "Send all as text")
+        }
     }
 
     func testStylesLongVerseAndLargeText() {

@@ -23,14 +23,21 @@ enum Reminders {
         guard UserDefaults.standard.bool(forKey: everOn) else { return }
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
-        for (i, item) in ReminderPlan.items(from: .now, choices: choices).enumerated() {
+        for request in requests(choices) {
             if Task.isCancelled { return }
+            try? await center.add(request)
+        }
+    }
+
+    /// What the iPhone is asked to show, one for each day.
+    static func requests(_ choices: Choices, from now: Date = .now) -> [UNNotificationRequest] {
+        ReminderPlan.items(from: now, choices: choices).enumerated().map { i, item in
             let content = UNMutableNotificationContent()
             content.title = item.title
             content.body = item.body
             content.sound = .default
             let trigger = UNCalendarNotificationTrigger(dateMatching: item.date, repeats: false)
-            try? await center.add(UNNotificationRequest(identifier: "day\(i)", content: content, trigger: trigger))
+            return UNNotificationRequest(identifier: "day\(i)", content: content, trigger: trigger)
         }
     }
 }
