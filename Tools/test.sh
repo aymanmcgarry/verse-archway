@@ -21,8 +21,10 @@ grep -E "warning:.*(deprecated|never)" out/build.log | grep -v StoreKitTest | so
 phone() {
   local name=$1 model=$2 version=$3; shift 3
   [ -n "${DEVICE:-}" ] && [[ " $DEVICE " != *" $name "* ]] && return
+  # Xcode may list the Duo under a longer name.
+  [ "$name" = duo ] && model=$(xcrun simctl list devicetypes | sed -n 's/.*(\(com.apple.*Duo.*\)).*/\1/p' | head -1)
   local sim; sim=$(xcrun simctl create "$name" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}") \
-    || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; xcrun simctl list devicetypes | grep -i -- "$name" >> out/summary.txt; xcrun simctl list runtimes >> out/summary.txt; failed=1; return; }
+    || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; xcrun simctl list devicetypes | grep iPhone | tail -12 >> out/summary.txt; xcrun simctl list runtimes >> out/summary.txt; failed=1; return; }
   local log="out/$name.log" pick=()
   if [ "$name" = store ]; then
     xcrun simctl bootstatus "$sim" -b > /dev/null
