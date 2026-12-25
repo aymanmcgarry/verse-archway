@@ -329,6 +329,14 @@ final class PlusTests: XCTestCase {
 /// Rules of the app that need no App Store, so they run on every iOS version.
 @MainActor
 final class ModelTests: XCTestCase {
+    /// Turning the reminder on waits for this answer. On iOS 27.2 the switch once stayed on with nothing below it.
+    func testTheIPhoneAnswersAboutNotifications() async {
+        let start = Date.now
+        let permission = await Reminders.permission()
+        print("MEMORY| notification answer: \(permission.map { "\($0.rawValue)" } ?? "none") after \(Date.now.timeIntervalSince(start)) seconds")
+        XCTAssertNotNil(permission)
+    }
+
     func testTapOnTheVerseShowsTheOtherBible() async {
         let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
         let now = Date.now

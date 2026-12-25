@@ -6,12 +6,13 @@ enum Reminders {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
-    static func wasNeverAsked() async -> Bool {
-        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
-    }
-
-    static func isRefused() async -> Bool {
-        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+    /// What the user has allowed. nil when the iPhone gives no answer within 4 seconds, so nothing in the app waits forever.
+    static func permission() async -> UNAuthorizationStatus? {
+        await withCheckedContinuation { continuation in
+            let answer = FirstAnswer(continuation)
+            UNUserNotificationCenter.current().getNotificationSettings { answer.give($0.authorizationStatus) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 4) { answer.give(nil) }
+        }
     }
 
     /// Replaces every waiting reminder. Runs each time the app opens, which keeps 60 days ahead filled.
@@ -27,5 +28,20 @@ enum Reminders {
             let trigger = UNCalendarNotificationTrigger(dateMatching: item.date, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: "day\(i)", content: content, trigger: trigger))
         }
+    }
+}
+
+/// Passes on the first answer and ignores the rest.
+private final class FirstAnswer: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<UNAuthorizationStatus?, Never>?
+
+    init(_ continuation: CheckedContinuation<UNAuthorizationStatus?, Never>) { self.continuation = continuation }
+
+    func give(_ status: UNAuthorizationStatus?) {
+        lock.lock()
+        defer { lock.unlock() }
+        continuation?.resume(returning: status)
+        continuation = nil
     }
 }

@@ -211,7 +211,9 @@ struct ReminderView: View {
         guard model.plus.isActive else { return model.openPlus(for: .reminder) }
         isTurningOn = true
         Task {
-            if await model.reminderNeedsPermission() {
+            let needsPermission = await model.reminderNeedsPermission()
+            guard isTurningOn else { return }
+            if needsPermission {
                 explains = true
                 isTurningOn = false
             } else { ask() }
@@ -228,6 +230,7 @@ struct ReminderView: View {
 
     private func turnOff() {
         explains = false
+        isTurningOn = false
         model.choices.reminderOn = false
     }
 }

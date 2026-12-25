@@ -86,8 +86,11 @@ final class AppModel {
 
     var reminderIsOn: Bool { inForce.reminderOn && !remindersRefused }
 
-    /// True when the iPhone has never asked, so its question comes next.
-    func reminderNeedsPermission() async -> Bool { await Reminders.wasNeverAsked() }
+    /// True when the iPhone has never asked, so its question comes next. Also true without an answer: asking twice does no harm.
+    func reminderNeedsPermission() async -> Bool {
+        let permission = await Reminders.permission()
+        return permission == nil || permission == .notDetermined
+    }
 
     func turnReminderOn() async {
         remindersRefused = !(await Reminders.ask())
@@ -97,8 +100,10 @@ final class AppModel {
 
     func checkReminderPermission() async {
         // A new iPhone brings back the user's choices, but not the permission. Off is then the honest answer.
-        if choices.reminderOn, await Reminders.wasNeverAsked() { choices.reminderOn = false }
-        remindersRefused = choices.reminderOn ? await Reminders.isRefused() : false
+        guard choices.reminderOn else { return remindersRefused = false }
+        let permission = await Reminders.permission()
+        if permission == .notDetermined { choices.reminderOn = false }
+        remindersRefused = permission == .denied
     }
 
     // MARK: Choosing
