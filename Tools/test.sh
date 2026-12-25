@@ -51,17 +51,18 @@ phone() {
   xcrun simctl delete "$sim"
 }
 
-# The refusal test comes first in each list that has it: an iPhone asks about notifications only once.
+# The refusal test has a phone of its own: an iPhone asks about notifications only once.
 if [ "$IOS" = 26 ]; then
   phone main "iPhone 17" 26.2 $FULL
-  # Without RefusalTests: iPhone Settings opens blank in this simulator, so notifications could not be allowed again.
+  phone refusal "iPhone 17" 26.2 UITests/RefusalTests
   phone small "iPhone SE (3rd generation)" 26.2 $SCREENS
   phone oldest "iPhone 16" 18.6 AppTests/PlusTests AppTests/ModelTests UITests/RandomTapTests UITests/WalkTests
   # The App Store pictures, only when asked for by name.
   [[ " ${DEVICE:-} " == *" store "* ]] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
 else
   phone main "iPhone 17" 27.2 $FULL
-  phone large "iPhone 18 Pro Max" 27.2 UITests/RefusalTests $SCREENS
+  phone refusal "iPhone 17" 27.2 UITests/RefusalTests
+  phone large "iPhone 18 Pro Max" 27.2 $SCREENS
   phone ipad "iPad (A16)" 27.2 UITests/RandomTapTests UITests/WalkTests
   phone duo "iPhone Duo" 27.2 UITests/WalkTests/testFirstDayAndFreeUse
 fi
