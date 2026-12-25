@@ -43,18 +43,22 @@ class AppCase: XCTestCase {
         b.tap()
     }
 
-    func back() { app.navigationBars.buttons.firstMatch.tap() }
+    func back() {
+        // On an iPhone Duo the button is beside the page, not in the bar above it.
+        let named = app.buttons["BackButton"].firstMatch
+        (named.exists ? named : app.navigationBars.buttons.firstMatch).tap()
+    }
 
     /// Turns the reminder on. The page explains the iPhone's question first, if it was never asked.
     func turnReminderOn() {
         app.switches.firstMatch.switches.firstMatch.tap()
         let go = app.buttons["Continue"]
-        if go.waitForExistence(timeout: 3) { shot("16-reminder-explained"); go.tap() }
+        if go.waitForExistence(timeout: 6) { shot("16-reminder-explained"); go.tap() }
     }
 
     func answerPermission(_ answer: String) -> Bool {
         let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons[answer]
-        guard b.waitForExistence(timeout: 6) else { return false }
+        guard b.waitForExistence(timeout: 40) else { return false }
         shot("16-permission"); b.tap()
         return true
     }

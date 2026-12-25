@@ -32,7 +32,7 @@ struct PlusView: View {
                         Spacer(minLength: 0)
                         buying
                     }
-                    .padding(.horizontal, 24).padding(.top, 6)
+                    .padding(.horizontal, 24).padding(.top, g.safeAreaInsets.top < 10 ? 18 : 6)
                     .frame(maxWidth: 620, minHeight: g.size.height)
                     .frame(maxWidth: .infinity)
                 }

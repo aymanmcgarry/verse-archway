@@ -100,9 +100,12 @@ struct Page<Content: View, Footer: View>: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 4) { footer }.padding(.horizontal, 20).padding(.bottom, 6)
-                // Hides the list where it scrolls under the buttons.
-                .background { Look.page.padding(.top, -8).ignoresSafeArea() }
+            // Without buttons there is nothing to hide the list under.
+            if Footer.self != EmptyView.self {
+                VStack(spacing: 4) { footer }.padding(.horizontal, 20).padding(.bottom, 6)
+                    // Hides the list where it scrolls under the buttons.
+                    .background { Look.page.padding(.top, -8).ignoresSafeArea() }
+            }
         }
         .background(Look.page.ignoresSafeArea())
         .navigationTitle(title)
