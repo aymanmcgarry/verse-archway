@@ -102,7 +102,7 @@ struct Page<Content: View, Footer: View>: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 4) { footer }.padding(.horizontal, 20).padding(.bottom, 6)
                 // Hides the list where it scrolls under the buttons.
-                .background { Look.page.padding(.top, 28).ignoresSafeArea() }
+                .background { Look.page.padding(.top, -8).ignoresSafeArea() }
         }
         .background(Look.page.ignoresSafeArea())
         .navigationTitle(title)

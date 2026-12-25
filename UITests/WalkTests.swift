@@ -180,6 +180,10 @@ final class WalkTests: AppCase {
         app.terminate()
         app.launchArguments = ["-reset", "-skipWelcome", "-date", "2026-12-24 09:41", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch(); shot("32-large-text-today")
-        tap("Topics"); shot("33-large-text-topics"); tap("Peace"); shot("34-large-text-plus")
+        tap("Topics"); shot("33-large-text-topics")
+        app.swipeUp(); app.swipeUp()
+        XCTAssertLessThan(button("Forgiveness").frame.maxY, button("See Plus").frame.minY, "The last topic scrolls clear of the button")
+        shot("33b-large-text-topics-end")
+        app.swipeDown(); app.swipeDown(); tap("Peace"); shot("34-large-text-plus")
     }
 }

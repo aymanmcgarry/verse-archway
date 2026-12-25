@@ -27,9 +27,9 @@ struct SettingsView: View {
             CardGroup {
                 Menu {
                     Picker("Bible", selection: Bindable(model).choices.bible) {
-                        ForEach(Bible.allCases, id: \.self) { Text($0.name).tag($0) }
+                        ForEach(Bible.allCases, id: \.self) { Text($0.fullName).tag($0) }
                     }
-                } label: { Row(title: "Bible", value: model.choices.bible.name, symbol: "chevron.up.chevron.down") }
+                } label: { Row(title: "Bible", value: model.choices.bible.tapName, symbol: "chevron.up.chevron.down") }
                 NavigationLink { StepsView(place: .lockScreen) } label: { Row(title: "Add to Lock Screen") }
                 NavigationLink { StepsView(place: .homeScreen) } label: { Row(title: "Add to Home Screen", last: true) }
             }

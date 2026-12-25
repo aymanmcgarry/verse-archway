@@ -77,7 +77,8 @@ private struct TodayDoor: View {
                     VStack(spacing: 0) {
                         DoorRow(symbol: Look.isArabic ? "text.alignright" : "text.alignleft", title: "Topics", value: choices.topic?.name ?? String(localized: "Daily verse"), ink: c.ink) { path = [.topics] }
                         DoorRow(symbol: "paintpalette", title: "Styles", value: choices.style.name, ink: c.ink) { path = [.styles] }
-                        DoorRow(symbol: "bell", title: "Reminder", value: model.reminderIsOn ? ReminderView.time(choices.reminderMinutes) : String(localized: "Off"), ink: c.ink) { path = [.reminder] }
+                        DoorRow(symbol: "bell", title: "Reminder", value: model.reminderIsOn ? ReminderView.time(choices.reminderMinutes) : String(localized: "Off"),
+                                ink: c.ink, locked: !model.plus.isActive) { path = [.reminder] }
                         let saved = model.savedVerses.count
                         if saved > 0 {
                             DoorRow(symbol: "heart", title: "Favorites", value: saved.formatted(), ink: c.ink) { path = [.favorites] }
@@ -154,6 +155,8 @@ private struct DoorRow: View {
     let title: LocalizedStringKey
     let value: String
     let ink: Color
+    /// Nothing behind this row is free.
+    var locked = false
     let action: () -> Void
 
     var body: some View {
@@ -162,7 +165,10 @@ private struct DoorRow: View {
                 Image(systemName: symbol).font(.system(size: 18, weight: .medium)).frame(width: 24).accessibilityHidden(true)
                 Text(title).font(.ui(17, .semibold))
                 Spacer(minLength: 6)
-                Text(value).font(.ui(15.5))
+                HStack(spacing: 6) {
+                    Text(value).font(.ui(15.5))
+                    if locked { Image(systemName: "lock").font(.system(size: 13, weight: .semibold)).accessibilityLabel("Part of Plus") }
+                }
             }
             .lineLimit(1).minimumScaleFactor(0.7)
             // Larger than this, the words no longer fit inside the door.
