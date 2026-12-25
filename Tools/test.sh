@@ -69,6 +69,10 @@ if [ -z "${ONLY:-}${DEVICE:-}" ]; then
     if strings - "$f" | grep -E "^(Lagoon|Garnet|Daybreak|Meadow|Iris|Summer)$" ; then echo "UNRELEASED ADDITION IN $f" >> out/summary.txt; failed=1; fi
     strings - "$f" | grep -E "https?://" | sort -u | sed 's/^/link: /' >> out/summary.txt
   done
+  # Waiting languages must stay outside too.
+  if find "$app" -name "verses-*.json" -o -name "Amiri*" -o -name "*.lproj" ! -name "en.lproj" ! -name "Base.lproj" | grep . ; then
+    echo "UNRELEASED LANGUAGE IN THE APP" >> out/summary.txt; failed=1
+  else echo "English only" >> out/summary.txt; fi
   tail -c 50000 out/release.log > out/t && mv out/t out/release.log
 fi
 cat out/summary.txt
