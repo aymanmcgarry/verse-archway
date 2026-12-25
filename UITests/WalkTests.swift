@@ -129,6 +129,20 @@ final class WalkTests: AppCase {
         start("-hasWidget"); XCTAssertFalse(page.waitForExistence(timeout: 7), "Only once")
     }
 
+    /// iOS 27 still lists a purchase that a parent refused. It must not open Plus.
+    func testRefusedByAParentStaysFree() throws {
+        session.askToBuyEnabled = true
+        defer { session.askToBuyEnabled = false }
+        start("-reset", "-skipWelcome")
+        tap("Topics"); tap("Peace"); tap("Subscribe for")
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 15), "Says that a parent has to approve"); shot("23-parent-asked")
+        app.alerts.firstMatch.buttons.firstMatch.tap()
+        try session.declineAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        Thread.sleep(forTimeInterval: 2)
+        start(); tap("Settings")
+        XCTAssertTrue(button("Get Plus").waitForExistence(timeout: 5), "Still free after the refusal"); shot("23b-still-free")
+    }
+
     func testPlusEnded() {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10))

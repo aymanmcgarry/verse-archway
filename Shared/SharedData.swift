@@ -17,6 +17,8 @@ enum PlusProduct {
         var state = PlusState.none
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result, t.revocationDate == nil else { continue }
+            // iOS 27 still lists a purchase that a parent refused. Its plan then has state 0, which no real plan has.
+            if await t.subscriptionStatus?.state.rawValue == 0 { continue }
             if t.productID == yearly { return .yearly }
             if t.productID == monthly { state = .monthly }
         }
