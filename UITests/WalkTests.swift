@@ -128,7 +128,12 @@ final class WalkTests: AppCase {
         start("-reset", "-skipWelcome")
         tap("Topics"); shot("11-topics-free")
         tap("Peace"); shot("12-plus")
+<<<<<<< HEAD
         price("a year").tap(); shot("12b-plus-yearly"); price("a month").tap()
+=======
+        XCTAssertTrue(app.buttons[t("Restore")].isHittable, "Terms and restore show without scrolling")
+        tap("$19.99"); shot("12b-plus-yearly"); tap("$4.99")
+>>>>>>> main
         button("Subscribe for").doubleTap()
         XCTAssertTrue(app.buttons[t("Done")].waitForExistence(timeout: 15), "Back on Topics after paying")
         XCTAssertTrue(app.buttons[t("Peace")].isSelected)
