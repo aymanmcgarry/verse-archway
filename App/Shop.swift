@@ -1,5 +1,6 @@
 import Observation
 import StoreKit
+import SwiftUI
 
 @MainActor @Observable
 final class Shop {
@@ -20,9 +21,11 @@ final class Shop {
         yearly = products.first { $0.id == PlusProduct.yearly }
     }
 
-    func buy(_ product: Product) async -> Outcome {
+    /// The page passes SwiftUI's own purchase action, so Apple's payment sheet opens in front of it.
+    func buy(_ product: Product, with action: PurchaseAction?) async -> Outcome {
         do {
-            switch try await product.purchase() {
+            let result = if let action { try await action(product) } else { try await product.purchase() }
+            switch result {
             case .success(.verified(let t)):
                 await t.finish()
                 return .bought

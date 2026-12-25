@@ -174,8 +174,8 @@ final class AppModel {
 
     // MARK: Plus
 
-    func buy(_ product: Product) async -> Shop.Outcome {
-        let outcome = await shop.buy(product)
+    func buy(_ product: Product, with action: PurchaseAction? = nil) async -> Shop.Outcome {
+        let outcome = await shop.buy(product, with: action)
         if outcome == .bought {
             await refreshPlus()
             grantWant()
