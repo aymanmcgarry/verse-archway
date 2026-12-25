@@ -34,7 +34,9 @@ phone() {
   if [ "$name" = store ]; then
     xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
   fi
-  for t in ${ONLY:-$*}; do pick+=("-only-testing:$t"); done
+  # The refusal phone keeps its own test: an iPhone asks about notifications only once.
+  local only=${ONLY:-}; [ "$name" = refusal ] && only=
+  for t in ${only:-$*}; do pick+=("-only-testing:$t"); done
   echo "== $name: $model, iOS $version" >> out/summary.txt
   local start=$SECONDS
   xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -parallel-testing-enabled NO \
