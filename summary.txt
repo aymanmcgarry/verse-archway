@@ -1,0 +1,11 @@
+== duo: com.apple.CoreSimulator.SimDeviceType.iPhone-Duo, iOS 27.2
+Test Case '-[UITests.HabitTests testLongestVerse]' passed (31.525 seconds).
+WalkTests.swift:102: error: -[UITests.WalkTests testBuyingPlus] : XCTAssertTrue failed - The time can be picked
+Test Case '-[UITests.WalkTests testBuyingPlus]' failed (117.462 seconds).
+Test Case '-[UITests.WalkTests testFavorites]' passed (55.287 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (76.853 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (16.280 seconds).
+Test Case '-[UITests.WalkTests testPlusPageOpensByItselfOnce]' passed (120.031 seconds).
+Test Case '-[UITests.WalkTests testRefusedByAParentStaysFree]' passed (34.013 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (51.845 seconds).
+   1080 seconds

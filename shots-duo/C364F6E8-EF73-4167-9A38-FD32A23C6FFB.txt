@@ -1,0 +1,4 @@
+Query chain:
+ →Find: Target Application 'app.versearchway.ios'
+  ↪︎Find: Descendants matching type PickerWheel
+    ↪︎Find: First Match
