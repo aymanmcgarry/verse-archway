@@ -25,7 +25,7 @@ struct PlusView: View {
                     VStack(spacing: short ? 10 : 16) {
                         HStack(alignment: .top) {
                             Text("A verse for what you face").font(.verse(short ? 28 : 36, relativeTo: .largeTitle)).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
+                                .frame(maxWidth: .infinity, alignment: .leading).clearOfWindowButtons().accessibilityAddTraits(.isHeader)
                             RoundButton(symbol: "xmark", label: "Close") { dismiss() }
                         }
                         doors(height: g.size.width > 600 ? 190 : short ? 46 : min(110, max(70, g.size.height * 0.13)), spacing: short ? 10 : 16)

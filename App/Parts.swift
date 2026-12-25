@@ -118,6 +118,13 @@ extension Page where Footer == EmptyView {
     }
 }
 
+extension View {
+    /// On an iPad this app can open in a window, with Apple's window buttons in the top corner. This moves the view beside them.
+    @ViewBuilder func clearOfWindowButtons() -> some View {
+        if #available(iOS 26.0, *), UIDevice.current.model.hasPrefix("iPad") { containerCornerOffset(.leading) } else { self }
+    }
+}
+
 /// Keeps words that scroll up from running into the clock.
 struct UnderClock: View {
     let color: Color

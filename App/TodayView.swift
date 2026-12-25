@@ -88,7 +88,7 @@ private struct TodayDoor: View {
                 }
                 .frame(width: opening - 40)
                 HStack {
-                    RoundButton(symbol: "slider.horizontal.3", label: "Settings") { path = [.settings] }
+                    RoundButton(symbol: "slider.horizontal.3", label: "Settings") { path = [.settings] }.clearOfWindowButtons()
                     Spacer()
                     RoundButton(symbol: "square.and.arrow.up", label: "Share") { sharing = true }
                 }

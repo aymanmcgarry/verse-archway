@@ -23,7 +23,10 @@ phone() {
   [ -n "${DEVICE:-}" ] && [[ " $DEVICE " != *" $name "* ]] && return
   # Xcode may list the Duo under a longer name.
   [ "$name" = duo ] && model=$(xcrun simctl list devicetypes | sed -n 's/.*(\(com.apple.*Duo.*\)).*/\1/p' | head -1)
-  local sim; sim=$(xcrun simctl create "$name" "$model" "com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}") \
+  # The Duo has an iOS build of its own.
+  local runtime="com.apple.CoreSimulator.SimRuntime.iOS-${version//./-}"
+  [ "$name" = duo ] && runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone.*' | head -1)
+  local sim; sim=$(xcrun simctl create "$name" "$model" "$runtime") \
     || { echo "$name: no $model with iOS $version" | tee -a out/summary.txt; xcrun simctl list devicetypes | grep iPhone | tail -12 >> out/summary.txt; xcrun simctl list runtimes >> out/summary.txt; failed=1; return; }
   local log="out/$name.log" pick=()
   if [ -n "${LANGUAGE:-}" ]; then
@@ -33,8 +36,9 @@ phone() {
     xcrun simctl spawn "$sim" defaults write "Apple Global Domain" AppleLocale -string "${LANGUAGE}_${REGION:-SA}"
     xcrun simctl shutdown "$sim"
   fi
+  # Started before the tests: a slow Mac needs minutes, and the first test would give up.
+  xcrun simctl bootstatus "$sim" -b > /dev/null
   if [ "$name" = store ]; then
-    xcrun simctl bootstatus "$sim" -b > /dev/null
     xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
   fi
   for t in ${ONLY:-$*}; do pick+=("-only-testing:$t"); done
@@ -48,26 +52,32 @@ phone() {
   # GitHub refuses files over 100 MB, and one long recording of a failed test would lose every result.
   find "out/shots-$name" -name "*.mp4" -size +40M -delete
   tail -c 300000 "$log" > out/t && mv out/t "$log"
+  if grep -q "The time can be picked" "$log"; then
+    xcrun simctl spawn "$sim" log show --last 30m --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard") AND eventMessage CONTAINS[c] "versearchway" AND eventMessage CONTAINS[c] "notif"' 2>/dev/null | tail -c 200000 > "out/notifications-$name.log"
+  fi
   xcrun simctl delete "$sim"
 }
 
-# The refusal test comes first in each list that has it: an iPhone asks about notifications only once.
+# The refusal test has a phone of its own: an iPhone asks about notifications only once.
 if [ "${LANGUAGE:-}" = ar ]; then
   # Double and German texts test English. The rest runs in Arabic, then the main screens as in the Emirates, with 0123 digits.
   HABITS="UITests/HabitTests/testLargestTextOnEveryScreen UITests/HabitTests/testLongestVerse UITests/HabitTests/testNothingToRestore"
-  phone main "iPhone 17" 26.2 UITests/RefusalTests UITests/WalkTests $HABITS UITests/AuditTests UITests/WidgetTests AppTests/DoorTests AppTests/PictureTests/testWidgetPictures
+  phone refusal "iPhone 17" 26.2 UITests/RefusalTests
+  phone main "iPhone 17" 26.2 UITests/WalkTests $HABITS UITests/AuditTests UITests/WidgetTests AppTests/DoorTests AppTests/PictureTests/testWidgetPictures
   phone small "iPhone SE (3rd generation)" 26.2 UITests/WalkTests UITests/HabitTests/testLongestVerse
   REGION=AE phone emirates "iPhone 17" 26.2 UITests/WalkTests/testFirstDayAndFreeUse UITests/WalkTests/testBuyingPlus
   phone ipad "iPad (A16)" 26.2 UITests/WalkTests/testFirstDayAndFreeUse UITests/WalkTests/testBuyingPlus
 elif [ "$IOS" = 26 ]; then
   phone main "iPhone 17" 26.2 $FULL
-  phone small "iPhone SE (3rd generation)" 26.2 UITests/RefusalTests $SCREENS
+  phone refusal "iPhone 17" 26.2 UITests/RefusalTests
+  phone small "iPhone SE (3rd generation)" 26.2 $SCREENS
   phone oldest "iPhone 16" 18.6 AppTests/PlusTests AppTests/ModelTests UITests/RandomTapTests UITests/WalkTests
   # The App Store pictures, only when asked for by name.
   [[ " ${DEVICE:-} " == *" store "* ]] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
 else
   phone main "iPhone 17" 27.2 $FULL
-  phone large "iPhone 18 Pro Max" 27.2 UITests/RefusalTests $SCREENS
+  phone refusal "iPhone 17" 27.2 UITests/RefusalTests
+  phone large "iPhone 18 Pro Max" 27.2 $SCREENS
   phone ipad "iPad (A16)" 27.2 UITests/RandomTapTests UITests/WalkTests
   phone duo "iPhone Duo" 27.2 UITests/WalkTests/testFirstDayAndFreeUse
 fi
