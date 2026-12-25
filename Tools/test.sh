@@ -31,8 +31,6 @@ phone() {
   local log="out/$name.log" pick=()
   # Started before the tests: a slow Mac needs minutes, and the first test would give up.
   xcrun simctl bootstatus "$sim" -b > /dev/null
-  # An iOS 27.2 simulator says it is ready long before its test App Store and its notifications answer.
-  [ "$IOS" = 27 ] && sleep 240
   if [ "$name" = store ]; then
     xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
   fi
@@ -49,9 +47,9 @@ phone() {
   # GitHub refuses files over 100 MB, and one long recording of a failed test would lose every result.
   find "out/shots-$name" -name "*.mp4" -size +40M -delete
   tail -c 300000 "$log" > out/t && mv out/t "$log"
-  if grep -q "The time can be picked\|This iPhone was asked before\|No button: \$" "$log"; then
+  if grep -q "The time can be picked\|This iPhone was asked before\|No button: [$]" "$log"; then
     # What the iPhone itself did with the question or the price, not only what the app asked.
-    xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard" OR process == "storekitd") AND (subsystem CONTAINS[c] "usernotifications" OR subsystem CONTAINS[c] "storekit" OR eventMessage CONTAINS[c] "authorization")' 2>/dev/null | grep -v "compose failure" | tail -c 400000 > "out/notifications-$name.log"
+    xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard" OR process == "storekitd") AND (subsystem CONTAINS[c] "usernotifications" OR subsystem CONTAINS[c] "storekit" OR eventMessage CONTAINS[c] "authorization")' 2>/dev/null | grep -iE "^Timestamp|archway|storekitd|Automatically create data provider" | cut -c1-400 | tail -c 400000 > "out/notifications-$name.log"
   fi
   xcrun simctl delete "$sim"
 }
