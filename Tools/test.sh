@@ -45,8 +45,8 @@ phone() {
   # GitHub refuses files over 100 MB, and one long recording of a failed test would lose every result.
   find "out/shots-$name" -name "*.mp4" -size +40M -delete
   tail -c 300000 "$log" > out/t && mv out/t "$log"
-  if grep -q "The time can be picked" "$log"; then
-    xcrun simctl spawn "$sim" log show --last 30m --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard") AND eventMessage CONTAINS[c] "versearchway" AND eventMessage CONTAINS[c] "notif"' 2>/dev/null | tail -c 200000 > "out/notifications-$name.log"
+  if grep -q "The time can be picked\|This iPhone was asked before" "$log"; then
+    xcrun simctl spawn "$sim" log show --last 20m --info --style compact --predicate 'subsystem CONTAINS[c] "usernotifications" AND (process == "VerseArchway" OR eventMessage CONTAINS "versearchway.ios")' 2>/dev/null | tail -c 300000 > "out/notifications-$name.log"
   fi
   xcrun simctl delete "$sim"
 }
