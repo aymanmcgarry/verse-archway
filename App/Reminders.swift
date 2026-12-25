@@ -17,6 +17,10 @@ enum Reminders {
 
     /// Replaces every waiting reminder. Runs each time the app opens, which keeps 60 days ahead filled.
     static func schedule(_ choices: Choices) async {
+        // Until the first reminder is switched on, the app never talks to the iPhone's notifications.
+        let everOn = "remindersEverOn"
+        if choices.reminderOn { UserDefaults.standard.set(true, forKey: everOn) }
+        guard UserDefaults.standard.bool(forKey: everOn) else { return }
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         for (i, item) in ReminderPlan.items(from: .now, choices: choices).enumerated() {
