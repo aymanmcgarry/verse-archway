@@ -19,6 +19,9 @@ extension Bible {
         }
     }
 
+    /// Both names in one line, for the list in Settings.
+    var fullName: String { name == tapName ? name : "\(name) · \(tapName)" }
+
     var note: String {
         switch self {
         case .kingJames: String(localized: "The classic words")
