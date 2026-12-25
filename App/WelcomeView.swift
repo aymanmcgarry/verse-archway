@@ -4,6 +4,8 @@ import SwiftUI
 struct WelcomeView: View {
     @Environment(AppModel.self) private var model
     @State private var showsSteps = false
+    /// Where the words start. The doors end there, because white words can't be read on the pale one.
+    @State private var wordsTop: CGFloat = 430
     @Environment(\.dynamicTypeSize) private var textSize
     private let blue = Color(hex: 0x1A0C86)
 
@@ -15,6 +17,7 @@ struct WelcomeView: View {
                         Text("A Bible verse on your Lock Screen, every day")
                             .font(.verse(34, relativeTo: .largeTitle)).foregroundStyle(.white)
                             .accessibilityAddTraits(.isHeader)
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { wordsTop = $0 }
                         Text("Which Bible would you like?").font(.ui(16.5)).foregroundStyle(.white).padding(.top, 6)
                         ForEach(Bible.allCases, id: \.self) { bible in BibleCard(bible: bible, selected: model.choices.bible == bible) { model.choices.bible = bible } }
                         Button("Continue") { showsSteps = true }
@@ -30,9 +33,10 @@ struct WelcomeView: View {
             .background(alignment: .top) {
                 // Very large text fills the page, and white words can't be read on the pale door.
                 if !textSize.isAccessibilitySize {
-                    Arches(style: .cobalt, top: 84, step: 34, opening: 112)
-                        .frame(height: 430)
-                        .overlay(alignment: .bottom) { LinearGradient(colors: [blue.opacity(0), blue], startPoint: .top, endPoint: .bottom).frame(height: 180) }
+                    let size = min(1, max(0, wordsTop / 430))
+                    Arches(style: .cobalt, top: 84 * size, step: 34 * size, opening: 112 * size)
+                        .frame(height: 430 * size)
+                        .overlay(alignment: .bottom) { LinearGradient(colors: [blue.opacity(0), blue], startPoint: .top, endPoint: .bottom).frame(height: 180 * size) }
                         .ignoresSafeArea()
                 }
             }
