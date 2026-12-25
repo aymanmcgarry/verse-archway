@@ -38,7 +38,7 @@ for path in FILES:
 
 catalog = json.loads((ROOT / "Languages/Localizable.xcstrings").read_text(encoding="utf-8"))["strings"]
 # Texts that are not for reading: symbols, file names, saved keys, fonts, web links and lone blanks.
-CODE = re.compile(r"^(|CFBundle\w+|mailto:.*|Verse Archway %@|[a-z0-9.%@_-]+|https?:.*|[\w.-]+\.(png|ttf)|Figtree-\w+|Newsreader-\w+|Amiri-\w+|group\.\S+|app\.\S+|[\s%@()\\n]+|%lld|day%@|Verse\.png|\W*)$")
+CODE = re.compile(r"^(|CFBundle\w+|mailto:.*|Verse Archway %@|[a-z0-9.%@_-]+|https?:.*|[\w.-]+\.(png|ttf)|Figtree-\w+|Newsreader-\w+|Amiri-\w+|iPad|group\.\S+|app\.\S+|[\s%@()\\n]+|%lld|day%@|Verse\.png|\W*)$")
 upcoming = json.loads((ROOT / "Upcoming/additions.json").read_text(encoding="utf-8"))
 in_code |= {a[k] for a in upcoming for k in ("topic", "style")}
 for text in sorted(in_code):
