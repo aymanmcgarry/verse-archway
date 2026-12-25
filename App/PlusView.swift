@@ -6,6 +6,7 @@ struct PlusView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.purchase) private var purchase
     @State private var choseYearly = false
     @State private var isBuying = false
     @State private var alert: Message?
@@ -18,14 +19,16 @@ struct PlusView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { g in
+                // On an iPhone SE the doors shrink, so the renewal terms show without scrolling.
+                let short = g.size.height < 700 && g.size.width <= 600
                 ScrollView {
-                    VStack(spacing: 16) {
+                    VStack(spacing: short ? 10 : 16) {
                         HStack(alignment: .top) {
-                            Text("A verse for what you face").font(.verse(36, relativeTo: .largeTitle)).foregroundStyle(.white)
+                            Text("A verse for what you face").font(.verse(short ? 28 : 36, relativeTo: .largeTitle)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
                             RoundButton(symbol: "xmark", label: "Close") { dismiss() }
                         }
-                        doors(height: g.size.width > 600 ? 190 : min(110, max(70, g.size.height * 0.13)))
+                        doors(height: g.size.width > 600 ? 190 : short ? 46 : min(110, max(70, g.size.height * 0.13)), spacing: short ? 10 : 16)
                         Spacer(minLength: 0)
                         buying
                     }
@@ -57,8 +60,8 @@ struct PlusView: View {
     private var topics: Int { Topic.allCases.count }
     private var styles: Int { ArchStyle.allCases.count }
 
-    private func doors(height: CGFloat) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 4), spacing: 16) {
+    private func doors(height: CGFloat, spacing: CGFloat) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 4), spacing: spacing) {
             ForEach(Topic.allCases.prefix(8)) { topic in
                 VStack(spacing: 8) {
                     Door(style: topic.style).frame(height: height)
@@ -126,7 +129,7 @@ struct PlusView: View {
         guard !isBuying, let product = choseYearly ? model.shop.yearly : model.shop.monthly else { return }
         isBuying = true
         Task {
-            let outcome = await model.buy(product)
+            let outcome = await model.buy(product, with: purchase)
             isBuying = false
             switch outcome {
             case .bought: dismiss()

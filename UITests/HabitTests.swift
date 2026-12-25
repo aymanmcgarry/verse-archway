@@ -88,7 +88,11 @@ final class RefusalTests: AppCase {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 10)); Thread.sleep(forTimeInterval: 2); shot("18c-iphone-settings")
         let allow = settings.switches.firstMatch
-        guard allow.waitForExistence(timeout: 8) else { return XCTFail("No switch in iPhone Settings") }
+        if !allow.waitForExistence(timeout: 25) {
+            // iPhone Settings sometimes stays blank the first time in a simulator.
+            settings.terminate(); app.activate(); tap("Open iPhone Settings"); shot("18c-iphone-settings-again")
+        }
+        guard allow.waitForExistence(timeout: 25) else { return XCTFail("No switch in iPhone Settings") }
         (allow.switches.firstMatch.exists ? allow.switches.firstMatch : allow).tap()
         app.activate()
         XCTAssertTrue(app.staticTexts["One notification a day with the verse in it. Nothing else, ever."].waitForExistence(timeout: 8), "Works without asking again")
