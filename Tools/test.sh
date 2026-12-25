@@ -79,7 +79,7 @@ else
   phone refusal "iPhone 17" 27.2 UITests/RefusalTests
   phone large "iPhone 18 Pro Max" 27.2 $SCREENS
   phone ipad "iPad (A16)" 27.2 UITests/RandomTapTests UITests/WalkTests
-  phone duo "iPhone Duo" 27.2 UITests/WalkTests/testFirstDayAndFreeUse
+  phone duo "iPhone Duo" 27.2 $SCREENS
 fi
 
 # The version customers get must hold no test switches.
