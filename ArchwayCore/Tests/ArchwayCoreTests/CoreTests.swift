@@ -296,6 +296,19 @@ final class ArabicTests: XCTestCase {
         }
     }
 
+    /// iPhones in Saudi Arabia often use the Islamic calendar.
+    func testTheIslamicCalendarGivesTheSameVerse() {
+        let library = VerseLibrary(translation: nil)
+        var islamic = Calendar(identifier: .islamicUmmAlQura), gregorian = Calendar(identifier: .gregorian)
+        islamic.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        gregorian.timeZone = islamic.timeZone
+        for day in stride(from: 0.0, to: 400, by: 1) {
+            let date = Date(timeIntervalSince1970: 1_798_000_000 + day * 86_400)
+            XCTAssertEqual(library.verse(at: date, choices: Choices(), calendar: islamic).id,
+                           library.verse(at: date, choices: Choices(), calendar: gregorian).id)
+        }
+    }
+
     func testDigitsFollowTheCountry() throws {
         XCTAssertEqual(try library("ar_SA").all.first { $0.id == "LUK 2:10" }?.ref, "لوقا ٢:١٠")
         XCTAssertEqual(try library("ar_AE").all.first { $0.id == "LUK 2:10" }?.ref, "لوقا 2:10")
