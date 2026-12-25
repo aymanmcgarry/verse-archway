@@ -41,7 +41,9 @@ phone() {
   if [ "$name" = store ]; then
     xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
   fi
-  for t in ${ONLY:-$*}; do pick+=("-only-testing:$t"); done
+  # The refusal phone keeps its own test: an iPhone asks about notifications only once.
+  local only=${ONLY:-}; [ "$name" = refusal ] && only=
+  for t in ${only:-$*}; do pick+=("-only-testing:$t"); done
   echo "== $name: $model, iOS $version" >> out/summary.txt
   local start=$SECONDS
   xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -parallel-testing-enabled NO \
@@ -52,8 +54,9 @@ phone() {
   # GitHub refuses files over 100 MB, and one long recording of a failed test would lose every result.
   find "out/shots-$name" -name "*.mp4" -size +40M -delete
   tail -c 300000 "$log" > out/t && mv out/t "$log"
-  if grep -q "The time can be picked\|This iPhone was asked before" "$log"; then
-    xcrun simctl spawn "$sim" log show --last 20m --info --style compact --predicate 'subsystem CONTAINS[c] "usernotifications" AND (process == "VerseArchway" OR eventMessage CONTAINS "versearchway.ios")' 2>/dev/null | tail -c 300000 > "out/notifications-$name.log"
+  if grep -q "The time can be picked\|This iPhone was asked before\|No button: [$]" "$log"; then
+    # What the iPhone itself did with the question or the price, not only what the app asked.
+    xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard" OR process == "storekitd") AND (subsystem CONTAINS[c] "usernotifications" OR subsystem CONTAINS[c] "storekit" OR eventMessage CONTAINS[c] "authorization")' 2>/dev/null | grep -iE "^Timestamp|archway|storekitd|Automatically create data provider" | cut -c1-400 | tail -c 400000 > "out/notifications-$name.log"
   fi
   xcrun simctl delete "$sim"
 }
