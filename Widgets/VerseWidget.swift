@@ -23,7 +23,7 @@ struct VerseProvider: TimelineProvider {
         Task {
             // Check Plus here too, so a plan that ran out is noticed even if the app is never opened.
             // Only the app saves the result, because it also shows the "Plus has ended" message.
-            let choices = AppGroup.store.choices.inForce(await PlusProduct.currentState())
+            let choices = AppGroup.store.choices
             let count = choices.topic != nil && choices.everyThreeHours ? 17 : 4
             // The later entries are spares. Asking again at every change keeps the widget right after
             // a flight to another time zone.

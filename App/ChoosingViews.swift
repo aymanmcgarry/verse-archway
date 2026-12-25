@@ -204,7 +204,7 @@ struct ReminderView: View {
 
     private func save(_ date: Date) {
         let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-        model.choices.reminderMinutes = (c.hour ?? 7) * 60 + (c.minute ?? 0)
+        model.choices.reminderMinutes = (c.hour ?? 7) * 60
     }
 
     private func turnOn() {

@@ -78,7 +78,7 @@ public struct VerseLibrary: Sendable {
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = calendar.timeZone
         let c = gregorian.dateComponents([.month, .day], from: date)
-        let before = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
+        let before = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
         return before[c.month! - 1] + c.day! - 1
     }
 

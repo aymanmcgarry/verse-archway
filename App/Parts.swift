@@ -99,7 +99,7 @@ struct Page<Content: View, Footer: View>: View {
                 .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom) {
+        .overlay(alignment: .bottom) {
             // Without buttons there is nothing to hide the list under.
             if Footer.self != EmptyView.self {
                 VStack(spacing: 4) { footer }.padding(.horizontal, 20).padding(.bottom, 6)
