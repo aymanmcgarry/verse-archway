@@ -103,7 +103,7 @@ public struct Choices: Codable, Equatable, Sendable {
         let d = Choices()
         bible = (try? c.decode(Bible.self, forKey: .bible)) ?? d.bible
         topic = try? c.decode(Topic.self, forKey: .topic)
-        everyThreeHours = (try? c.decode(Bool.self, forKey: .everyThreeHours)) ?? d.everyThreeHours
+        everyThreeHours = d.everyThreeHours
         style = (try? c.decode(ArchStyle.self, forKey: .style)) ?? d.style
         reminderOn = (try? c.decode(Bool.self, forKey: .reminderOn)) ?? d.reminderOn
         reminderMinutes = (try? c.decode(Int.self, forKey: .reminderMinutes)) ?? d.reminderMinutes

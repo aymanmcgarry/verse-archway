@@ -260,7 +260,7 @@ final class AppModel {
 
     private func applyEverywhere() {
         WidgetCenter.shared.reloadAllTimelines()
-        let c = inForce
+        let c = choices
         let previous = scheduling
         previous?.cancel()
         scheduling = Task {

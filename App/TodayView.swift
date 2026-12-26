@@ -123,7 +123,6 @@ private struct VerseBlock: View {
             verse(25)
             verse(22)
             verse(19)
-            ScrollView { verse(19) }
         }
     }
 
