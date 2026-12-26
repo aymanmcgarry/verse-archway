@@ -25,7 +25,7 @@ jobs:
         ios: ${{ fromJSON(inputs.ios == 'both' && '["26","27"]' || format('["{0}"]', inputs.ios)) }}
     # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
     runs-on: ${{ matrix.ios == '27' && 'xcode-27' || 'macos-15' }}
-    timeout-minutes: 75
+    timeout-minutes: 180
     env:
       IOS: "${{ matrix.ios }}"
       XCODE: "${{ matrix.ios == '27' && '27.2' || '26.2' }}"
