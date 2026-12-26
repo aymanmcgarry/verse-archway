@@ -67,14 +67,4 @@ final class WidgetTests: AppCase {
         XCTAssertTrue(free.blue > free.green && free.blue > free.red, "The widget kept the paid style: \(free)")
         XCTAssertEqual(verse.label, daily, "The widget kept the paid topic")
     }
-
-    private func color(x: Double, y: Double) -> (red: UInt8, green: UInt8, blue: UInt8) {
-        let image = XCUIScreen.main.screenshot().image.cgImage!
-        var px = [UInt8](repeating: 0, count: 4)
-        let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
-                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        let w = Double(image.width), h = Double(image.height)
-        ctx.draw(image, in: CGRect(x: -x * w, y: -(1 - y) * h, width: w, height: h))
-        return (px[0], px[1], px[2])
-    }
 }

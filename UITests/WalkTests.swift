@@ -89,8 +89,67 @@ class AppCase: XCTestCase {
 
     func back() {
         // On an iPhone Duo the button is beside the page, not in the bar above it.
-        let named = app.buttons["BackButton"].firstMatch
-        (named.exists ? named : app.navigationBars.buttons.firstMatch).tap()
+        let named = app.buttons["BackButton"].firstMatch, arrow = named.exists ? named : app.navigationBars.buttons.firstMatch
+        let page = app.navigationBars[app.navigationBars.firstMatch.identifier]
+        arrow.tap()
+        // Once, on Dec 26, 2026, the iPhone showed the press and did nothing. A person would press again, and the summary tells about it.
+        if !page.waitForNonExistence(timeout: 4) {
+            print("AUDIT| Back did nothing on \(page.identifier), pressed again")
+            arrow.tap()
+            XCTAssertTrue(page.waitForNonExistence(timeout: 8), "Back does not work")
+        }
+    }
+
+    func color(x: Double, y: Double) -> (red: UInt8, green: UInt8, blue: UInt8) {
+        let image = XCUIScreen.main.screenshot().image.cgImage!
+        var px = [UInt8](repeating: 0, count: 4)
+        let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let w = Double(image.width), h = Double(image.height)
+        ctx.draw(image, in: CGRect(x: -x * w, y: -(1 - y) * h, width: w, height: h))
+        return (px[0], px[1], px[2])
+    }
+
+    /// Wall, words and small words of each style, written here again so a mix-up in the app can't hide itself.
+    private static let looks: [String: [Int]] = [
+        "Cobalt": [0x2412C4, 0x23104F, 0x5A22D6], "Coral": [0xB30F3C, 0x4A0A1C, 0xB01238], "Olive": [0x003B3A, 0x032F2C, 0x006A58],
+        "Night": [0x070B33, 0x1A1038, 0x6A1F10], "Rose": [0x5C0A4A, 0x4A0838, 0xA0126C], "Gold": [0x7A3300, 0x4A2000, 0x8F4200],
+    ]
+
+    /// Looks at the colors that are really on the screen. All must come from one style. `page` is false where the app's own page lies around the picture.
+    func checkLook(_ style: String, _ place: String, page: Bool = true, file: StaticString = #filePath, line: UInt = #line) {
+        Thread.sleep(forTimeInterval: 1)
+        let image = XCUIScreen.main.screenshot().image.cgImage!, w = image.width, h = image.height
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        px.withUnsafeMutableBytes {
+            CGContext(data: $0.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        }
+        var colors: [Int: Int] = [:], all = 0
+        for y in stride(from: 0, to: h, by: 3) {
+            for x in stride(from: 0, to: w, by: 3) {
+                let i = (y * w + x) * 4
+                colors[Int(px[i]) << 16 | Int(px[i + 1]) << 8 | Int(px[i + 2]), default: 0] += 1; all += 1
+            }
+        }
+        func share(_ color: Int) -> Double {
+            let near = colors.filter { c, _ in [16, 8, 0].allSatisfy { abs((c >> $0 & 255) - (color >> $0 & 255)) <= 6 } }
+            return Double(near.values.reduce(0, +)) / Double(all) * 100
+        }
+        for (name, look) in Self.looks {
+            let wall = share(look[0]), words = share(look[1]), small = share(look[2])
+            let found = "\(place), \(name): wall \(wall)%, words \(words)%, small words \(small)%"
+            if name == style {
+                XCTAssertTrue(wall > 0.8 && words > 0.05 && small > 0.004, "Not in \(style). \(found)", file: file, line: line)
+            } else {
+                XCTAssertTrue(wall < 0.1 && (words < 0.1 || !page), "Should be \(style). \(found)", file: file, line: line)
+            }
+        }
+    }
+
+    /// The verse on Today, with its place in the Bible.
+    var verseOnToday: String {
+        app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "(?s).*[0-9٠-٩]+:[0-9٠-٩]+.*")).firstMatch.label
     }
 
     /// Scrolls to the end of a page. Its last words must stand above the buttons that stay in place.
@@ -108,6 +167,14 @@ class AppCase: XCTestCase {
             before = last.frame
         }
         shot("70-end-\(name)\(size)")
+        // Before iOS 26 nothing blurs what scrolls under the title, so the bar must be plain page color.
+        let bar = app.navigationBars.firstMatch.frame
+        if #unavailable(iOS 26) {
+            for x in stride(from: 0.02, through: 0.98, by: 0.08) {
+                let c = color(x: x, y: Double(bar.maxY - 3) / Double(app.frame.height))
+                XCTAssertTrue(c.red > 225 && c.green > 220 && c.blue > 240, "The page shows under the title at \(name): \(c)", file: file, line: line)
+            }
+        }
         guard last.exists, button(name).exists else { return XCTFail("Not found: \(words), or \(name)", file: file, line: line) }
         XCTAssertLessThanOrEqual(last.frame.maxY, button(name).frame.minY, "\(words) is under \(name)", file: file, line: line)
     }
@@ -165,7 +232,7 @@ final class WalkTests: AppCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", t("Luke 2:10"))).firstMatch.exists)
     }
 
-    func testBuyingPlus() {
+    func testBuyingPlus() throws {
         start("-reset", "-skipWelcome")
         tap("Topics"); shot("11-topics-free")
         tap("Peace"); shot("12-plus")
@@ -187,6 +254,13 @@ final class WalkTests: AppCase {
         XCTAssertFalse(app.buttons[t("Get Plus")].exists, "Selling stops after paying")
         start(); XCTAssertTrue(button("Reminder").waitForExistence(timeout: 8))
         XCTAssertTrue(latin(button("Reminder").label).contains("8:45"), "Kept after closing the app: \(button("Reminder").label)")
+        checkLook("Olive", "Today with Plus")
+
+        // The plan ends. Everything that was picked and paid for must go, in what the app says and in what it draws.
+        try session.expireSubscription(productIdentifier: "app.versearchway.plus.monthly")
+        start(); XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 15)); tap("OK"); shot("19-plan-ended")
+        checkFreeRows(); checkLook("Cobalt", "Today after the plan ended")
+        tap("Reminder"); XCTAssertEqual(app.switches.firstMatch.value.map { latin("\($0)") }, "0"); XCTAssertEqual(app.pickerWheels.count, 0)
     }
 
     func testFavorites() {
@@ -228,11 +302,38 @@ final class WalkTests: AppCase {
         XCTAssertTrue(button("Get Plus").waitForExistence(timeout: 5), "Still free after the refusal"); shot("23b-still-free")
     }
 
+    private func checkFreeRows(file: StaticString = #filePath, line: UInt = #line) {
+        for (row, value) in [("Topics", "Daily verse"), ("Styles", "Cobalt"), ("Reminder", "Off")] {
+            XCTAssertTrue(button(row).waitForExistence(timeout: 8), row, file: file, line: line)
+            XCTAssertTrue(button(row).label.contains(t(value)), "\(row) says \(button(row).label), not \(value)", file: file, line: line)
+        }
+    }
+
+    /// The colors and the verse in every place that shows them, first with Plus and then after it ended.
+    func testNothingPaidIsDrawnAfterPlusEnds() {
+        func checkPlaces(_ style: String, _ when: String) {
+            checkLook(style, "Today \(when)")
+            tap("Share"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); checkLook(style, "Share \(when)", page: false); shot("22-share-\(when)"); tap("Close")
+            tap("Favorites"); tap("Share"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10))
+            checkLook(style, "Saved verse \(when)", page: false); shot("22b-saved-\(when)"); tap("Close"); back()
+        }
+        start("-reset", "-skipWelcome"); XCTAssertTrue(button("Topics").waitForExistence(timeout: 8))
+        let daily = verseOnToday
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-topic", "Peace", "-style", "Rose"); tap("Save to favorites")
+        XCTAssertTrue(button("Topics").label.contains(t("Peace"))); XCTAssertTrue(button("Styles").label.contains(t("Rose")))
+        XCTAssertNotEqual(verseOnToday, daily); checkPlaces("Rose", "with Plus")
+
+        start("-wasPlus", "yearly"); XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10)); tap("OK")
+        checkFreeRows(); XCTAssertEqual(verseOnToday, daily, "The free daily verse"); checkPlaces("Cobalt", "after Plus")
+        tap("Topics"); XCTAssertTrue(button("New verse").label.contains(t("Once a day")), button("New verse").label); back()
+        tap("Settings"); XCTAssertTrue(button("Get Plus").waitForExistence(timeout: 5)); XCTAssertFalse(button("Manage").exists)
+    }
+
     func testPlusEnded() {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10))
         shot("21-ended"); tap("OK"); shot("21b-free-again")
-        XCTAssertTrue(button("Topics").label.contains(t("Daily verse"))); XCTAssertTrue(button("Styles").label.contains(t("Cobalt"))); XCTAssertTrue(button("Reminder").label.contains(t("Off")))
+        checkFreeRows()
         let plus = button("Subscribe for")
         tap("Topics"); XCTAssertTrue(button("Daily verse").isSelected); XCTAssertFalse(button("Peace").isSelected)
         for name in ["Peace", "New verse"] { tap(name); XCTAssertTrue(plus.waitForExistence(timeout: 10), name); tap("Close") }

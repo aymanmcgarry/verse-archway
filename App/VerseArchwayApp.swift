@@ -9,6 +9,8 @@ struct VerseArchwayApp: App {
     init() {
         let bar = UINavigationBarAppearance()
         bar.configureWithTransparentBackground()
+        // iOS 26 blurs what scrolls under the title. Before that, the words of the page would mix with it.
+        if #unavailable(iOS 26) { bar.backgroundColor = UIColor(Look.page) }
         bar.titleTextAttributes = [
             .font: UIFont(name: Look.verseFont(bold: true), size: 23) ?? .preferredFont(forTextStyle: .headline),
             .foregroundColor: UIColor(Look.ink),
