@@ -38,6 +38,12 @@ phone() {
   local only=${ONLY:-}; [ "$name" = refusal ] && only=
   for t in ${only:-$*}; do pick+=("-only-testing:$t"); done
   echo "== $name: $model, iOS $version" >> out/summary.txt
+  if [ "$IOS" = 27 ] && [ "$name" != refusal ]; then
+    # A fresh iOS 27 phone has no prices at first. Installing the app and one purchase nobody counts wakes its test store.
+    xcrun simctl install "$sim" "$(find /tmp/dd/Build/Products/Debug-iphonesimulator -maxdepth 1 -name VerseArchway.app)"
+    xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:UITests/WalkTests/testRefusedByAParentStaysFree \
+      -parallel-testing-enabled NO > /dev/null 2>&1 || true
+  fi
   local start=$SECONDS
   xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -parallel-testing-enabled NO \
     -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1

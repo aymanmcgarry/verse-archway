@@ -40,8 +40,8 @@ final class PlusTests: XCTestCase {
 
     override func tearDown() async throws { session.clearTransactions() }
 
-    private func waitFor(_ state: PlusState, _ model: AppModel) async throws {
-        for _ in 0..<40 {
+    private func waitFor(_ state: PlusState, _ model: AppModel, seconds: Int = 10) async throws {
+        for _ in 0..<seconds * 4 {
             await model.refreshPlus()
             if model.plus == state { return }
             try await Task.sleep(for: .milliseconds(250))
@@ -146,7 +146,10 @@ final class PlusTests: XCTestCase {
     }
 
     /// Cancelled, but the month is paid for.
+    /// The month really runs out here, in 30 seconds. On iOS 27.2 an open app does not notice a monthly plan that the test store ends by command.
     func testCancelledPlanLastsUntilItsEnd() async throws {
+        session.timeRate = .oneRenewalEveryThirtySeconds
+        defer { session.timeRate = .realTime }
         let model = AppModel(store: store)
         await model.shop.load()
         _ = await model.buy(try XCTUnwrap(model.shop.monthly))
@@ -154,9 +157,10 @@ final class PlusTests: XCTestCase {
         try await Task.sleep(for: .seconds(1))
         await model.refreshPlus()
         XCTAssertEqual(model.plus, .monthly)
-        try session.expireSubscription(productIdentifier: PlusProduct.monthly)
-        try await waitFor(.none, model)
+        try await waitFor(.none, model, seconds: 60)
         XCTAssertFalse(model.paymentFailed)
+        let again = await model.buy(try XCTUnwrap(model.shop.monthly))
+        XCTAssertEqual(again, .bought); XCTAssertEqual(model.plus, .monthly, "Can come back after the plan ended")
     }
 
     /// Changing plans on Apple's page. Plus must stay on throughout, with only one plan running.
@@ -348,9 +352,9 @@ final class PlusTests: XCTestCase {
 
         let payer = AppModel(store: store)
         await payer.shop.load()
-        _ = await payer.buy(try XCTUnwrap(payer.shop.monthly))
+        _ = await payer.buy(try XCTUnwrap(payer.shop.yearly))
         shown = await shouldShow(new()); XCTAssertFalse(shown, "Has Plus")
-        try session.expireSubscription(productIdentifier: PlusProduct.monthly)
+        try session.expireSubscription(productIdentifier: PlusProduct.yearly)
         try await waitFor(.none, payer)
         payer.showsEnded = false; payer.widgetIsAdded = { true }
         shown = await payer.shouldShowPlusOnce(); XCTAssertFalse(shown, "Had Plus")
@@ -418,6 +422,25 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(widget.entries(plus: .none).count, 4, "One verse a day")
         XCTAssertEqual(model.content(of: verse).style, .cobalt, "The picture of a saved verse")
         XCTAssertEqual(model.choices, paid, "Saved for when they come back")
+    }
+
+    /// The picture that is sent, not only the one on the page.
+    func testSentPictureHasTheStyleOfItsVerse() throws {
+        let verse = VerseLibrary.shared.verse(at: .now, choices: Choices())
+        for style in ArchStyle.allCases {
+            let picture = try XCTUnwrap(VersePicture(VerseContent(verse: verse, bible: .kingJames, style: style)))
+            let image = try XCTUnwrap(UIImage(data: picture.png)?.cgImage)
+            var px = [UInt8](repeating: 0, count: 4)
+            px.withUnsafeMutableBytes {
+                let context = CGContext(data: $0.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                // The top left corner is plain wall.
+                context?.draw(image, in: CGRect(x: -9, y: 10 - image.height, width: image.width, height: image.height))
+            }
+            var wall: (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            UIColor(ArchColors.of(style).walls[0]).getRed(&wall.0, green: &wall.1, blue: &wall.2, alpha: &wall.3)
+            for (got, want) in zip(px, [wall.0, wall.1, wall.2]) { XCTAssertEqual(Double(got), Double(want * 255), accuracy: 6, style.rawValue) }
+        }
     }
 
     func testPaidChoicesOpenThePlusPageInstead() {

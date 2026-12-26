@@ -22,7 +22,7 @@ final class AuditTests: AppCase {
 
     private static let topics = ["Peace", "Strength", "Hope", "Grief", "Thanks", "Fear", "Love", "Forgiveness"]
 
-    private func check(_ screen: String) {
+    private func check(_ screen: String, again: Bool = true) {
         Thread.sleep(forTimeInterval: 0.8)
         do {
             try app.performAccessibilityAudit { issue in
@@ -32,6 +32,10 @@ final class AuditTests: AppCase {
                 self.found.append("\(screen) | \(issue.compactDescription) | \(name.prefix(60)) | \(e?.frame.debugDescription ?? "")")
                 return true
             }
+        } catch where again {
+            // Apple's check can run out of time on a slow Mac. One more try, and the screen still has to pass it.
+            print("AUDIT| \(screen): the check did not finish, tried again")
+            check(screen, again: false)
         } catch { found.append("\(screen) | the check itself failed: \(error)") }
     }
 

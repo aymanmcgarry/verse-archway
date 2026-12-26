@@ -22,12 +22,14 @@ final class Shop {
     }
 
     /// The page passes SwiftUI's own purchase action, so Apple's payment sheet opens in front of it.
-    func buy(_ product: Product, with action: PurchaseAction?) async -> Outcome {
+    func buy(_ product: Product, with action: PurchaseAction?, secondTry: Bool = false) async -> Outcome {
         do {
             let result = if let action { try await action(product) } else { try await product.purchase() }
             switch result {
             case .success(.verified(let t)):
                 await t.finish()
+                // iOS 27 can answer with the old plan that has ended, and sell nothing. Asking once more then sells the new one.
+                if let end = t.expirationDate, end < .now { return secondTry ? .failed : await buy(product, with: action, secondTry: true) }
                 return .bought
             case .success(.unverified): return .failed
             case .userCancelled: return .cancelled
