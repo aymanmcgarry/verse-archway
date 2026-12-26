@@ -55,6 +55,7 @@ final class AppModel {
     private var want: Want?
     private(set) var scheduling: Task<Void, Never>?
     private var approval: Task<Void, Never>?
+    private var refreshing: Task<Void, Never>?
     var schedule: (Choices) async -> Void = { await Reminders.schedule($0) }
 
     init(store: ChoicesStore = AppGroup.store) {
@@ -217,7 +218,18 @@ final class AppModel {
 
     func plusPageClosed() { want = nil }
 
+    /// One at a time, or an older answer could arrive last.
     func refreshPlus() async {
+        let previous = refreshing
+        let mine = Task {
+            await previous?.value
+            await askAboutPlus()
+        }
+        refreshing = mine
+        await mine.value
+    }
+
+    private func askAboutPlus() async {
         var new = await PlusProduct.currentState()
         #if DEBUG
         if let forced = Debug.plus { new = forced }
