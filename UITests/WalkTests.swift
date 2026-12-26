@@ -232,7 +232,7 @@ final class WalkTests: AppCase {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10))
         shot("21-ended"); tap("OK"); shot("21b-free-again")
-        XCTAssertTrue(button("Topics").label.contains("Daily verse")); XCTAssertTrue(button("Styles").label.contains("Cobalt")); XCTAssertTrue(button("Reminder").label.contains("Off"))
+        XCTAssertTrue(button("Topics").label.contains(t("Daily verse"))); XCTAssertTrue(button("Styles").label.contains(t("Cobalt"))); XCTAssertTrue(button("Reminder").label.contains(t("Off")))
         let plus = button("Subscribe for")
         tap("Topics"); XCTAssertTrue(button("Daily verse").isSelected); XCTAssertFalse(button("Peace").isSelected)
         for name in ["Peace", "New verse"] { tap(name); XCTAssertTrue(plus.waitForExistence(timeout: 10), name); tap("Close") }
