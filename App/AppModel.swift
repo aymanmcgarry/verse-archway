@@ -209,7 +209,7 @@ final class AppModel {
     func set(plus new: PlusState) {
         // Whoever has had Plus knows the page.
         if new.isActive { store.sawPlusPage = true }
-        guard new != plus, new.isActive || !plus.isActive else { return }
+        guard new != plus else { return }
         if PlusState.hasEnded(from: plus, to: new) { showsEnded = true }
         plus = new
         store.plus = new
