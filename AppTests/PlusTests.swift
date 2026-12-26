@@ -159,6 +159,8 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(model.plus, .monthly)
         try await waitFor(.none, model, seconds: 60)
         XCTAssertFalse(model.paymentFailed)
+        let again = await model.buy(try XCTUnwrap(model.shop.monthly))
+        XCTAssertEqual(again, .bought); XCTAssertEqual(model.plus, .monthly, "Can come back after the plan ended")
     }
 
     /// Changing plans on Apple's page. Plus must stay on throughout, with only one plan running.
