@@ -38,9 +38,17 @@ final class HabitTests: AppCase {
         tap("Reminder"); shot("56-huge-reminder"); back()
         tap("Topics"); shot("57-huge-topics"); tap("Forgiveness"); shot("58-huge-plus")
         app.swipeUp(); shot("59-huge-plus-end")
+<<<<<<< HEAD
         XCTAssertTrue(button("Subscribe for").isHittable || button("Restore").isHittable, "The end of the page can be reached")
         app.swipeDown(); tap("Close")
         open(["-reset", "-skipWelcome", "-wasPlus", "yearly"]); XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10)); shot("59b-huge-ended")
+=======
+        for _ in 0..<4 where !button("Restore").isHittable { app.swipeUp() }
+        XCTAssertTrue(button("Restore").isHittable, "The end of the page can be reached"); shot("59a-huge-plus-links")
+        for _ in 0..<5 where !button("Close").isHittable { app.swipeDown() }
+        tap("Close")
+        open(["-reset", "-skipWelcome", "-wasPlus", "yearly"]); XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); shot("59b-huge-ended")
+>>>>>>> main
         app.swipeUp(); XCTAssertTrue(button("Get Plus again").isHittable); shot("59c-huge-ended-end")
     }
 

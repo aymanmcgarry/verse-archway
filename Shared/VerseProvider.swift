@@ -18,21 +18,22 @@ struct VerseProvider: TimelineProvider {
 
     func placeholder(in context: Context) -> VerseEntry { entry(at: .now, Choices()) }
 
-    func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) { completion(snapshot()) }
+    func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) { Task { completion(await snapshot()) } }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<VerseEntry>) -> Void) {
-        Task {
-            // Check Plus here too, so a plan that ran out is noticed even if the app is never opened.
-            // Only the app saves the result, because it also shows the "Plus has ended" message.
-            let entries = self.entries(plus: await PlusProduct.currentState())
-            // The later entries are spares. Asking again at every change keeps the widget right after
-            // a flight to another time zone.
-            completion(Timeline(entries: entries, policy: .after(entries[1].date)))
-        }
-    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<VerseEntry>) -> Void) { Task { completion(await timeline()) } }
+
+    // Both ask the iPhone about Plus, not the saved answer, so a plan that ran out is noticed even if the app
+    // is never opened. Only the app saves the result, because it also shows the "Plus has ended" message.
 
     /// The picture in the list of widgets.
-    func snapshot() -> VerseEntry { entry(at: .now, store.choices.inForce(store.plus)) }
+    func snapshot() async -> VerseEntry { entries(plus: await PlusProduct.currentState())[0] }
+
+    func timeline() async -> Timeline<VerseEntry> {
+        let entries = self.entries(plus: await PlusProduct.currentState())
+        // The later entries are spares. Asking again at every change keeps the widget right after
+        // a flight to another time zone.
+        return Timeline(entries: entries, policy: .after(entries[1].date))
+    }
 
     func entries(plus: PlusState) -> [VerseEntry] {
         let choices = store.choices.inForce(plus)
