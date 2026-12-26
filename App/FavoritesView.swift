@@ -55,6 +55,6 @@ struct FavoritesView: View {
             }
         }
         .onAppear { if shown.isEmpty { shown = model.savedVerses } }
-        .sheet(item: $sharing) { ShareView(content: VerseContent(verse: $0, bible: bible, style: model.inForce.style)) }
+        .sheet(item: $sharing) { ShareView(content: model.content(of: $0)) }
     }
 }

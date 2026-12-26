@@ -232,6 +232,13 @@ final class WalkTests: AppCase {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10))
         shot("21-ended"); tap("OK"); shot("21b-free-again")
+        XCTAssertTrue(button("Topics").label.contains("Daily verse")); XCTAssertTrue(button("Styles").label.contains("Cobalt")); XCTAssertTrue(button("Reminder").label.contains("Off"))
+        let plus = button("Subscribe for")
+        tap("Topics"); XCTAssertTrue(button("Daily verse").isSelected); XCTAssertFalse(button("Peace").isSelected)
+        for name in ["Peace", "New verse"] { tap(name); XCTAssertTrue(plus.waitForExistence(timeout: 10), name); tap("Close") }
+        back(); tap("Styles"); XCTAssertTrue(button("Cobalt").isSelected); XCTAssertFalse(button("Rose").isSelected)
+        tap("Rose"); XCTAssertTrue(plus.waitForExistence(timeout: 10), "Rose"); tap("Close")
+        back(); tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap(); XCTAssertTrue(plus.waitForExistence(timeout: 10), "Reminder"); tap("Close")
     }
 
     /// On every page with buttons that stay in place, at the usual and at the largest letters.

@@ -53,7 +53,8 @@ final class AppModel {
     var justFinishedWelcome = false
     var widgetIsAdded: () async -> Bool = AppModel.hasWidget
     private var want: Want?
-    private var scheduling: Task<Void, Never>?
+    private(set) var scheduling: Task<Void, Never>?
+    var schedule: (Choices) async -> Void = { await Reminders.schedule($0) }
 
     init(store: ChoicesStore = AppGroup.store) {
         #if DEBUG
@@ -72,6 +73,9 @@ final class AppModel {
         let c = inForce
         return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible(at: date, otherUntil: otherBibleUntil), style: c.style)
     }
+
+    /// A saved verse, as its picture is shared.
+    func content(of verse: Verse) -> VerseContent { VerseContent(verse: verse, bible: choices.bible, style: inForce.style) }
 
     func swapBible(at date: Date) {
         store.swapBible(at: date)
@@ -266,7 +270,7 @@ final class AppModel {
         scheduling = Task {
             // Wait for the old run to stop, or it could add one last reminder after this run has cleared them.
             await previous?.value
-            await Reminders.schedule(c)
+            await schedule(c)
         }
     }
 }

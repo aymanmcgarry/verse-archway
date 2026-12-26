@@ -2,37 +2,6 @@ import ArchwayCore
 import SwiftUI
 import WidgetKit
 
-struct VerseEntry: TimelineEntry {
-    let date: Date
-    let content: VerseContent
-}
-
-struct VerseProvider: TimelineProvider {
-    private func entry(at date: Date, _ choices: Choices) -> VerseEntry {
-        VerseEntry(date: date, content: VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: choices),
-                                                     bible: choices.bible(at: date, otherUntil: AppGroup.store.otherBibleUntil), style: choices.style))
-    }
-
-    func placeholder(in context: Context) -> VerseEntry { entry(at: .now, Choices()) }
-
-    func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) {
-        completion(entry(at: .now, AppGroup.store.choices.inForce(AppGroup.store.plus)))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<VerseEntry>) -> Void) {
-        Task {
-            // Check Plus here too, so a plan that ran out is noticed even if the app is never opened.
-            // Only the app saves the result, because it also shows the "Plus has ended" message.
-            let choices = AppGroup.store.choices.inForce(await PlusProduct.currentState())
-            let count = choices.topic != nil && choices.everyThreeHours ? 17 : 4
-            // The later entries are spares. Asking again at every change keeps the widget right after
-            // a flight to another time zone.
-            let dates = VerseLibrary.shared.changes(from: .now, count: count, choices: choices)
-            completion(Timeline(entries: dates.map { entry(at: $0, choices) }, policy: .after(dates[1])))
-        }
-    }
-}
-
 struct VerseWidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetRenderingMode) private var mode
