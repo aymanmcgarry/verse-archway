@@ -49,6 +49,24 @@ class AppCase: XCTestCase {
         (named.exists ? named : app.navigationBars.buttons.firstMatch).tap()
     }
 
+    /// Scrolls to the end of a page. Its last words must stand above the buttons that stay in place.
+    func checkEnd(_ words: String, above name: String, size: String = "", file: StaticString = #filePath, line: UInt = #line) {
+        let last = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        var before = CGRect.null
+        // At the largest letters the buttons fill the middle of a small screen, so the finger starts above them.
+        let window = app.frame, start = max(160, button(name).frame.minY - 30)
+        func point(_ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: window.midX, dy: y)) }
+        for _ in 0..<15 {
+            point(start).press(forDuration: 0.05, thenDragTo: point(80))
+            guard last.exists else { continue }
+            if last.frame == before { break }
+            before = last.frame
+        }
+        shot("70-end-\(name)\(size)")
+        guard last.exists, button(name).exists else { return XCTFail("Not found: \(words), or \(name)", file: file, line: line) }
+        XCTAssertLessThanOrEqual(last.frame.maxY, button(name).frame.minY, "\(words) is under \(name)", file: file, line: line)
+    }
+
     /// Turns the reminder on. The page explains the iPhone's question first, if it was never asked.
     func turnReminderOn() {
         app.switches.firstMatch.switches.firstMatch.tap()
@@ -99,9 +117,14 @@ final class WalkTests: AppCase {
         tap("Styles"); tap("Olive"); shot("15-styles"); tap("Done"); shot("15c-today-olive")
         tap("Reminder"); turnReminderOn()
         _ = answerPermission("Allow")
-        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8), "The time can be picked"); shot("17-reminder"); back()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8), "The time can be picked"); shot("17-reminder")
+        let wheels = app.pickerWheels
+        if wheels.firstMatch.exists { wheels.element(boundBy: 0).adjust(toPickerWheelValue: "8"); wheels.element(boundBy: 1).adjust(toPickerWheelValue: "45"); shot("17b-new-time") }
+        back(); XCTAssertTrue(button("Reminder").label.contains("8:45"), "The time that was picked: \(button("Reminder").label)")
         tap("Settings"); shot("10d-settings-plus")
         XCTAssertFalse(app.buttons["Get Plus"].exists, "Selling stops after paying")
+        start(); XCTAssertTrue(button("Reminder").waitForExistence(timeout: 8))
+        XCTAssertTrue(button("Reminder").label.contains("8:45"), "Kept after closing the app: \(button("Reminder").label)")
     }
 
     func testFavorites() {
@@ -147,6 +170,20 @@ final class WalkTests: AppCase {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10))
         shot("21-ended"); tap("OK"); shot("21b-free-again")
+    }
+
+    /// On every page with buttons that stay in place, at the usual and at the largest letters.
+    func testLastWordsStandAboveTheButtons() {
+        for size in ["L", "AccessibilityXXXL"] {
+            app.terminate()
+            app.launchArguments = ["-reset", "-date", "2026-12-24 09:41", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size]
+            app.launch()
+            tap("Continue"); checkEnd("Tap the wide one", above: "I’ve added it", size: size); tap("Skip for now")
+            tap("Topics"); checkEnd("Your widgets show verses", above: "See Plus", size: size); back()
+            tap("Styles"); checkEnd("Colors the app", above: "Done", size: size); back()
+            tap("Share"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); checkEnd("Sends this picture", above: "Share picture", size: size); tap("Close")
+            tap("Save to favorites"); tap("Favorites"); checkEnd("Saved on this iPhone only", above: "Send all as text", size: size)
+        }
     }
 
     func testStylesLongVerseAndLargeText() {

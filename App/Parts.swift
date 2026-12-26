@@ -21,7 +21,7 @@ struct QuietButton: ButtonStyle {
     var text = Look.accent
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        configuration.label.multilineTextAlignment(.center)
             .font(.ui(16.5, .semibold))
             .foregroundStyle(text)
             .frame(maxWidth: .infinity, minHeight: 44)

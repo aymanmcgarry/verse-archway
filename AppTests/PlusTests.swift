@@ -2,6 +2,7 @@ import ArchwayCore
 import StoreKit
 import StoreKitTest
 import SwiftUI
+import UserNotifications
 import XCTest
 @testable import VerseArchway
 
@@ -335,6 +336,17 @@ final class ModelTests: XCTestCase {
         let permission = await Reminders.permission()
         print("MEMORY| notification answer: \(permission.map { "\($0.rawValue)" } ?? "none") after \(Date.now.timeIntervalSince(start)) seconds")
         XCTAssertLessThan(Date.now.timeIntervalSince(start), 6)
+    }
+
+    func testPlannedRemindersKeepTheMinute() {
+        var choices = Choices()
+        choices.reminderOn = true; choices.reminderMinutes = 8 * 60 + 45
+        let planned = Reminders.requests(choices)
+        XCTAssertEqual(planned.count, 60); XCTAssertEqual(Set(planned.map(\.identifier)).count, 60)
+        for request in planned {
+            let time = (request.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+            XCTAssertEqual(time?.hour, 8); XCTAssertEqual(time?.minute, 45); XCTAssertFalse(request.content.body.isEmpty)
+        }
     }
 
     func testTapOnTheVerseShowsTheOtherBible() async {

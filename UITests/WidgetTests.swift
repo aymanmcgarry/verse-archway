@@ -53,6 +53,19 @@ final class WidgetTests: AppCase {
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w7-olive")
         let c = color(x: 0.15, y: 0.285)
         XCTAssertTrue(c.green > c.blue && c.green > c.red, "The widget is still in the old style: \(c)")
+
+        // So must a paid topic. When the plan ends, both leave the widget again.
+        let daily = verse.label
+        app.activate(); tap("Topics"); tap("Peace"); tap("Done")
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8-peace")
+        XCTAssertNotEqual(verse.label, daily, "The widget still shows the daily verse")
+        try session.expireSubscription(productIdentifier: "app.versearchway.plus.monthly")
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 15)); tap("OK")
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w9-plus-ended")
+        let free = color(x: 0.15, y: 0.285)
+        XCTAssertTrue(free.blue > free.green && free.blue > free.red, "The widget kept the paid style: \(free)")
+        XCTAssertEqual(verse.label, daily, "The widget kept the paid topic")
     }
 
     private func color(x: Double, y: Double) -> (red: UInt8, green: UInt8, blue: UInt8) {
