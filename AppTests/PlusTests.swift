@@ -230,6 +230,20 @@ final class PlusTests: XCTestCase {
         XCTAssertFalse(model.showsPlus)
     }
 
+    /// The same when Apple's news never arrives: nothing listens for it here.
+    func testParentApprovesWithoutNews() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        defer { session.askToBuyEnabled = false }
+        session.askToBuyEnabled = true
+        model.pick(topic: .love)
+        let outcome = await model.buy(try XCTUnwrap(model.shop.monthly))
+        XCTAssertEqual(outcome, .waiting)
+        try session.approveAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        for _ in 0..<60 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .monthly); XCTAssertEqual(model.inForce.topic, .love); XCTAssertFalse(model.showsPlus)
+    }
+
     func testParentDeclines() async throws {
         let model = AppModel(store: store)
         await model.shop.load()
