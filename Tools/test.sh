@@ -70,6 +70,36 @@ else
   phone duo "iPhone Duo" 27.2 $SCREENS
 fi
 
+# Proof that the free-limit tests notice a fault. Each line breaks one place, and one of the two tests must fail.
+sim=$(xcrun simctl create proof "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-26-2); xcrun simctl bootstatus "$sim" -b > /dev/null
+n=0
+broken() {
+  local what=$1 file=$2 from=$3 to=$4 result; n=$((n + 1)); cp "$file" /tmp/original.swift
+  FROM="$from" TO="$to" python3 -c "
+import os,sys
+p=sys.argv[1]; t=open(p).read(); a=os.environ['FROM']
+assert t.count(a)==1,(a,t.count(a))
+open(p,'w').write(t.replace(a,os.environ['TO']))" "$file" || { echo "BROKEN $n $what: could not be planted" >> out/summary.txt; cp /tmp/original.swift "$file"; return; }
+  if ! xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > "out/broken-$n.log" 2>&1; then result="does not build"
+  elif xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/ModelTests -only-testing:UITests/WalkTests/testPlusEnded -parallel-testing-enabled NO > "out/broken-$n.log" 2>&1; then result="MISSED"
+  else result="noticed"; fi
+  echo "BROKEN $n $what: $result" >> out/summary.txt
+  grep -E "error:|Test Case.*failed" "out/broken-$n.log" | sed -E 's#^/Users/[^:]*/##' | sort -u | head -8 | sed 's/^/      /' >> out/summary.txt
+  tail -c 60000 "out/broken-$n.log" > out/t && mv out/t "out/broken-$n.log"
+  cp /tmp/original.swift "$file"
+}
+broken "reminders" App/AppModel.swift $'        WidgetCenter.shared.reloadAllTimelines()\n        let c = inForce' $'        WidgetCenter.shared.reloadAllTimelines()\n        let c = choices'
+broken "verse on Today" App/AppModel.swift $'    func content(at date: Date) -> VerseContent {\n        let c = inForce' $'    func content(at date: Date) -> VerseContent {\n        let c = choices'
+broken "picture of a saved verse" App/AppModel.swift $'bible: choices.bible, style: inForce.style' $'bible: choices.bible, style: choices.style'
+broken "widgets" Shared/VerseProvider.swift $'let choices = store.choices.inForce(plus)' $'let choices = store.choices'
+broken "widget list" Shared/VerseProvider.swift $'store.choices.inForce(store.plus)' $'store.choices'
+broken "Topics page" App/ChoosingViews.swift $'let choices = model.inForce, plus' $'let choices = model.choices, plus'
+broken "Styles page" App/ChoosingViews.swift $'let current = model.inForce.style' $'let current = model.choices.style'
+broken "rows on Today" App/TodayView.swift $'model.inForce' $'model.choices'
+broken "topics free for all" App/AppModel.swift $'if let topic, !plus.isActive {' $'if let topic, topic != .peace, !plus.isActive {'
+broken "styles free for all" App/AppModel.swift $'if !style.isFree, !plus.isActive {' $'if !style.isFree, style != .rose, !plus.isActive {'
+xcrun simctl delete "$sim"
+
 # The version customers get must hold no test switches.
 if [ -z "${ONLY:-}${DEVICE:-}" ]; then
   xcodebuild build "${FLAGS[@]}" -configuration Release -destination "generic/platform=iOS Simulator" > out/release.log 2>&1 \
