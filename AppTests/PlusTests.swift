@@ -338,6 +338,48 @@ final class ModelTests: XCTestCase {
         XCTAssertLessThan(Date.now.timeIntervalSince(start), 6)
     }
 
+    /// Everything a person paid for, looked at in every place it reaches, before and after Plus ends.
+    func testNothingPaidStaysAfterPlusEnds() async throws {
+        func fresh() -> ChoicesStore { ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!) }
+        let store = fresh(), model = AppModel(store: store), nobody = AppModel(store: fresh())
+        var planned: Choices?
+        model.schedule = { planned = $0 }
+        model.set(plus: .yearly)
+        var paid = model.choices
+        paid.topic = .peace; paid.everyThreeHours = true; paid.style = .rose; paid.reminderOn = true; paid.reminderMinutes = 8 * 60 + 45
+        model.choices = paid
+        let verse = model.content(at: .now).verse
+        let widget = VerseProvider(store: store)
+
+        await model.scheduling?.value
+        var daily = paid; daily.topic = nil
+        let titles = Reminders.requests(try XCTUnwrap(planned)).map(\.content.title)
+        XCTAssertEqual(titles, ReminderPlan.items(from: .now, choices: paid).map(\.title)); XCTAssertEqual(titles.count, 60)
+        XCTAssertNotEqual(titles, ReminderPlan.items(from: .now, choices: daily).map(\.title), "Reminders carry the paid topic")
+        XCTAssertEqual(widget.entries(plus: .yearly).count, 17); XCTAssertEqual(widget.snapshot().content.style, .rose)
+        XCTAssertEqual(model.content(of: verse).style, .rose)
+
+        model.set(plus: .none)
+        await model.scheduling?.value
+        XCTAssertTrue(Reminders.requests(try XCTUnwrap(planned)).isEmpty, "Reminders are part of Plus")
+        XCTAssertEqual(planned?.topic, nil); XCTAssertEqual(planned, model.inForce)
+        XCTAssertFalse(model.reminderIsOn)
+        let free = nobody.content(at: .now)
+        for (place, content) in [("Today", model.content(at: .now)), ("widget list", widget.snapshot().content), ("widget", widget.entries(plus: .none)[0].content)] {
+            XCTAssertEqual(content.verse, free.verse, place); XCTAssertEqual(content.style, free.style, place)
+        }
+        XCTAssertEqual(widget.entries(plus: .none).count, 4, "One verse a day")
+        XCTAssertEqual(model.content(of: verse).style, .cobalt, "The picture of a saved verse")
+        XCTAssertEqual(model.choices, paid, "Saved for when they come back")
+    }
+
+    func testPaidChoicesOpenThePlusPageInstead() {
+        let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)), before = model.choices
+        for topic in Topic.allCases { model.showsPlus = false; model.pick(topic: topic); XCTAssertTrue(model.showsPlus, topic.rawValue) }
+        for style in ArchStyle.allCases where !style.isFree { model.showsPlus = false; model.pick(style: style); XCTAssertTrue(model.showsPlus, style.rawValue) }
+        XCTAssertEqual(model.choices, before)
+    }
+
     func testPlannedRemindersKeepTheMinute() {
         var choices = Choices()
         choices.reminderOn = true; choices.reminderMinutes = 8 * 60 + 45
