@@ -420,6 +420,25 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(model.choices, paid, "Saved for when they come back")
     }
 
+    /// The picture that is sent, not only the one on the page.
+    func testSentPictureHasTheStyleOfItsVerse() throws {
+        let verse = VerseLibrary.shared.verse(at: .now, choices: Choices())
+        for style in ArchStyle.allCases {
+            let picture = try XCTUnwrap(VersePicture(VerseContent(verse: verse, bible: .kingJames, style: style)))
+            let image = try XCTUnwrap(UIImage(data: picture.png)?.cgImage)
+            var px = [UInt8](repeating: 0, count: 4)
+            px.withUnsafeMutableBytes {
+                let context = CGContext(data: $0.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                // The top left corner is plain wall.
+                context?.draw(image, in: CGRect(x: -9, y: 10 - image.height, width: image.width, height: image.height))
+            }
+            var wall: (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            UIColor(ArchColors.of(style).walls[0]).getRed(&wall.0, green: &wall.1, blue: &wall.2, alpha: &wall.3)
+            for (got, want) in zip(px, [wall.0, wall.1, wall.2]) { XCTAssertEqual(Double(got), Double(want * 255), accuracy: 6, style.rawValue) }
+        }
+    }
+
     func testPaidChoicesOpenThePlusPageInstead() {
         let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)), before = model.choices
         for topic in Topic.allCases { model.showsPlus = false; model.pick(topic: topic); XCTAssertTrue(model.showsPlus, topic.rawValue) }
