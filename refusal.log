@@ -1,0 +1,212 @@
+Command line invocation:
+    /Applications/Xcode_26.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project VerseArchway.xcodeproj -scheme VerseArchway -derivedDataPath /tmp/dd -destination id=C0B80DD7-5D49-44E0-AD62-B93397667F44 "-only-testing:UITests/RefusalTests" -parallel-testing-enabled NO -resultBundlePath /tmp/refusal.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  ArchwayCore: /Users/runner/work/verse-archway/verse-archway/ArchwayCore
+
+Writing result bundle at path:
+	/tmp/refusal.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:C0B80DD7-5D49-44E0-AD62-B93397667F44, OS:26.2, name:refusal }
+{ platform:iOS Simulator, arch:x86_64, id:C0B80DD7-5D49-44E0-AD62-B93397667F44, OS:26.2, name:refusal }
+2026-12-26 13:19:26.450095+0000 UITests-Runner[68900:181338] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 13:19:35.153.
+Test Suite 'UITests.xctest' started at 2026-12-26 13:19:35.154.
+Test Suite 'RefusalTests' started at 2026-12-26 13:19:35.154.
+Test Case '-[UITests.RefusalTests testRefusedNotifications]' started.
+    t =     0.00s Start Test at 2026-12-26 13:19:35.155
+    t =     0.74s Set Up
+    t =     1.30s Terminate app.versearchway.ios:0
+    t =     1.30s Open app.versearchway.ios
+    t =     1.30s     Launch app.versearchway.ios
+    t =    16.87s         Setting up automation session
+    t =    18.41s         Wait for app.versearchway.ios to idle
+    t =    21.80s Waiting 8.0s for Button (First Match) to exist
+    t =    22.86s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    22.86s         Checking existence of `Button (First Match)`
+    t =    22.92s Checking existence of `Button (First Match)`
+    t =    23.02s Find the Button (First Match)
+    t =    23.09s Find the "Reminder, Off" Button
+    t =    23.16s Find the "Reminder, Off" Button
+    t =    23.21s Find the "Reminder, Off" Button
+    t =    23.28s Tap "Reminder, Off" Button
+    t =    23.28s     Wait for app.versearchway.ios to idle
+    t =    23.28s     Find the "Reminder, Off" Button
+    t =    23.31s     Check for interrupting elements affecting "Reminder, Off" Button
+    t =    23.37s     Synthesize event
+    t =    23.82s     Wait for app.versearchway.ios to idle
+    t =    24.42s Tap Switch (First Match)
+    t =    24.42s     Wait for app.versearchway.ios to idle
+    t =    24.84s     Find the Switch (First Match)
+    t =    25.00s     Check for interrupting elements affecting "0" Switch
+    t =    25.05s     Synthesize event
+    t =    25.35s     Wait for app.versearchway.ios to idle
+    t =    26.64s Waiting 6.0s for "Continue" Button to exist
+    t =    27.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    27.69s         Checking existence of `"Continue" Button`
+    t =    28.68s Added attachment named '16-reminder-explained'
+    t =    28.68s Tap "Continue" Button
+    t =    28.68s     Wait for app.versearchway.ios to idle
+    t =    28.68s     Find the "Continue" Button
+    t =    28.73s     Check for interrupting elements affecting "Continue" Button
+    t =    28.76s     Synthesize event
+    t =    29.07s     Wait for app.versearchway.ios to idle
+    t =    29.12s Waiting 40.0s for "Don’t Allow" Button to exist
+    t =    30.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Don’t Allow" Button`
+    t =    30.18s         Checking existence of `"Don’t Allow" Button`
+    t =    31.20s Added attachment named '16-permission'
+    t =    31.20s Tap "Don’t Allow" Button
+    t =    31.20s     Wait for com.apple.springboard to idle
+    t =    31.20s     Find the "Don’t Allow" Button
+    t =    31.25s     Check for interrupting elements affecting "Don’t Allow" Button
+    t =    31.31s     Synthesize event
+    t =    31.96s     Wait for com.apple.springboard to idle
+    t =    32.13s Waiting 8.0s for "Notifications are off for Verse Archway" StaticText to exist
+    t =    33.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Notifications are off for Verse Archway" StaticText`
+    t =    33.16s         Checking existence of `"Notifications are off for Verse Archway" StaticText`
+    t =    34.06s Added attachment named '18-refused'
+    t =    34.06s Checking existence of `"BackButton" Button`
+    t =    34.11s Tap "BackButton" Button
+    t =    34.11s     Wait for app.versearchway.ios to idle
+    t =    34.12s     Find the "BackButton" Button
+    t =    34.16s     Check for interrupting elements affecting "BackButton" Button
+    t =    34.22s     Synthesize event
+    t =    34.55s     Wait for app.versearchway.ios to idle
+    t =    35.59s Find the Button (First Match)
+    t =    36.48s Added attachment named '18b-today-refused'
+    t =    36.48s Waiting 8.0s for Button (First Match) to exist
+    t =    37.53s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    37.53s         Checking existence of `Button (First Match)`
+    t =    37.54s Checking existence of `Button (First Match)`
+    t =    37.56s Find the Button (First Match)
+    t =    37.60s Find the "Reminder, Off" Button
+    t =    37.63s Find the "Reminder, Off" Button
+    t =    37.66s Find the "Reminder, Off" Button
+    t =    37.71s Tap "Reminder, Off" Button
+    t =    37.71s     Wait for app.versearchway.ios to idle
+    t =    37.71s     Find the "Reminder, Off" Button
+    t =    37.73s     Check for interrupting elements affecting "Reminder, Off" Button
+    t =    37.75s     Synthesize event
+    t =    38.05s     Wait for app.versearchway.ios to idle
+    t =    38.88s Waiting 8.0s for Button (First Match) to exist
+    t =    39.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    39.91s         Checking existence of `Button (First Match)`
+    t =    39.96s Checking existence of `Button (First Match)`
+    t =    40.03s Find the Button (First Match)
+    t =    40.09s Find the "Open iPhone Settings" Button
+    t =    40.17s Find the "Open iPhone Settings" Button
+    t =    40.24s Find the "Open iPhone Settings" Button
+    t =    40.31s Tap "Open iPhone Settings" Button
+    t =    40.31s     Wait for app.versearchway.ios to idle
+    t =    40.31s     Find the "Open iPhone Settings" Button
+    t =    40.42s     Check for interrupting elements affecting "Open iPhone Settings" Button
+    t =    40.47s     Synthesize event
+    t =    40.80s     Wait for app.versearchway.ios to idle
+    t =    40.92s Wait for com.apple.Preferences to become Running Foreground
+    t =    43.77s Added attachment named '18c-iphone-settings'
+    t =    43.78s Waiting 25.0s for Switch (First Match) to exist
+    t =    44.80s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    44.80s         Checking existence of `Switch (First Match)`
+    t =    46.38s         Capturing element debug description
+    t =    46.81s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    46.82s         Checking existence of `Switch (First Match)`
+    t =    47.04s         Capturing element debug description
+    t =    47.83s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    47.83s         Checking existence of `Switch (First Match)`
+    t =    47.96s         Capturing element debug description
+    t =    48.80s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    48.80s         Checking existence of `Switch (First Match)`
+    t =    48.99s         Capturing element debug description
+    t =    49.84s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    49.84s         Checking existence of `Switch (First Match)`
+    t =    49.92s         Capturing element debug description
+    t =    50.84s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    50.84s         Checking existence of `Switch (First Match)`
+    t =    50.92s         Capturing element debug description
+    t =    51.84s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    51.84s         Checking existence of `Switch (First Match)`
+    t =    51.92s         Capturing element debug description
+    t =    52.84s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    52.84s         Checking existence of `Switch (First Match)`
+    t =    52.97s         Capturing element debug description
+    t =    53.84s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    53.84s         Checking existence of `Switch (First Match)`
+    t =    53.95s         Capturing element debug description
+    t =    54.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    54.78s         Checking existence of `Switch (First Match)`
+    t =    54.87s         Capturing element debug description
+    t =    55.83s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    55.83s         Checking existence of `Switch (First Match)`
+    t =    55.90s         Capturing element debug description
+    t =    56.84s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    56.84s         Checking existence of `Switch (First Match)`
+    t =    56.96s         Capturing element debug description
+    t =    57.83s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    57.83s         Checking existence of `Switch (First Match)`
+    t =    57.95s         Capturing element debug description
+    t =    58.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    58.78s         Checking existence of `Switch (First Match)`
+    t =    58.87s         Capturing element debug description
+    t =    59.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    59.78s         Checking existence of `Switch (First Match)`
+    t =    59.89s         Capturing element debug description
+    t =    60.81s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    60.81s         Checking existence of `Switch (First Match)`
+    t =    60.97s         Capturing element debug description
+    t =    61.82s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    61.82s         Checking existence of `Switch (First Match)`
+    t =    61.93s         Capturing element debug description
+    t =    62.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    62.78s         Checking existence of `Switch (First Match)`
+    t =    62.88s         Capturing element debug description
+    t =    63.79s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    63.79s         Checking existence of `Switch (First Match)`
+    t =    63.86s         Capturing element debug description
+    t =    64.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    64.78s         Checking existence of `Switch (First Match)`
+    t =    64.85s         Capturing element debug description
+    t =    65.79s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    65.79s         Checking existence of `Switch (First Match)`
+    t =    65.86s         Capturing element debug description
+    t =    66.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    66.78s         Checking existence of `Switch (First Match)`
+    t =    66.86s         Capturing element debug description
+    t =    67.83s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    67.83s         Checking existence of `Switch (First Match)`
+    t =    67.93s         Capturing element debug description
+    t =    68.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =    68.78s         Checking existence of `Switch (First Match)`
+    t =    68.89s         Capturing element debug description
+    t =    68.89s     Checking existence of `Switch (First Match)`
+    t =    68.98s Collecting debug information to assist test failure triage
+    t =    68.98s     Requesting snapshot of accessibility hierarchy for app with pid 71200
+    t =    69.15s Open app.versearchway.ios
+    t =    69.15s     Activate app.versearchway.ios
+    t =    69.76s         Wait for app.versearchway.ios to idle
+    t =    69.77s Waiting 8.0s for "Notifications are off for Verse Archway" StaticText to exist
+    t =    70.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Notifications are off for Verse Archway" StaticText`
+    t =    70.87s         Checking existence of `"Notifications are off for Verse Archway" StaticText`
+/Users/runner/work/verse-archway/verse-archway/UITests/HabitTests.swift:97: -[UITests.RefusalTests testRefusedNotifications] : Test skipped - iPhone Settings stayed blank, so allowing notifications again was not tested
+    t =    70.98s Tear Down
+Test Case '-[UITests.RefusalTests testRefusedNotifications]' skipped (71.387 seconds).
+Test Suite 'RefusalTests' passed at 2026-12-26 13:20:46.542.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 71.387 (71.388) seconds
+Test Suite 'UITests.xctest' passed at 2026-12-26 13:20:46.543.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 71.387 (71.390) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 13:20:46.544.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 71.387 (71.391) seconds
+2026-12-26 13:21:20.866 xcodebuild[66746:175109] [MT] IDETestOperationsObserverDebug: 134.950 elapsed -- Testing started completed.
+2026-12-26 13:21:20.867 xcodebuild[66746:175109] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 13:21:20.867 xcodebuild[66746:175109] [MT] IDETestOperationsObserverDebug: 134.950 sec, +134.950 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/refusal.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

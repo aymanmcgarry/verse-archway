@@ -1,0 +1,121 @@
+== main: iPhone 17, iOS 26.2
+Test Case '-[AppTests.ContrastTests testWordsAreReadableInEveryStyle]' passed (0.002 seconds).
+Test Case '-[AppTests.DoorTests testNoVerseTouchesTheArch]' passed (5.361 seconds).
+MEMORY| 64.8353271484375 MB, then 65.4915771484375 MB
+Test Case '-[AppTests.MemoryTests testDrawingManyPicturesLevelsOff]' passed (17.675 seconds).
+Test Case '-[AppTests.ModelTests testFavoritesAreFreeAndStayWhenPlusEnds]' passed (0.066 seconds).
+MEMORY| notification answer: 0 after 0.058534979820251465 seconds
+Test Case '-[AppTests.ModelTests testNobodyWaitsLongForTheNotificationAnswer]' passed (0.061 seconds).
+Test Case '-[AppTests.ModelTests testNothingPaidStaysAfterPlusEnds]' passed (0.054 seconds).
+Test Case '-[AppTests.ModelTests testPaidChoicesOpenThePlusPageInstead]' passed (0.009 seconds).
+Test Case '-[AppTests.ModelTests testPlannedRemindersKeepTheMinute]' passed (0.005 seconds).
+Test Case '-[AppTests.ModelTests testPlusPageStaysAwayAfterTheRatingRequest]' passed (0.011 seconds).
+Test Case '-[AppTests.ModelTests testRatingRequestOnlyAfterFinishingSomething]' passed (0.023 seconds).
+Test Case '-[AppTests.ModelTests testTapOnTheVerseShowsTheOtherBible]' passed (0.150 seconds).
+Test Case '-[AppTests.PictureTests testClearAndTintedWidgetsPaintNoBackground]' passed (0.087 seconds).
+Test Case '-[AppTests.PictureTests testStoreWidgets]' passed (0.478 seconds).
+Test Case '-[AppTests.PictureTests testWidgetPictures]' passed (1.049 seconds).
+Test Case '-[AppTests.PlusTests testBuyingYearlyTurnsOnTheTappedTopic]' passed (1.611 seconds).
+Test Case '-[AppTests.PlusTests testCancelledPlanLastsUntilItsEnd]' passed (3.236 seconds).
+Test Case '-[AppTests.PlusTests testCancellingChangesNothing]' passed (0.248 seconds).
+Test Case '-[AppTests.PlusTests testFailedPaymentChangesNothing]' passed (0.162 seconds).
+Test Case '-[AppTests.PlusTests testGracePeriodKeepsPlus]' passed (1.557 seconds).
+Test Case '-[AppTests.PlusTests testInterruptedPurchaseFinishesOnce]' passed (1.255 seconds).
+Test Case '-[AppTests.PlusTests testMonthlyRefundCloses]' passed (7.605 seconds).
+Test Case '-[AppTests.PlusTests testParentApproves]' passed (7.641 seconds).
+Test Case '-[AppTests.PlusTests testParentApprovesWithoutNews]' passed (9.657 seconds).
+Test Case '-[AppTests.PlusTests testParentDeclines]' passed (7.546 seconds).
+Test Case '-[AppTests.PlusTests testPlusComesBackOnANewPhone]' passed (1.497 seconds).
+Test Case '-[AppTests.PlusTests testPlusPageOpensByItselfAtTheRightTimeOnly]' passed (1.016 seconds).
+Test Case '-[AppTests.PlusTests testPricesLoad]' passed (0.161 seconds).
+Test Case '-[AppTests.PlusTests testRefusedCardAtRenewal]' passed (1.360 seconds).
+Test Case '-[AppTests.PlusTests testRenewalKeepsPlus]' passed (2.128 seconds).
+Test Case '-[AppTests.PlusTests testStoreOutOfReach]' passed (1.008 seconds).
+Test Case '-[AppTests.PlusTests testSwitchingFromMonthlyToYearly]' passed (1.236 seconds).
+Test Case '-[AppTests.PlusTests testSwitchingFromYearlyToMonthly]' passed (1.083 seconds).
+Test Case '-[AppTests.PlusTests testWidgetsNoticeByThemselvesThatPlusBegan]' passed (1.013 seconds).
+Test Case '-[AppTests.PlusTests testWidgetsNoticeByThemselvesThatPlusEnded]' passed (1.295 seconds).
+Test Case '-[AppTests.PlusTests testYearlyRunsOutThenChoicesRest]' passed (0.967 seconds).
+Test Case '-[UITests.AuditTests testEveryScreen]' passed (194.642 seconds).
+Test Case '-[UITests.HabitTests testChoicesSurviveClosingTheApp]' passed (48.903 seconds).
+Test Case '-[UITests.HabitTests testEveryTextCanBeTranslated]' passed (34.306 seconds).
+Test Case '-[UITests.HabitTests testFeedbackAlwaysOpensSomething]' passed (11.898 seconds).
+Test Case '-[UITests.HabitTests testGermanClockAndPrices]' passed (62.218 seconds).
+Test Case '-[UITests.HabitTests testLargestTextOnEveryScreen]' passed (69.905 seconds).
+Test Case '-[UITests.HabitTests testLongestVerse]' passed (10.997 seconds).
+Test Case '-[UITests.HabitTests testNothingToRestore]' passed (16.702 seconds).
+WalkTests.swift:123: error: -[UITests.WalkTests testBuyingPlus] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label BEGINSWITH "Reminder"'`, given input App element pid: 31644
+Test Case '-[UITests.WalkTests testBuyingPlus]' failed (100.324 seconds).
+Test Case '-[UITests.WalkTests testFavorites]' passed (37.677 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (64.183 seconds).
+Test Case '-[UITests.WalkTests testLastWordsStandAboveTheButtons]' passed (135.848 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (44.227 seconds).
+Test Case '-[UITests.WalkTests testPlusPageOpensByItselfOnce]' passed (55.190 seconds).
+Test Case '-[UITests.WalkTests testRefusedByAParentStaysFree]' passed (26.789 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (31.945 seconds).
+AUDIT| first open to widget: 38 seconds
+Test Case '-[UITests.WidgetTests testAddRealWidget]' passed (125.890 seconds).
+   1372 seconds
+== refusal: iPhone 17, iOS 26.2
+Test Case '-[UITests.RefusalTests testRefusedNotifications]' skipped (71.387 seconds).
+   235 seconds
+== small: iPhone SE (3rd generation), iOS 26.2
+Test Case '-[UITests.HabitTests testLongestVerse]' passed (27.874 seconds).
+Test Case '-[UITests.WalkTests testBuyingPlus]' passed (59.129 seconds).
+Test Case '-[UITests.WalkTests testFavorites]' passed (32.729 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (59.331 seconds).
+Test Case '-[UITests.WalkTests testLastWordsStandAboveTheButtons]' passed (135.409 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (44.908 seconds).
+Test Case '-[UITests.WalkTests testPlusPageOpensByItselfOnce]' passed (53.190 seconds).
+Test Case '-[UITests.WalkTests testRefusedByAParentStaysFree]' passed (28.014 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (30.259 seconds).
+   641 seconds
+== oldest: iPhone 16, iOS 18.6
+Test Case '-[AppTests.ModelTests testFavoritesAreFreeAndStayWhenPlusEnds]' passed (0.046 seconds).
+MEMORY| notification answer: 0 after 0.020611882209777832 seconds
+Test Case '-[AppTests.ModelTests testNobodyWaitsLongForTheNotificationAnswer]' passed (0.023 seconds).
+Test Case '-[AppTests.ModelTests testNothingPaidStaysAfterPlusEnds]' passed (0.030 seconds).
+Test Case '-[AppTests.ModelTests testPaidChoicesOpenThePlusPageInstead]' passed (0.005 seconds).
+Test Case '-[AppTests.ModelTests testPlannedRemindersKeepTheMinute]' passed (0.006 seconds).
+Test Case '-[AppTests.ModelTests testPlusPageStaysAwayAfterTheRatingRequest]' passed (0.006 seconds).
+Test Case '-[AppTests.ModelTests testRatingRequestOnlyAfterFinishingSomething]' passed (0.006 seconds).
+Test Case '-[AppTests.ModelTests testTapOnTheVerseShowsTheOtherBible]' passed (28.397 seconds).
+Test Case '-[AppTests.PlusTests testBuyingYearlyTurnsOnTheTappedTopic]' passed (13.211 seconds).
+Test Case '-[AppTests.PlusTests testCancelledPlanLastsUntilItsEnd]' passed (9.668 seconds).
+Test Case '-[AppTests.PlusTests testCancellingChangesNothing]' passed (6.491 seconds).
+Test Case '-[AppTests.PlusTests testFailedPaymentChangesNothing]' passed (3.169 seconds).
+Test Case '-[AppTests.PlusTests testGracePeriodKeepsPlus]' passed (12.275 seconds).
+Test Case '-[AppTests.PlusTests testInterruptedPurchaseFinishesOnce]' passed (2.836 seconds).
+Test Case '-[AppTests.PlusTests testMonthlyRefundCloses]' passed (2.716 seconds).
+Test Case '-[AppTests.PlusTests testParentApproves]' passed (2.716 seconds).
+Test Case '-[AppTests.PlusTests testParentApprovesWithoutNews]' passed (7.257 seconds).
+Test Case '-[AppTests.PlusTests testParentDeclines]' passed (1.985 seconds).
+Test Case '-[AppTests.PlusTests testPlusComesBackOnANewPhone]' passed (1.131 seconds).
+Test Case '-[AppTests.PlusTests testPlusPageOpensByItselfAtTheRightTimeOnly]' passed (2.717 seconds).
+Test Case '-[AppTests.PlusTests testPricesLoad]' passed (0.035 seconds).
+Test Case '-[AppTests.PlusTests testRefusedCardAtRenewal]' passed (6.686 seconds).
+Test Case '-[AppTests.PlusTests testRenewalKeepsPlus]' passed (1.666 seconds).
+Test Case '-[AppTests.PlusTests testStoreOutOfReach]' passed (0.932 seconds).
+Test Case '-[AppTests.PlusTests testSwitchingFromMonthlyToYearly]' passed (2.252 seconds).
+Test Case '-[AppTests.PlusTests testSwitchingFromYearlyToMonthly]' passed (2.150 seconds).
+Test Case '-[AppTests.PlusTests testWidgetsNoticeByThemselvesThatPlusBegan]' passed (0.680 seconds).
+Test Case '-[AppTests.PlusTests testWidgetsNoticeByThemselvesThatPlusEnded]' passed (4.643 seconds).
+Test Case '-[AppTests.PlusTests testYearlyRunsOutThenChoicesRest]' passed (1.215 seconds).
+Test Case '-[UITests.RandomTapTests testFiveMinutesOfRandomTaps]' passed (315.937 seconds).
+Test Case '-[UITests.WalkTests testBuyingPlus]' passed (51.127 seconds).
+Test Case '-[UITests.WalkTests testFavorites]' passed (28.087 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (54.283 seconds).
+Test Case '-[UITests.WalkTests testLastWordsStandAboveTheButtons]' passed (106.814 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (37.833 seconds).
+Test Case '-[UITests.WalkTests testPlusPageOpensByItselfOnce]' passed (49.001 seconds).
+Test Case '-[UITests.WalkTests testRefusedByAParentStaysFree]' passed (21.683 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (24.200 seconds).
+   970 seconds
+== Release build
+no test switches in VerseArchway
+link: <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+link: https://jobcatcherapp.com/support/verse-archway
+link: https://jobcatcherapp.com/terms
+no test switches in VerseArchwayWidgets
+link: <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+English only

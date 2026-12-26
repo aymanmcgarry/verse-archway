@@ -1,0 +1,34 @@
+Application, 0x112e82670, pid: 31644, label: 'Verse Archway' <App element pid: 31644>
+  Window (Main), 0x112e79320, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4317220976.4>
+    Other, 0x101973700, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4310785920.5>
+      Other, 0x1019a08c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4310789504.6>
+        Other, 0x10199b2d0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4318113920.7>
+          Other, 0x101998020, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4310914896.8>
+            Other, 0x1019a01d0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4318382080.9>
+              NavigationBar, 0x10199c760, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'Reminder' <AX element pid: 31644, elementOrHash.elementID: 4318109904.39>
+                Button, 0x10199ce60, {{16.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Back' <AX element pid: 31644, elementOrHash.elementID: 105553140532096.40>
+                StaticText, 0x101998dd0, {{151.7, 72.3}, {98.7, 23.3}}, label: 'Reminder' <AX element pid: 31644, elementOrHash.elementID: 4311326336.41>
+              Other, 0x10199af50, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4318383040.10>
+                Other, 0x1019a0550, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4311056384.12>
+                  Other, 0x10199c070, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4311120720.224>
+                    Other, 0x10199c3d0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4318072816.225>
+                      ScrollView, 0x1019997c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4330309632.226>
+                        Other, 0x101999480, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4311221136.227>
+                          Other, 0x101993bb0, {{0.0, 0.0}, {402.0, 170.8}} <AX element pid: 31644, elementOrHash.elementID: 4317722832.231>
+                        Other, 0x10199fad0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4311515136.228>
+                        Other, 0x10199b630, {{0.0, 116.0}, {402.0, 380.0}} <AX element pid: 31644, elementOrHash.elementID: 4311513456.229>
+                          Switch, 0x10199f090, {{36.0, 146.0}, {330.0, 28.0}}, label: 'Remind me daily', value: 1 <AX element pid: 31644, elementOrHash.elementID: 4318292096.232>
+                            StaticText, 0x1019a1300, {{36.0, 148.5}, {143.0, 23.0}}, label: 'Remind me daily' <AX element pid: 31644, elementOrHash.elementID: 4317885456.234>
+                            Switch, 0x10199fe40, {{305.0, 146.0}, {63.0, 28.0}}, value: 1 <AX element pid: 31644, elementOrHash.elementID: 4317651504.235>
+                          DatePicker, 0x10199dfa0, {{41.0, 208.0}, {320.0, 216.0}}, label: 'Time' <AX element pid: 31644, elementOrHash.elementID: 4318310192.239>
+                            Picker, 0x1019a0fb0, {{41.0, 208.0}, {320.0, 216.0}} <AX element pid: 31644, elementOrHash.elementID: 4317927952.241>
+                              PickerWheel, 0x1019a19e0, {{111.0, 170.5}, {55.0, 291.0}}, value: 8 o’clock <AX element pid: 31644, elementOrHash.elementID: 105553141205568.242>
+                              PickerWheel, 0x1019a0c20, {{171.0, 170.5}, {50.0, 291.0}}, value: 45 minutes <AX element pid: 31644, elementOrHash.elementID: 105553141212928.243>
+                              PickerWheel, 0x10196bdd0, {{226.0, 170.5}, {65.0, 291.0}}, value: AM <AX element pid: 31644, elementOrHash.elementID: 105553141209664.244>
+                          StaticText, 0x101999ea0, {{29.0, 440.0}, {344.0, 36.0}}, label: 'One notification a day with the verse in it. Nothing else, ever.' <AX element pid: 31644, elementOrHash.elementID: 4317678704.240>
+                        Other, 0x1019a1d50, {{369.0, 116.0}, {30.0, 696.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 31644, elementOrHash.elementID: 4311126736.230>
+                          Other, 0x101973030, {{396.0, 695.0}, {3.0, 114.0}} <AX element pid: 31644, elementOrHash.elementID: 4311187120.236>
+                        Other, 0x1019a2ad0, {{369.0, 116.0}, {30.0, 696.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 31644, elementOrHash.elementID: 4311126736.230>
+                          Other, 0x101999b30, {{396.0, 695.0}, {3.0, 114.0}} <AX element pid: 31644, elementOrHash.elementID: 4311187120.236>
+              Other, 0x10199ac00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4318389312.11>
+                Other, 0x1019a3be0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 31644, elementOrHash.elementID: 4318394432.13>
