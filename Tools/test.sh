@@ -81,7 +81,7 @@ p=sys.argv[1]; t=open(p).read(); a=os.environ['FROM']
 assert t.count(a)==1,(a,t.count(a))
 open(p,'w').write(t.replace(a,os.environ['TO']))" "$file" || { echo "BROKEN $n $what: could not be planted" >> out/summary.txt; cp /tmp/original.swift "$file"; return; }
   if ! xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > "out/broken-$n.log" 2>&1; then result="does not build"
-  elif xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/ModelTests -only-testing:UITests/WalkTests/testPlusEnded -parallel-testing-enabled NO > "out/broken-$n.log" 2>&1; then result="MISSED"
+  elif xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/ModelTests -only-testing:AppTests/PlusTests -parallel-testing-enabled NO > "out/broken-$n.log" 2>&1; then result="MISSED"
   else result="noticed"; fi
   echo "BROKEN $n $what: $result" >> out/summary.txt
   grep -E "error:|Test Case.*failed" "out/broken-$n.log" | sed -E 's#^/Users/[^:]*/##' | sort -u | head -8 | sed 's/^/      /' >> out/summary.txt
@@ -89,15 +89,17 @@ open(p,'w').write(t.replace(a,os.environ['TO']))" "$file" || { echo "BROKEN $n $
   cp /tmp/original.swift "$file"
 }
 broken "reminders" App/AppModel.swift $'        WidgetCenter.shared.reloadAllTimelines()\n        let c = inForce' $'        WidgetCenter.shared.reloadAllTimelines()\n        let c = choices'
-broken "verse on Today" App/AppModel.swift $'    func content(at date: Date) -> VerseContent {\n        let c = inForce' $'    func content(at date: Date) -> VerseContent {\n        let c = choices'
-broken "picture of a saved verse" App/AppModel.swift $'bible: choices.bible, style: inForce.style' $'bible: choices.bible, style: choices.style'
-broken "widgets" Shared/VerseProvider.swift $'let choices = store.choices.inForce(plus)' $'let choices = store.choices'
-broken "widget list" Shared/VerseProvider.swift $'store.choices.inForce(store.plus)' $'store.choices'
-broken "Topics page" App/ChoosingViews.swift $'let choices = model.inForce, plus' $'let choices = model.choices, plus'
-broken "Styles page" App/ChoosingViews.swift $'let current = model.inForce.style' $'let current = model.choices.style'
-broken "rows on Today" App/TodayView.swift $'model.inForce' $'model.choices'
-broken "topics free for all" App/AppModel.swift $'if let topic, !plus.isActive {' $'if let topic, topic != .peace, !plus.isActive {'
-broken "styles free for all" App/AppModel.swift $'if !style.isFree, !plus.isActive {' $'if !style.isFree, style != .rose, !plus.isActive {'
+broken "widgets use the saved Plus" Shared/VerseProvider.swift 'let entries = self.entries(plus: await PlusProduct.currentState())' 'let entries = self.entries(plus: store.plus)'
+broken "widget list uses the saved Plus" Shared/VerseProvider.swift 'entries(plus: await PlusProduct.currentState())[0]' 'entries(plus: store.plus)[0]'
+broken "widgets keep paid choices" Shared/VerseProvider.swift 'store.choices.inForce(plus)' 'store.choices'
+xcrun simctl delete "$sim"
+
+# The parent question once did not appear on this phone. Ten tries show how often, and the log shows what the store was asked.
+sim=$(xcrun simctl create refused "iPhone SE (3rd generation)" com.apple.CoreSimulator.SimRuntime.iOS-26-2); xcrun simctl bootstatus "$sim" -b > /dev/null
+xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > /dev/null 2>&1
+xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:UITests/WalkTests/testRefusedByAParentStaysFree -test-iterations 10 -parallel-testing-enabled NO > out/refused.log 2>&1
+echo "REFUSED TEN TIMES: $(grep -c "Test Case.*passed" out/refused.log) passed, $(grep -c "Test Case.*failed" out/refused.log) failed" >> out/summary.txt
+xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate 'process == "storekitd" OR (process == "VerseArchway" AND subsystem CONTAINS[c] "storekit")' 2>/dev/null | cut -c1-300 | grep -iE "purchase|askToBuy|buy|error|cancel" | tail -c 1500000 > out/refused-store.log
 xcrun simctl delete "$sim"
 
 # The version customers get must hold no test switches.
