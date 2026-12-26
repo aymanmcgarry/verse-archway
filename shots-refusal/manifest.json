@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "FBF0FB71-E7F7-4EF0-81A4-2EDE2FDB8CEA",
+        "deviceName" : "refusal",
+        "exportedFileName" : "C3D2744E-363A-40C4-BB95-AF1EDC4579F5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "18c-iphone-settings_0_8D841A0F-5515-47F0-B549-D181717CBAC0.png",
+        "timestamp" : 1798273897.351
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "FBF0FB71-E7F7-4EF0-81A4-2EDE2FDB8CEA",
+        "deviceName" : "refusal",
+        "exportedFileName" : "69889034-5E38-41F8-BAEF-027B312F97C7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "18b-today-refused_0_A7B0A2F1-D030-4BBC-821F-76DB874164C8.png",
+        "timestamp" : 1798273886.59
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "FBF0FB71-E7F7-4EF0-81A4-2EDE2FDB8CEA",
+        "deviceName" : "refusal",
+        "exportedFileName" : "C3FFB1D1-557B-4182-94A5-AE8C7D96E750.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "18-refused_0_BDA4C82E-DD6D-4638-8A60-090464A117AC.png",
+        "timestamp" : 1798273883.717
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "FBF0FB71-E7F7-4EF0-81A4-2EDE2FDB8CEA",
+        "deviceName" : "refusal",
+        "exportedFileName" : "7F3033EC-F2E1-4DBA-BAB9-F09BA83A853F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "16-permission_0_6F4A434F-25EE-4E8A-A2C0-9476D58BA819.png",
+        "timestamp" : 1798273880.863
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "FBF0FB71-E7F7-4EF0-81A4-2EDE2FDB8CEA",
+        "deviceName" : "refusal",
+        "exportedFileName" : "DF6DEC20-A558-4F1D-A4A1-5A7BFD2A78C1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "16-reminder-explained_0_422E0B3C-1E91-42AF-B0C8-EBC41B5CFF22.png",
+        "timestamp" : 1798273878.127
+      }
+    ],
+    "testIdentifier" : "RefusalTests/testRefusedNotifications()",
+    "testIdentifierURL" : "test://com.apple.xcode/VerseArchway/UITests/RefusalTests/testRefusedNotifications"
+  }
+]

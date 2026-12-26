@@ -1,0 +1,29 @@
+Command line invocation:
+    /Applications/Xcode_26.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project VerseArchway.xcodeproj -scheme VerseArchway -derivedDataPath /tmp/dd -destination id=DF1193C7-38B0-45E8-B410-19D278C4E2F1 "-only-testing:UITests/WalkTests/testFirstDayAndFreeUse" "-only-testing:UITests/WalkTests/testBuyingPlus" -parallel-testing-enabled NO -resultBundlePath /tmp/ipad.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  ArchwayCore: /Users/runner/work/verse-archway/verse-archway/ArchwayCore
+
+Writing result bundle at path:
+	/tmp/ipad.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:DF1193C7-38B0-45E8-B410-19D278C4E2F1, OS:26.2, name:ipad }
+{ platform:iOS Simulator, arch:x86_64, id:DF1193C7-38B0-45E8-B410-19D278C4E2F1, OS:26.2, name:ipad }
+2026-12-26 09:33:23.084628+0000 UITests-Runner[19952:335843] [Default] Running tests...
+2026-12-26 09:33:23.221927+0000 UITests-Runner[19952:335843] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-26 09:33:23.232413+0000 UITests-Runner[19952:336318] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-26 09:33:23.277355+0000 UITests-Runner[19952:336316] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at ١٤٤٨-٠٧-١٧ ٠٩:٣٤:٠٢.٨٢٥.
+Test Suite 'UITests.xctest' started at ١٤٤٨-٠٧-١٧ ٠٩:٣٤:٠٢.٨٢٦.
+Test Suite 'WalkTests' started at ١٤٤٨-٠٧-١٧ ٠٩:٣٤:٠٢.٨٢٦.
+Test Case '-[UITests.WalkTests testBuyingPlus]' started.
+    t =     0.00s Start Test at ١٤٤٨-٠٧-١٧ ٠٩:٣٤:٠٢.٨٢٧
+    t =     1.00s Set Up
+    t =     3.80s Terminate app.versearchway.ios:0
+    t =     3.80s Open app.versearchway.ios
+    t =     3.80s     Launch app.versearchway.ios

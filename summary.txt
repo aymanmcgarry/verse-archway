@@ -1,0 +1,38 @@
+== refusal: iPhone 17, iOS 26.2
+Test Case '-[UITests.RefusalTests testRefusedNotifications]' skipped (104.917 seconds).
+   434 seconds
+== main: iPhone 17, iOS 26.2
+Test Case '-[AppTests.DoorTests testNoVerseTouchesTheArch]' passed (6.591 seconds).
+Test Case '-[AppTests.PictureTests testWidgetPictures]' passed (1.528 seconds).
+Test Case '-[UITests.AuditTests testEveryScreen]' passed (230.526 seconds).
+HabitTests.swift:41: error: -[UITests.HabitTests testLargestTextOnEveryScreen] : XCTAssertTrue failed - The end of the page can be reached
+Test Case '-[UITests.HabitTests testLargestTextOnEveryScreen]' failed (75.996 seconds).
+Test Case '-[UITests.HabitTests testLongestVerse]' passed (13.223 seconds).
+Test Case '-[UITests.HabitTests testNothingToRestore]' passed (16.053 seconds).
+Test Case '-[UITests.WalkTests testBuyingPlus]' passed (105.581 seconds).
+Test Case '-[UITests.WalkTests testFavorites]' passed (38.332 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (79.846 seconds).
+Test Case '-[UITests.WalkTests testLastWordsStandAboveTheButtons]' passed (153.199 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (58.695 seconds).
+Test Case '-[UITests.WalkTests testPlusPageOpensByItselfOnce]' passed (65.238 seconds).
+Test Case '-[UITests.WalkTests testRefusedByAParentStaysFree]' passed (39.366 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (42.022 seconds).
+AUDIT| first open to widget: 45 seconds
+Test Case '-[UITests.WidgetTests testAddRealWidget]' passed (154.454 seconds).
+   1408 seconds
+== small: iPhone SE (3rd generation), iOS 26.2
+Test Case '-[UITests.HabitTests testLongestVerse]' passed (48.512 seconds).
+Test Case '-[UITests.WalkTests testBuyingPlus]' passed (59.964 seconds).
+Test Case '-[UITests.WalkTests testFavorites]' passed (29.508 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (65.245 seconds).
+Test Case '-[UITests.WalkTests testLastWordsStandAboveTheButtons]' passed (128.512 seconds).
+Test Case '-[UITests.WalkTests testPlusEnded]' passed (44.999 seconds).
+Test Case '-[UITests.WalkTests testPlusPageOpensByItselfOnce]' passed (56.764 seconds).
+Test Case '-[UITests.WalkTests testRefusedByAParentStaysFree]' passed (28.035 seconds).
+Test Case '-[UITests.WalkTests testStylesLongVerseAndLargeText]' passed (32.305 seconds).
+   671 seconds
+== emirates: iPhone 17, iOS 26.2
+Test Case '-[UITests.WalkTests testBuyingPlus]' passed (127.686 seconds).
+Test Case '-[UITests.WalkTests testFirstDayAndFreeUse]' passed (67.794 seconds).
+   378 seconds
+== ipad: iPad (A16), iOS 26.2
