@@ -56,6 +56,16 @@ class AppCase: XCTestCase {
         }
     }
 
+    func color(x: Double, y: Double) -> (red: UInt8, green: UInt8, blue: UInt8) {
+        let image = XCUIScreen.main.screenshot().image.cgImage!
+        var px = [UInt8](repeating: 0, count: 4)
+        let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let w = Double(image.width), h = Double(image.height)
+        ctx.draw(image, in: CGRect(x: -x * w, y: -(1 - y) * h, width: w, height: h))
+        return (px[0], px[1], px[2])
+    }
+
     /// Wall, words and small words of each style, written here again so a mix-up in the app can't hide itself.
     private static let looks: [String: [Int]] = [
         "Cobalt": [0x2412C4, 0x23104F, 0x5A22D6], "Coral": [0xB30F3C, 0x4A0A1C, 0xB01238], "Olive": [0x003B3A, 0x032F2C, 0x006A58],
@@ -112,6 +122,14 @@ class AppCase: XCTestCase {
             before = last.frame
         }
         shot("70-end-\(name)\(size)")
+        // Before iOS 26 nothing blurs what scrolls under the title, so the bar must be plain page color.
+        let bar = app.navigationBars.firstMatch.frame
+        if #unavailable(iOS 26) {
+            for x in stride(from: 0.02, through: 0.98, by: 0.08) {
+                let c = color(x: x, y: Double(bar.maxY - 3) / Double(app.frame.height))
+                XCTAssertTrue(c.red > 225 && c.green > 220 && c.blue > 240, "The page shows under the title at \(name): \(c)", file: file, line: line)
+            }
+        }
         guard last.exists, button(name).exists else { return XCTFail("Not found: \(words), or \(name)", file: file, line: line) }
         XCTAssertLessThanOrEqual(last.frame.maxY, button(name).frame.minY, "\(words) is under \(name)", file: file, line: line)
     }
