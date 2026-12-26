@@ -50,16 +50,19 @@ class AppCase: XCTestCase {
     }
 
     /// Scrolls to the end of a page. Its last words must stand above the buttons that stay in place.
-    func checkEnd(_ words: String, above name: String, file: StaticString = #filePath, line: UInt = #line) {
+    func checkEnd(_ words: String, above name: String, size: String = "", file: StaticString = #filePath, line: UInt = #line) {
         let last = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
         var before = CGRect.null
-        for _ in 0..<10 {
-            app.swipeUp()
+        // At the largest letters the buttons fill the middle of a small screen, so the finger starts above them.
+        let window = app.frame, start = max(160, button(name).frame.minY - 30)
+        func point(_ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: window.midX, dy: y)) }
+        for _ in 0..<15 {
+            point(start).press(forDuration: 0.05, thenDragTo: point(80))
             guard last.exists else { continue }
             if last.frame == before { break }
             before = last.frame
         }
-        shot("70-end-\(name)")
+        shot("70-end-\(name)\(size)")
         guard last.exists, button(name).exists else { return XCTFail("Not found: \(words), or \(name)", file: file, line: line) }
         XCTAssertLessThanOrEqual(last.frame.maxY, button(name).frame.minY, "\(words) is under \(name)", file: file, line: line)
     }
@@ -175,11 +178,11 @@ final class WalkTests: AppCase {
             app.terminate()
             app.launchArguments = ["-reset", "-date", "2026-12-24 09:41", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size]
             app.launch()
-            tap("Continue"); checkEnd("Tap the wide one", above: "I’ve added it"); tap("Skip for now")
-            tap("Topics"); checkEnd("Your widgets show verses", above: "See Plus"); back()
-            tap("Styles"); checkEnd("Colors the app", above: "Done"); back()
-            tap("Share"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); checkEnd("Sends this picture", above: "Share picture"); tap("Close")
-            tap("Save to favorites"); tap("Favorites"); checkEnd("Saved on this iPhone only", above: "Send all as text")
+            tap("Continue"); checkEnd("Tap the wide one", above: "I’ve added it", size: size); tap("Skip for now")
+            tap("Topics"); checkEnd("Your widgets show verses", above: "See Plus", size: size); back()
+            tap("Styles"); checkEnd("Colors the app", above: "Done", size: size); back()
+            tap("Share"); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); checkEnd("Sends this picture", above: "Share picture", size: size); tap("Close")
+            tap("Save to favorites"); tap("Favorites"); checkEnd("Saved on this iPhone only", above: "Send all as text", size: size)
         }
     }
 
