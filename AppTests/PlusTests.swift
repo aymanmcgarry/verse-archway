@@ -89,6 +89,39 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(model.choices.style, .rose, "Kept for when they come back")
     }
 
+    /// Widgets are drawn while the app is closed, so what the app saved about Plus can be old. Nothing here refreshes the model.
+    func testWidgetsNoticeByThemselvesThatPlusEnded() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.yearly))
+        model.choices.topic = .peace; model.choices.style = .rose
+        XCTAssertEqual(store.plus, .yearly)
+        let widget = VerseProvider(store: store)
+        let paid = await widget.timeline().entries, picture = await widget.snapshot()
+        XCTAssertEqual(paid.count, 17); XCTAssertEqual(paid[0].content.style, .rose); XCTAssertEqual(picture.content.style, .rose)
+
+        try session.disableAutoRenewForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        try session.expireSubscription(productIdentifier: PlusProduct.yearly)
+        for _ in 0..<40 where await PlusProduct.currentState().isActive { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(store.plus, .yearly, "The app was not opened, so its own answer is old")
+        let free = VerseProvider(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)).entries(plus: .none)
+        let ended = await widget.timeline().entries, endedPicture = await widget.snapshot()
+        XCTAssertEqual(ended.count, 4, "One verse a day")
+        XCTAssertEqual(ended.map(\.content.verse), free.map(\.content.verse)); XCTAssertTrue(ended.allSatisfy { $0.content.style == .cobalt })
+        XCTAssertEqual(endedPicture.content.verse, free[0].content.verse); XCTAssertEqual(endedPicture.content.style, .cobalt)
+    }
+
+    /// The other way round: bought on another phone, and the app here was not opened since.
+    func testWidgetsNoticeByThemselvesThatPlusBegan() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        model.choices.style = .rose
+        store.plus = .none
+        let entries = await VerseProvider(store: store).timeline().entries
+        XCTAssertEqual(entries[0].content.style, .rose)
+    }
+
     func testMonthlyRefundCloses() async throws {
         let model = AppModel(store: store)
         await model.shop.load()
@@ -195,6 +228,20 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(itself, .monthly, "Opens by itself. After looking again: \(model.plus)")
         XCTAssertEqual(model.inForce.topic, .love)
         XCTAssertFalse(model.showsPlus)
+    }
+
+    /// The same when Apple's news never arrives: nothing listens for it here.
+    func testParentApprovesWithoutNews() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        defer { session.askToBuyEnabled = false }
+        session.askToBuyEnabled = true
+        model.pick(topic: .love)
+        let outcome = await model.buy(try XCTUnwrap(model.shop.monthly))
+        XCTAssertEqual(outcome, .waiting)
+        try session.approveAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        for _ in 0..<60 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .monthly); XCTAssertEqual(model.inForce.topic, .love); XCTAssertFalse(model.showsPlus)
     }
 
     func testParentDeclines() async throws {
@@ -356,7 +403,7 @@ final class ModelTests: XCTestCase {
         let titles = Reminders.requests(try XCTUnwrap(planned)).map(\.content.title)
         XCTAssertEqual(titles, ReminderPlan.items(from: .now, choices: paid).map(\.title)); XCTAssertEqual(titles.count, 60)
         XCTAssertNotEqual(titles, ReminderPlan.items(from: .now, choices: daily).map(\.title), "Reminders carry the paid topic")
-        XCTAssertEqual(widget.entries(plus: .yearly).count, 17); XCTAssertEqual(widget.snapshot().content.style, .rose)
+        XCTAssertEqual(widget.entries(plus: .yearly).count, 17); XCTAssertEqual(widget.entries(plus: .yearly)[0].content.style, .rose)
         XCTAssertEqual(model.content(of: verse).style, .rose)
 
         model.set(plus: .none)
@@ -365,7 +412,7 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(planned?.topic, nil); XCTAssertEqual(planned, model.inForce)
         XCTAssertFalse(model.reminderIsOn)
         let free = nobody.content(at: .now)
-        for (place, content) in [("Today", model.content(at: .now)), ("widget list", widget.snapshot().content), ("widget", widget.entries(plus: .none)[0].content)] {
+        for (place, content) in [("Today", model.content(at: .now)), ("widget", widget.entries(plus: .none)[0].content)] {
             XCTAssertEqual(content.verse, free.verse, place); XCTAssertEqual(content.style, free.style, place)
         }
         XCTAssertEqual(widget.entries(plus: .none).count, 4, "One verse a day")

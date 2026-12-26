@@ -99,7 +99,7 @@ private struct TodayDoor: View {
             .frame(width: w)
             .background {
                 GeometryReader { full in
-                    Arches(style: content.style, top: g.safeAreaInsets.top + top, step: step, opening: opening,
+                    Arches(style: model.choices.style, top: g.safeAreaInsets.top + top, step: step, opening: opening,
                            // The iPhone Duo keeps one side free, so the middle of the page is not the middle of the screen.
                            centerX: g.safeAreaInsets.leading + w / 2)
                         .frame(width: full.size.width, height: full.size.height)
