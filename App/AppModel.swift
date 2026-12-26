@@ -54,6 +54,8 @@ final class AppModel {
     var widgetIsAdded: () async -> Bool = AppModel.hasWidget
     private var want: Want?
     private(set) var scheduling: Task<Void, Never>?
+    private var approval: Task<Void, Never>?
+    private var refreshing: Task<Void, Never>?
     var schedule: (Choices) async -> Void = { await Reminders.schedule($0) }
 
     init(store: ChoicesStore = AppGroup.store) {
@@ -189,7 +191,22 @@ final class AppModel {
             await refreshPlus()
             grantWant()
         }
+        if outcome == .waiting { watchForApproval() }
         return outcome
+    }
+
+    /// Apple's news that a parent approved sometimes comes late or not at all while the app is open (seen Dec 26, 2026).
+    /// So the app also looks by itself for ten minutes. After that, opening the app looks again.
+    private func watchForApproval() {
+        approval?.cancel()
+        approval = Task { [weak self] in
+            for _ in 0..<200 {
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled, let self else { return }
+                await self.purchasesChanged()
+                if self.plus.isActive { return }
+            }
+        }
     }
 
     /// True if something was found.
@@ -201,7 +218,18 @@ final class AppModel {
 
     func plusPageClosed() { want = nil }
 
+    /// One at a time, or an older answer could arrive last.
     func refreshPlus() async {
+        let previous = refreshing
+        let mine = Task {
+            await previous?.value
+            await askAboutPlus()
+        }
+        refreshing = mine
+        await mine.value
+    }
+
+    private func askAboutPlus() async {
         var new = await PlusProduct.currentState()
         #if DEBUG
         if let forced = Debug.plus { new = forced }
@@ -256,7 +284,7 @@ final class AppModel {
 
     func becameActive() async {
         otherBibleUntil = store.otherBibleUntil
-        await refreshPlus()
+        await purchasesChanged()
         await checkReminderPermission()
         applyEverywhere()
         await shop.load()

@@ -230,6 +230,20 @@ final class PlusTests: XCTestCase {
         XCTAssertFalse(model.showsPlus)
     }
 
+    /// The same when Apple's news never arrives: nothing listens for it here.
+    func testParentApprovesWithoutNews() async throws {
+        let model = AppModel(store: store)
+        await model.shop.load()
+        defer { session.askToBuyEnabled = false }
+        session.askToBuyEnabled = true
+        model.pick(topic: .love)
+        let outcome = await model.buy(try XCTUnwrap(model.shop.monthly))
+        XCTAssertEqual(outcome, .waiting)
+        try session.approveAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        for _ in 0..<60 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .monthly); XCTAssertEqual(model.inForce.topic, .love); XCTAssertFalse(model.showsPlus)
+    }
+
     func testParentDeclines() async throws {
         let model = AppModel(store: store)
         await model.shop.load()
@@ -404,6 +418,25 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(widget.entries(plus: .none).count, 4, "One verse a day")
         XCTAssertEqual(model.content(of: verse).style, .cobalt, "The picture of a saved verse")
         XCTAssertEqual(model.choices, paid, "Saved for when they come back")
+    }
+
+    /// The picture that is sent, not only the one on the page.
+    func testSentPictureHasTheStyleOfItsVerse() throws {
+        let verse = VerseLibrary.shared.verse(at: .now, choices: Choices())
+        for style in ArchStyle.allCases {
+            let picture = try XCTUnwrap(VersePicture(VerseContent(verse: verse, bible: .kingJames, style: style)))
+            let image = try XCTUnwrap(UIImage(data: picture.png)?.cgImage)
+            var px = [UInt8](repeating: 0, count: 4)
+            px.withUnsafeMutableBytes {
+                let context = CGContext(data: $0.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                // The top left corner is plain wall.
+                context?.draw(image, in: CGRect(x: -9, y: 10 - image.height, width: image.width, height: image.height))
+            }
+            var wall: (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            UIColor(ArchColors.of(style).walls[0]).getRed(&wall.0, green: &wall.1, blue: &wall.2, alpha: &wall.3)
+            for (got, want) in zip(px, [wall.0, wall.1, wall.2]) { XCTAssertEqual(Double(got), Double(want * 255), accuracy: 6, style.rawValue) }
+        }
     }
 
     func testPaidChoicesOpenThePlusPageInstead() {

@@ -38,6 +38,12 @@ phone() {
   local only=${ONLY:-}; [ "$name" = refusal ] && only=
   for t in ${only:-$*}; do pick+=("-only-testing:$t"); done
   echo "== $name: $model, iOS $version" >> out/summary.txt
+  if [ "$IOS" = 27 ] && [ "$name" != refusal ]; then
+    # A fresh iOS 27 phone has no prices at first. Installing the app and one purchase nobody counts wakes its test store.
+    xcrun simctl install "$sim" "$(find /tmp/dd/Build/Products/Debug-iphonesimulator -maxdepth 1 -name VerseArchway.app)"
+    xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:UITests/WalkTests/testRefusedByAParentStaysFree \
+      -parallel-testing-enabled NO > /dev/null 2>&1 || true
+  fi
   local start=$SECONDS
   xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -parallel-testing-enabled NO \
     -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1
@@ -81,25 +87,23 @@ p=sys.argv[1]; t=open(p).read(); a=os.environ['FROM']
 assert t.count(a)==1,(a,t.count(a))
 open(p,'w').write(t.replace(a,os.environ['TO']))" "$file" || { echo "BROKEN $n $what: could not be planted" >> out/summary.txt; cp /tmp/original.swift "$file"; return; }
   if ! xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > "out/broken-$n.log" 2>&1; then result="does not build"
-  elif xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/ModelTests -only-testing:AppTests/PlusTests -parallel-testing-enabled NO > "out/broken-$n.log" 2>&1; then result="MISSED"
+  elif xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "-only-testing:$TEST" -parallel-testing-enabled NO > "out/broken-$n.log" 2>&1; then result="MISSED"
   else result="noticed"; fi
   echo "BROKEN $n $what: $result" >> out/summary.txt
   grep -E "error:|Test Case.*failed" "out/broken-$n.log" | sed -E 's#^/Users/[^:]*/##' | sort -u | head -8 | sed 's/^/      /' >> out/summary.txt
   tail -c 60000 "out/broken-$n.log" > out/t && mv out/t "out/broken-$n.log"
   cp /tmp/original.swift "$file"
 }
-broken "reminders" App/AppModel.swift $'        WidgetCenter.shared.reloadAllTimelines()\n        let c = inForce' $'        WidgetCenter.shared.reloadAllTimelines()\n        let c = choices'
-broken "widgets use the saved Plus" Shared/VerseProvider.swift 'let entries = self.entries(plus: await PlusProduct.currentState())' 'let entries = self.entries(plus: store.plus)'
-broken "widget list uses the saved Plus" Shared/VerseProvider.swift 'entries(plus: await PlusProduct.currentState())[0]' 'entries(plus: store.plus)[0]'
-broken "widgets keep paid choices" Shared/VerseProvider.swift 'store.choices.inForce(plus)' 'store.choices'
-xcrun simctl delete "$sim"
-
-# The parent question once did not appear on this phone. Ten tries show how often, and the log shows what the store was asked.
-sim=$(xcrun simctl create refused "iPhone SE (3rd generation)" com.apple.CoreSimulator.SimRuntime.iOS-26-2); xcrun simctl bootstatus "$sim" -b > /dev/null
-xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > /dev/null 2>&1
-xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:UITests/WalkTests/testRefusedByAParentStaysFree -test-iterations 10 -parallel-testing-enabled NO > out/refused.log 2>&1
-echo "REFUSED TEN TIMES: $(grep -c "Test Case.*passed" out/refused.log) passed, $(grep -c "Test Case.*failed" out/refused.log) failed" >> out/summary.txt
-xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate 'process == "storekitd" OR (process == "VerseArchway" AND subsystem CONTAINS[c] "storekit")' 2>/dev/null | cut -c1-300 | grep -iE "purchase|askToBuy|buy|error|cancel" | tail -c 1500000 > out/refused-store.log
+TEST=UITests/WalkTests/testNothingPaidIsDrawnAfterPlusEnds broken "arches on Today" App/TodayView.swift $'Arches(style: content.style, top: g.safeAreaInsets.top' $'Arches(style: model.choices.style, top: g.safeAreaInsets.top'
+TEST=UITests/WalkTests/testNothingPaidIsDrawnAfterPlusEnds broken "words of the rows on Today" App/TodayView.swift $'let c = ArchColors.of(content.style)\n        let choices' $'let c = ArchColors.of(model.choices.style)\n        let choices'
+TEST=UITests/WalkTests/testNothingPaidIsDrawnAfterPlusEnds broken "verse on Today" App/TodayView.swift $'let content = model.content(at: date)' $'let content = VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: model.choices), bible: model.choices.bible, style: model.inForce.style)'
+TEST=UITests/WalkTests/testNothingPaidIsDrawnAfterPlusEnds broken "picture shared from Today" App/TodayView.swift $'ShareView(content: content)' $'ShareView(content: VerseContent(verse: content.verse, bible: content.bible, style: model.choices.style))'
+TEST=UITests/WalkTests/testNothingPaidIsDrawnAfterPlusEnds broken "picture shared from Favorites" App/FavoritesView.swift $'model.content(of: $0)' $'VerseContent(verse: $0, bible: bible, style: model.choices.style)'
+TEST=UITests/WalkTests/testNothingPaidIsDrawnAfterPlusEnds broken "Styles row" App/TodayView.swift $'value: choices.style.name' $'value: model.choices.style.name'
+TEST=UITests/WalkTests/testNothingPaidIsDrawnAfterPlusEnds broken "Topics row" App/TodayView.swift $'value: choices.topic?.name' $'value: model.choices.topic?.name'
+TEST=UITests/WalkTests/testBuyingPlus broken "Reminder row" App/TodayView.swift $'value: model.reminderIsOn ?' $'value: model.choices.reminderOn ?'
+TEST=UITests/WalkTests/testBuyingPlus broken "Reminder page" App/ChoosingViews.swift $'let on = model.inForce.reminderOn' $'let on = model.choices.reminderOn'
+TEST=AppTests/ModelTests broken "sent picture" App/ShareView.swift $'ImageRenderer(content: ShareCard(content: content))' $'ImageRenderer(content: ShareCard(content: VerseContent(verse: content.verse, bible: content.bible, style: .rose)))'
 xcrun simctl delete "$sim"
 
 # The version customers get must hold no test switches.
