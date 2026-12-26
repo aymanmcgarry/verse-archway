@@ -59,7 +59,7 @@ final class WidgetTests: AppCase {
         app.activate(); tap("Topics"); tap("Peace"); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8-peace")
         XCTAssertNotEqual(verse.label, daily, "The widget still shows the daily verse")
-        try session.expireSubscription(productIdentifier: "app.versearchway.plus.monthly")
+        try endPlan()
         app.terminate(); app.launch()
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 15)); tap("OK")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w9-plus-ended")

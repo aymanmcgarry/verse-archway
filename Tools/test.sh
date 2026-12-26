@@ -45,8 +45,12 @@ phone() {
       -parallel-testing-enabled NO > /dev/null 2>&1 || true
   fi
   local start=$SECONDS
-  xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -parallel-testing-enabled NO \
+  xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -skip-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO \
     -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1
+  # Last, because it lets the app send reminders without the iPhone's question, which the tests above need.
+  if [ "$name" != refusal ] && [ "$name" != store ] && { [ -z "${ONLY:-}" ] || [[ "$ONLY" == *AppTests* ]]; }; then
+    xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO >> "$log" 2>&1 || failed=1
+  fi
   grep -E "error:|Test Case.*(passed|failed|skipped)|MEMORY\||AUDIT\|" "$log" | sed -E 's#^/Users/[^:]*/##' | awk '!seen[$0]++' >> out/summary.txt
   echo "   $((SECONDS - start)) seconds" >> out/summary.txt
   xcrun xcresulttool export attachments --path "/tmp/$name.xcresult" --output-path "out/shots-$name" > /dev/null 2>&1

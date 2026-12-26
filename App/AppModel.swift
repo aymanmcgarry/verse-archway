@@ -57,6 +57,7 @@ final class AppModel {
     private var approval: Task<Void, Never>?
     private var refreshing: Task<Void, Never>?
     var schedule: (Choices) async -> Void = { await Reminders.schedule($0) }
+    var reloadWidgets: () -> Void = { WidgetCenter.shared.reloadAllTimelines() }
 
     init(store: ChoicesStore = AppGroup.store) {
         #if DEBUG
@@ -82,7 +83,7 @@ final class AppModel {
     func swapBible(at date: Date) {
         store.swapBible(at: date)
         otherBibleUntil = store.otherBibleUntil
-        WidgetCenter.shared.reloadAllTimelines()
+        reloadWidgets()
     }
 
     /// The saved verses this version of the app knows.
@@ -291,7 +292,7 @@ final class AppModel {
     }
 
     private func applyEverywhere() {
-        WidgetCenter.shared.reloadAllTimelines()
+        reloadWidgets()
         let c = inForce
         let previous = scheduling
         previous?.cancel()

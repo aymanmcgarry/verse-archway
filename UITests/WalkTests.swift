@@ -141,6 +141,12 @@ class AppCase: XCTestCase {
         if go.waitForExistence(timeout: 6) { shot("16-reminder-explained"); go.tap() }
     }
 
+    /// The plan ends at once, as after a refund.
+    func endPlan() throws {
+        try session.refundTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        Thread.sleep(forTimeInterval: 1)
+    }
+
     func answerPermission(_ answer: String) -> Bool {
         let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons[answer]
         guard b.waitForExistence(timeout: 40) else { return false }
@@ -195,10 +201,30 @@ final class WalkTests: AppCase {
         checkLook("Olive", "Today with Plus")
 
         // The plan ends. Everything that was picked and paid for must go, in what the app says and in what it draws.
-        try session.expireSubscription(productIdentifier: "app.versearchway.plus.monthly")
+        // By a refund: on iOS 27.2 the app does not notice a monthly plan that the test store ends by command.
+        try endPlan()
         start(); XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 15)); tap("OK"); shot("19-plan-ended")
         checkFreeRows(); checkLook("Cobalt", "Today after the plan ended")
         tap("Reminder"); XCTAssertEqual(app.switches.firstMatch.value as? String, "0"); XCTAssertEqual(app.pickerWheels.count, 0)
+    }
+
+    /// Plus ends while a picture is ready to be sent. The page and its button must change to the free picture by themselves.
+    func testPlusEndsWhileAPictureIsReady() throws {
+        for place in ["Share", "Favorites"] {
+            session.clearTransactions()
+            start("-reset", "-skipWelcome", "-topic", "Peace", "-style", "Rose")
+            tap("Styles"); tap("Rose"); tap("Subscribe for")
+            XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); tap("Done")
+            if place == "Favorites" { tap("Save to favorites"); tap("Favorites"); tap("Share ") } else { tap("Share") }
+            XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); checkLook("Rose", "\(place) with Plus", page: false)
+            try endPlan()
+            Thread.sleep(forTimeInterval: 8)
+            checkLook("Cobalt", "\(place) after Plus ended", page: false); shot("25-ended-while-open-\(place)")
+            XCTAssertTrue(button("Share picture").waitForExistence(timeout: 5), "A new picture is ready")
+            tap("Close")
+            XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10), "Says so once the page is closed")
+            tap("OK")
+        }
     }
 
     func testFavorites() {
