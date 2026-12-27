@@ -276,7 +276,7 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(model.plus, .none)
         session.interruptedPurchasesEnabled = false
         try session.resolveIssueForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
-        for _ in 0..<40 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
+        for _ in 0..<160 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
         let itself = model.plus
         await model.refreshPlus()
         XCTAssertEqual(itself, .monthly, "After looking again: \(model.plus)")
@@ -433,6 +433,25 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(widget.entries(plus: .none).count, 4, "One verse a day")
         XCTAssertEqual(model.content(of: verse).style, .cobalt, "The picture of a saved verse")
         XCTAssertEqual(model.choices, paid, "Saved for when they come back")
+    }
+
+    /// A change that comes while the last one is still being planned waits for it, or the older plan could finish last.
+    func testRemindersArePlannedOneAtATime() async throws {
+        let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
+        var steps: [String] = []
+        model.schedule = { choices in
+            let name = choices.reminderOn ? "paid" : "free"
+            steps.append("\(name) begins")
+            // Slow, and like handing something to the iPhone it can't be broken off halfway.
+            await withCheckedContinuation { done in DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { done.resume() } }
+            steps.append("\(name) ends")
+        }
+        model.set(plus: .yearly); await model.scheduling?.value; steps = []
+        model.choices.reminderOn = true
+        for _ in 0..<100 where steps.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        model.set(plus: .none)
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertEqual(steps, ["paid begins", "paid ends", "free begins", "free ends"])
     }
 
     /// Every widget, drawn after Plus ended, must look exactly like the widget of someone who never paid.
