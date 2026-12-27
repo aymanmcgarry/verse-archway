@@ -10,6 +10,7 @@ public struct ChoicesStore {
     private static let askedForRatingKey = "askedForRating"
     private static let favoritesKey = "favorites"
     private static let otherBibleUntilKey = "otherBibleUntil"
+    private static let owesEndedMessageKey = "owesEndedMessage"
 
     public init(defaults: UserDefaults) { self.defaults = defaults }
 
@@ -36,6 +37,12 @@ public struct ChoicesStore {
     public var sawPlusPage: Bool {
         get { defaults.bool(forKey: Self.sawPlusPageKey) }
         nonmutating set { defaults.set(newValue, forKey: Self.sawPlusPageKey) }
+    }
+
+    /// True from the moment Plus ended until the user has read so.
+    public var owesEndedMessage: Bool {
+        get { defaults.bool(forKey: Self.owesEndedMessageKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.owesEndedMessageKey) }
     }
 
     /// When the welcome was finished.

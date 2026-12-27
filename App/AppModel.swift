@@ -42,7 +42,8 @@ final class AppModel {
     /// True once the Plus page or the rating request has appeared, until the user leaves the app. Never both in one visit.
     private(set) var interrupted = false
     var showsPlus = false
-    var showsEnded = false
+    /// The message that Plus has ended. Saved until it was read, because iOS may close the app before anyone sees it.
+    var showsEnded = false { didSet { store.owesEndedMessage = showsEnded } }
     /// True when Plus stopped because a card was refused, not because the plan was cancelled.
     private(set) var paymentFailed = false
     /// Set after a purchase that started from the reminder, so its page can ask for permission.
@@ -69,6 +70,7 @@ final class AppModel {
         favorites = store.favorites
         plus = store.plus
         otherBibleUntil = store.otherBibleUntil
+        showsEnded = store.owesEndedMessage
     }
 
     var inForce: Choices { choices.inForce(plus) }
@@ -232,21 +234,25 @@ final class AppModel {
     }
 
     private func askAboutPlus() async {
-        var (new, end) = await PlusProduct.current()
+        var (new, end, renews) = await PlusProduct.current()
         #if DEBUG
         if let forced = Debug.plus { new = forced; end = nil }
         #endif
         set(plus: new)
         paymentFailed = new.isActive ? false : await PlusProduct.paymentFailed()
-        lookAgain(at: new.isActive ? end : nil)
+        lookAgain(at: new.isActive ? end : nil, renews: renews)
     }
 
     /// Apple sends no news when a plan runs out, so an app that stays open looks for itself just after the end.
-    private func lookAgain(at end: Date?) {
+    private func lookAgain(at end: Date?, renews: Bool) {
         nextLook?.cancel()
+        #if DEBUG
+        if Debug.isDeaf { return }
+        #endif
         guard let end else { return }
         // Already over, but still open: days of grace for a refused card, or an answer that comes late.
-        let wait = end > .now ? end.timeIntervalSinceNow + 3 : 60
+        // A plan that renews gets a minute, or a renewal that comes late would look like an ending.
+        let wait = end > .now ? end.timeIntervalSinceNow + (renews ? 60 : 3) : 60
         nextLook = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled else { return }
@@ -256,7 +262,10 @@ final class AppModel {
 
     func set(plus new: PlusState) {
         // Whoever has had Plus knows the page.
-        if new.isActive { store.sawPlusPage = true }
+        if new.isActive {
+            store.sawPlusPage = true
+            if showsEnded { showsEnded = false }
+        }
         guard new != plus else { return }
         if PlusState.hasEnded(from: plus, to: new) { showsEnded = true }
         plus = new
@@ -276,6 +285,9 @@ final class AppModel {
     }
 
     func listenForPurchases() async {
+        #if DEBUG
+        if Debug.isDeaf { return }
+        #endif
         // Renewals, refunds, family approvals and purchases on another device all arrive here.
         // A plan can report its change in either list, so both are followed.
         async let statuses: Void = listenForPlanChanges()

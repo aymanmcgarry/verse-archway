@@ -15,6 +15,9 @@ enum Debug {
 
     static var hasWidget: Bool { args.contains("-hasWidget") }
 
+    /// Hears no news about Plus and sets no timer, so only coming back to the app can make it look.
+    static var isDeaf: Bool { args.contains("-deaf") }
+
     static var date: Date? {
         value("-date").flatMap {
             let f = DateFormatter()
@@ -25,7 +28,7 @@ enum Debug {
     }
 
     static func prepare(_ store: ChoicesStore) {
-        if args.contains("-reset") { store.choices = Choices(); store.plus = .none; store.otherBibleUntil = nil; store.favorites = Favorites() }
+        if args.contains("-reset") { store.choices = Choices(); store.plus = .none; store.otherBibleUntil = nil; store.owesEndedMessage = false; store.favorites = Favorites() }
         // Keeps the Plus page from opening by itself in tests of other things.
         if args.contains("-reset") { store.sawPlusPage = !args.contains("-newUser") }
         var c = store.choices
