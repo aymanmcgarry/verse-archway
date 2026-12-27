@@ -251,10 +251,14 @@ final class AppModel {
         #endif
         guard let end else { return }
         // Already over, but still open: days of grace for a refused card, or an answer that comes late.
-        // A plan that renews gets a minute, or a renewal that comes late would look like an ending.
-        let wait = end > .now ? end.timeIntervalSinceNow + (renews ? 60 : 3) : 60
+        let wait = end > .now ? end.timeIntervalSinceNow + 3 : 60
         nextLook = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait))
+            // A renewal can come a little late, and that must not look like an ending.
+            for _ in 0..<6 where renews && !Task.isCancelled {
+                if await PlusProduct.currentState().isActive { break }
+                try? await Task.sleep(for: .seconds(10))
+            }
             guard !Task.isCancelled else { return }
             await self?.purchasesChanged()
         }
