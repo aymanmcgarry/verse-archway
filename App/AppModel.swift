@@ -59,6 +59,9 @@ final class AppModel {
     private var refreshing: Task<Void, Never>?
     private var nextLook: Task<Void, Never>?
     var schedule: (Choices) async -> Void = { await Reminders.schedule($0) }
+    var askApple: () async -> PlusProduct.Answer = { await PlusProduct.current() }
+    /// How long the app waits between two looks for a renewal that comes late.
+    var lateRenewalPause = Duration.seconds(10)
     var reloadWidgets: () -> Void = { WidgetCenter.shared.reloadAllTimelines() }
 
     init(store: ChoicesStore = AppGroup.store) {
@@ -234,7 +237,7 @@ final class AppModel {
     }
 
     private func askAboutPlus() async {
-        var (new, end, renews) = await PlusProduct.current()
+        var (new, end, renews) = await askApple()
         #if DEBUG
         if let forced = Debug.plus { new = forced; end = nil }
         #endif
@@ -250,19 +253,22 @@ final class AppModel {
         if Debug.isDeaf { return }
         #endif
         guard let end else { return }
-        // Already over, but still open: days of grace for a refused card, or an answer that comes late.
-        let wait = end > .now ? end.timeIntervalSinceNow + 3 : 60
+        let wait = Self.wait(until: end, from: .now)
+        let ask = askApple, pause = lateRenewalPause
         nextLook = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait))
             // A renewal can come a little late, and that must not look like an ending.
             for _ in 0..<6 where renews && !Task.isCancelled {
-                if await PlusProduct.currentState().isActive { break }
-                try? await Task.sleep(for: .seconds(10))
+                if await ask().state.isActive { break }
+                try? await Task.sleep(for: pause)
             }
             guard !Task.isCancelled else { return }
             await self?.purchasesChanged()
         }
     }
+
+    /// Seconds until the next look. A plan that is over and still open is in its days of grace, or Apple's answer comes late.
+    static func wait(until end: Date, from now: Date) -> TimeInterval { end > now ? end.timeIntervalSince(now) + 3 : 60 }
 
     func set(plus new: PlusState) {
         // Whoever has had Plus knows the page.

@@ -51,12 +51,18 @@ phone() {
     xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:UITests/WalkTests/testRefusedByAParentStaysFree \
       -parallel-testing-enabled NO > /dev/null 2>&1 || true
   fi
+  # Once "Allow" was pressed, the iOS 27.2 simulator refuses every reminder, and one that has just started refuses them
+  # for minutes. So the reminder tests get a phone of their own there, started long before they run.
+  local spare=
+  if [ "$IOS" = 27 ] && [ "$name" = main ]; then
+    spare=$(xcrun simctl create spare "$model" "$runtime"); xcrun simctl bootstatus "$spare" -b > /dev/null
+  fi
   local start=$SECONDS
   xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -skip-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO \
     -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1
   # Last, because it lets the app send reminders without the iPhone's question, which the tests above need.
-  if [ "$name" != refusal ] && [ "$name" != store ] && { [ -z "${ONLY:-}" ] || [[ "$ONLY" == *AppTests* ]]; }; then
-    xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO >> "$log" 2>&1 || failed=1
+  if [ "$name" != refusal ] && [ "$name" != store ] && { [ "$IOS" = 26 ] || [ -n "$spare" ]; } && { [ -z "${ONLY:-}" ] || [[ "$ONLY" == *AppTests* ]]; }; then
+    xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=${spare:-$sim}" -only-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO >> "$log" 2>&1 || failed=1
   fi
   grep -E "error:|Test Case.*(passed|failed|skipped)|MEMORY\||AUDIT\|" "$log" | sed -E 's#^/Users/[^:]*/##' | awk '!seen[$0]++' >> out/summary.txt
   echo "   $((SECONDS - start)) seconds" >> out/summary.txt
@@ -68,7 +74,7 @@ phone() {
     # What the iPhone itself did with the question or the price, not only what the app asked.
     xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard" OR process == "storekitd") AND (subsystem CONTAINS[c] "usernotifications" OR subsystem CONTAINS[c] "storekit" OR eventMessage CONTAINS[c] "authorization")' 2>/dev/null | grep -iE "^Timestamp|archway|storekitd|Automatically create data provider" | cut -c1-400 | tail -c 400000 > "out/notifications-$name.log"
   fi
-  xcrun simctl delete "$sim"
+  xcrun simctl delete "$sim" $spare
 }
 
 # The refusal test has a phone of its own: an iPhone asks about notifications only once.
@@ -84,7 +90,7 @@ elif [ "$IOS" = 26 ]; then
   phone main "iPhone 17" 26.2 $FULL
   phone refusal "iPhone 17" 26.2 UITests/RefusalTests
   phone small "iPhone SE (3rd generation)" 26.2 $SCREENS
-  phone oldest "iPhone 16" 18.6 AppTests/PlusTests AppTests/ModelTests UITests/RandomTapTests UITests/WalkTests
+  phone oldest "iPhone 16" 18.6 AppTests/PlusTests AppTests/PlanTests AppTests/LookTests AppTests/ModelTests UITests/RandomTapTests UITests/WalkTests
   # The App Store pictures, only when asked for by name.
   [[ " ${DEVICE:-} " == *" store "* ]] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
 else
