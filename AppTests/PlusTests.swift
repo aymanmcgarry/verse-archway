@@ -166,6 +166,37 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(again, .bought); XCTAssertEqual(model.plus, .monthly, "Can come back after the plan ended")
     }
 
+    /// The app stays open when the paid month runs out. Apple sends no news then, and nothing here asks the model to look.
+    func testAnOpenAppNoticesTheEndByItself() async throws {
+        session.timeRate = .oneRenewalEveryThirtySeconds
+        defer { session.timeRate = .realTime }
+        let model = AppModel(store: store)
+        await model.shop.load()
+        model.pick(topic: .peace)
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        try session.disableAutoRenewForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        XCTAssertEqual(model.plus, .monthly)
+        // The plan was going to renew when the app last looked, so it gives it a minute more.
+        for _ in 0..<480 where model.plus.isActive { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .none); XCTAssertTrue(model.showsEnded); XCTAssertNil(model.inForce.topic); XCTAssertEqual(store.plus, .none)
+    }
+
+    /// The same, but the plan renews: an open app must not say that Plus has ended.
+    func testAnOpenAppStaysOnPlusThroughARenewal() async throws {
+        session.timeRate = .oneRenewalEveryThirtySeconds
+        defer { session.timeRate = .realTime }
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        for second in 0..<110 {
+            XCTAssertEqual(model.plus, .monthly, "After \(second) seconds")
+            if !model.plus.isActive { break }
+            try await Task.sleep(for: .seconds(1))
+        }
+        XCTAssertFalse(model.showsEnded)
+        XCTAssertGreaterThan(session.allTransactions().count, 1, "It did renew")
+    }
+
     /// Changing plans on Apple's page. Plus must stay on throughout, with only one plan running.
     func testSwitchingFromMonthlyToYearly() async throws { try await switchPlan(PlusProduct.monthly, PlusProduct.yearly, .yearly) }
     func testSwitchingFromYearlyToMonthly() async throws { try await switchPlan(PlusProduct.yearly, PlusProduct.monthly, .monthly) }
@@ -501,6 +532,17 @@ final class ModelTests: XCTestCase {
         }
     }
 
+    /// iOS may close the app after it noticed the end and before anyone saw the message.
+    func testTheMessageThatPlusEndedWaitsUntilItIsRead() {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), first = AppModel(store: store)
+        first.set(plus: .yearly); XCTAssertFalse(AppModel(store: store).showsEnded)
+        first.set(plus: .none); XCTAssertTrue(first.showsEnded)
+        let second = AppModel(store: store); XCTAssertTrue(second.showsEnded, "Nobody has read it yet")
+        second.showsEnded = false; XCTAssertFalse(AppModel(store: store).showsEnded, "Read once is enough")
+        second.set(plus: .monthly); second.set(plus: .none); second.set(plus: .monthly)
+        XCTAssertFalse(second.showsEnded, "Has Plus again"); XCTAssertFalse(AppModel(store: store).showsEnded)
+    }
+
     func testPaidChoicesOpenThePlusPageInstead() {
         let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)), before = model.choices
         for topic in Topic.allCases { model.showsPlus = false; model.pick(topic: topic); XCTAssertTrue(model.showsPlus, topic.rawValue) }
@@ -524,7 +566,11 @@ final class ModelTests: XCTestCase {
         let now = Date.now
         model.swapBible(at: now); XCTAssertEqual(model.content(at: now).bible, .worldEnglish)
         XCTAssertEqual(AppModel(store: store).content(at: now).bible, .worldEnglish, "Still there after closing the app")
+        await model.scheduling?.value
+        var plans = 0
+        model.schedule = { _ in plans += 1 }
         store.swapBible(at: now); await model.becameActive()
+        await model.scheduling?.value; XCTAssertEqual(plans, 1, "Each visit fills the next 60 days again")
         XCTAssertEqual(model.content(at: now).bible, .kingJames, "A tap on a widget reaches the app")
         model.swapBible(at: now); model.choices.bible = .worldEnglish
         XCTAssertEqual(model.content(at: now).bible, .worldEnglish, "Choosing a Bible ends the tap")
@@ -593,7 +639,8 @@ final class WaitingReminderTests: XCTestCase {
             if got == want { return }
             try await Task.sleep(for: .milliseconds(250))
         }
-        // Tells a fault of the app from an iPhone that takes no reminders at all.
+        // Tells a fault of the app from an iPhone that takes no reminders at all. The iOS 27.2 simulator says it is allowed
+        // to send them and then refuses every one: "Source is not authorized" (seen Dec 27, 2026).
         let permission = await center.notificationSettings().authorizationStatus.rawValue
         var answer = "taken"
         do {
@@ -604,6 +651,9 @@ final class WaitingReminderTests: XCTestCase {
         let held = await center.pendingNotificationRequests().count
         print("AUDIT| permission \(permission), one plain reminder: \(answer), then the iPhone holds \(held)")
         center.removePendingNotificationRequests(withIdentifiers: ["test"])
+        if #available(iOS 27, *), answer.contains("Source is not authorized"), permission != UNAuthorizationStatus.denied.rawValue {
+            throw XCTSkip("This simulator takes no reminders at all, so this is NOT tested here.")
+        }
         XCTFail("\(what): the iPhone holds \(got.count) reminders, not the \(want.count) it should. First: \(got.first ?? "none")", line: line)
     }
 
