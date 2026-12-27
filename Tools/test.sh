@@ -49,6 +49,8 @@ phone() {
     -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1
   # Last, because it lets the app send reminders without the iPhone's question, which the tests above need.
   if [ "$name" != refusal ] && [ "$name" != store ] && { [ -z "${ONLY:-}" ] || [[ "$ONLY" == *AppTests* ]]; }; then
+    # Once "Allow" was pressed, the iOS 27.2 simulator refuses every reminder. A freshly erased one takes them.
+    if [ "$IOS" = 27 ]; then xcrun simctl shutdown "$sim"; xcrun simctl erase "$sim"; xcrun simctl bootstatus "$sim" -b > /dev/null; fi
     xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO >> "$log" 2>&1 || failed=1
   fi
   grep -E "error:|Test Case.*(passed|failed|skipped)|MEMORY\||AUDIT\|" "$log" | sed -E 's#^/Users/[^:]*/##' | awk '!seen[$0]++' >> out/summary.txt
@@ -69,7 +71,7 @@ if [ "$IOS" = 26 ]; then
   phone main "iPhone 17" 26.2 $FULL
   phone refusal "iPhone 17" 26.2 UITests/RefusalTests
   phone small "iPhone SE (3rd generation)" 26.2 $SCREENS
-  phone oldest "iPhone 16" 18.6 AppTests/PlusTests AppTests/ModelTests UITests/RandomTapTests UITests/WalkTests
+  phone oldest "iPhone 16" 18.6 AppTests/PlusTests AppTests/PlanTests AppTests/LookTests AppTests/ModelTests UITests/RandomTapTests UITests/WalkTests
   # The App Store pictures, only when asked for by name.
   [[ " ${DEVICE:-} " == *" store "* ]] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
 else

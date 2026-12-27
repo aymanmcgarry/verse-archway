@@ -12,12 +12,14 @@ enum PlusProduct {
     static let yearly = "app.versearchway.plus.yearly"
     static let all = [monthly, yearly]
 
+    typealias Answer = (state: PlusState, end: Date?, renews: Bool)
+
     /// Asks the iPhone what has been bought. Works with no internet.
     static func currentState() async -> PlusState { await current().state }
 
     /// The same, with the moment until which it is paid and whether it will renew then.
-    static func current() async -> (state: PlusState, end: Date?, renews: Bool) {
-        var found: (state: PlusState, end: Date?, renews: Bool) = (.none, nil, false)
+    static func current() async -> Answer {
+        var found: Answer = (.none, nil, false)
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result, t.revocationDate == nil else { continue }
             // iOS 27 still lists a purchase that a parent refused, and a plan whose renewal could not be paid.
