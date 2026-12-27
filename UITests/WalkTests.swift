@@ -274,6 +274,45 @@ final class WalkTests: AppCase {
         tap("Reminder"); XCTAssertEqual(app.switches.firstMatch.value.map { latin("\($0)") }, "0"); XCTAssertEqual(app.pickerWheels.count, 0)
     }
 
+    /// The usual way a plan ends: the app waits in the background, the paid month runs out, and the user comes back.
+    /// The app is deaf here, so nothing but coming back can tell it.
+    func testPlusRunsOutInTheBackground() throws {
+        session.timeRate = .oneRenewalEveryThirtySeconds
+        defer { session.timeRate = .realTime }
+        start("-reset", "-skipWelcome", "-deaf"); XCTAssertTrue(button("Topics").waitForExistence(timeout: 8))
+        let daily = verseOnToday
+        tap("Topics"); tap("Peace"); tap("Subscribe for")
+        XCTAssertTrue(app.buttons[t("Done")].waitForExistence(timeout: payingTakes)); tap("Done")
+        tap("Styles"); tap("Olive"); tap("Done")
+        tap("Reminder"); turnReminderOn(); _ = answerPermission("Allow")
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8)); back()
+        for (row, value) in [("Topics", "Peace"), ("Styles", "Olive"), ("Reminder", "7:00")] {
+            XCTAssertTrue(button(row).waitForExistence(timeout: 8)); XCTAssertTrue(latin(button(row).label).contains(t(value)), button(row).label)
+        }
+        XCTAssertNotEqual(verseOnToday, daily); checkLook("Olive", "Today with Plus")
+
+        XCUIDevice.shared.press(.home)
+        let end = { self.session.allTransactions().compactMap(\.expirationDate).max() ?? .distantPast }
+        let last = try XCTUnwrap(session.allTransactions().max { $0.purchaseDate < $1.purchaseDate })
+        try session.disableAutoRenewForTransaction(identifier: last.identifier)
+        for _ in 0..<90 where end() > .now.addingTimeInterval(-2) { Thread.sleep(forTimeInterval: 1) }
+        XCTAssertLessThan(end(), .now, "The month is over")
+        app.activate()
+        XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10)); shot("26-back-after-the-end"); tap("OK")
+        checkFreeRows(); XCTAssertEqual(verseOnToday, daily); checkLook("Cobalt", "Today after coming back")
+        tap("Reminder"); XCTAssertEqual(app.switches.firstMatch.value.map { latin("\($0)") }, "0"); back()
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); app.activate()
+        XCTAssertFalse(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 5), "Says so only once")
+    }
+
+    /// Leaving the app ends the visit of the first day, so the Plus page may come the next time, without a new start.
+    func testPlusPageOpensWhenComingBack() {
+        start("-reset", "-newUser", "-hasWidget"); tap("Continue"); tap("I’ve added it")
+        XCTAssertFalse(button("Subscribe for").waitForExistence(timeout: 7), "Not right after the welcome")
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); app.activate()
+        XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 12))
+    }
+
     /// Plus ends while a picture is ready to be sent. The page and its button must change to the free picture by themselves.
     func testPlusEndsWhileAPictureIsReady() throws {
         for place in ["Share", "Favorites"] {

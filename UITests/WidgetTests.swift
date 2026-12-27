@@ -59,8 +59,8 @@ final class WidgetTests: AppCase {
         app.activate(); tap("Topics"); tap("Peace"); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8-peace")
         XCTAssertNotEqual(verse.label, daily, "The widget still shows the daily verse")
-        try endPlan()
-        app.terminate(); app.launch()
+        // Closed first, so that the app can't notice the end before it is opened again.
+        app.terminate(); try endPlan(); app.launch()
         XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 15)); tap("OK")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w9-plus-ended")
         let free = color(x: 0.15, y: 0.285)

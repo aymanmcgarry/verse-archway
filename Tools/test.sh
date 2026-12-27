@@ -64,7 +64,7 @@ phone() {
   # GitHub refuses files over 100 MB, and one long recording of a failed test would lose every result.
   find "out/shots-$name" -name "*.mp4" -size +40M -delete
   tail -c 300000 "$log" > out/t && mv out/t "$log"
-  if grep -q "The time can be picked\|This iPhone was asked before\|No button: [$]\|Says that a parent" "$log"; then
+  if grep -q "The time can be picked\|the iPhone holds\|This iPhone was asked before\|No button: [$]\|Says that a parent" "$log"; then
     # What the iPhone itself did with the question or the price, not only what the app asked.
     xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard" OR process == "storekitd") AND (subsystem CONTAINS[c] "usernotifications" OR subsystem CONTAINS[c] "storekit" OR eventMessage CONTAINS[c] "authorization")' 2>/dev/null | grep -iE "^Timestamp|archway|storekitd|Automatically create data provider" | cut -c1-400 | tail -c 400000 > "out/notifications-$name.log"
   fi
@@ -102,7 +102,7 @@ if [ -z "${ONLY:-}${DEVICE:-}${LANGUAGE:-}" ]; then
   app=$(find /tmp/dd/Build/Products/Release-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
   echo "== Release build" >> out/summary.txt
   for f in "$app/VerseArchway" "$app"/PlugIns/*.appex/VerseArchwayWidgets; do
-    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset|-newUser|-hasWidget|^-(plus|topic|style|bible|date)$" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
+    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset|-newUser|-hasWidget|^-(plus|topic|style|bible|date|deaf)$" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
     else echo "no test switches in $(basename "$f")" >> out/summary.txt; fi
     # Next month's additions must stay outside the app.
     if strings - "$f" | grep -E "^(Lagoon|Garnet|Daybreak|Meadow|Iris|Summer)$" ; then echo "UNRELEASED ADDITION IN $f" >> out/summary.txt; failed=1; fi
