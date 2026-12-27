@@ -45,15 +45,19 @@ phone() {
       -parallel-testing-enabled NO > /dev/null 2>&1 || true
   fi
   local start=$SECONDS
-  xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -parallel-testing-enabled NO \
+  xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -skip-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO \
     -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1
+  # Last, because it lets the app send reminders without the iPhone's question, which the tests above need.
+  if [ "$name" != refusal ] && [ "$name" != store ] && { [ -z "${ONLY:-}" ] || [[ "$ONLY" == *AppTests* ]]; }; then
+    xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO >> "$log" 2>&1 || failed=1
+  fi
   grep -E "error:|Test Case.*(passed|failed|skipped)|MEMORY\||AUDIT\|" "$log" | sed -E 's#^/Users/[^:]*/##' | awk '!seen[$0]++' >> out/summary.txt
   echo "   $((SECONDS - start)) seconds" >> out/summary.txt
   xcrun xcresulttool export attachments --path "/tmp/$name.xcresult" --output-path "out/shots-$name" > /dev/null 2>&1
   # GitHub refuses files over 100 MB, and one long recording of a failed test would lose every result.
   find "out/shots-$name" -name "*.mp4" -size +40M -delete
   tail -c 300000 "$log" > out/t && mv out/t "$log"
-  if grep -q "The time can be picked\|This iPhone was asked before\|No button: [$]\|Says that a parent" "$log"; then
+  if grep -q "The time can be picked\|the iPhone holds\|This iPhone was asked before\|No button: [$]\|Says that a parent" "$log"; then
     # What the iPhone itself did with the question or the price, not only what the app asked.
     xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard" OR process == "storekitd") AND (subsystem CONTAINS[c] "usernotifications" OR subsystem CONTAINS[c] "storekit" OR eventMessage CONTAINS[c] "authorization")' 2>/dev/null | grep -iE "^Timestamp|archway|storekitd|Automatically create data provider" | cut -c1-400 | tail -c 400000 > "out/notifications-$name.log"
   fi

@@ -3,6 +3,7 @@ import StoreKit
 import StoreKitTest
 import SwiftUI
 import UserNotifications
+import WidgetKit
 import XCTest
 @testable import VerseArchway
 
@@ -98,6 +99,8 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(store.plus, .yearly)
         let widget = VerseProvider(store: store)
         let paid = await widget.timeline().entries, picture = await widget.snapshot()
+        let policy = await widget.timeline().policy
+        XCTAssertEqual(policy, .after(paid[1].date), "Asks about Plus again at the next change")
         XCTAssertEqual(paid.count, 17); XCTAssertEqual(paid[0].content.style, .rose); XCTAssertEqual(picture.content.style, .rose)
 
         try session.disableAutoRenewForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
@@ -273,7 +276,7 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(model.plus, .none)
         session.interruptedPurchasesEnabled = false
         try session.resolveIssueForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
-        for _ in 0..<40 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
+        for _ in 0..<160 where model.plus != .monthly { try await Task.sleep(for: .milliseconds(250)) }
         let itself = model.plus
         await model.refreshPlus()
         XCTAssertEqual(itself, .monthly, "After looking again: \(model.plus)")
@@ -354,7 +357,7 @@ final class PlusTests: XCTestCase {
         await payer.shop.load()
         _ = await payer.buy(try XCTUnwrap(payer.shop.yearly))
         shown = await shouldShow(new()); XCTAssertFalse(shown, "Has Plus")
-        try session.expireSubscription(productIdentifier: PlusProduct.yearly)
+        try session.refundTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
         try await waitFor(.none, payer)
         payer.showsEnded = false; payer.widgetIsAdded = { true }
         shown = await payer.shouldShowPlusOnce(); XCTAssertFalse(shown, "Had Plus")
@@ -393,15 +396,19 @@ final class ModelTests: XCTestCase {
     func testNothingPaidStaysAfterPlusEnds() async throws {
         func fresh() -> ChoicesStore { ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!) }
         let store = fresh(), model = AppModel(store: store), nobody = AppModel(store: fresh())
-        var planned: Choices?
+        var planned: Choices?, told: [(plus: PlusState, choices: Choices)] = []
         model.schedule = { planned = $0 }
+        // What the widgets would find in the shared folder at the moment they are told to look.
+        model.reloadWidgets = { told.append((store.plus, store.choices)) }
         model.set(plus: .yearly)
         var paid = model.choices
         paid.topic = .peace; paid.everyThreeHours = true; paid.style = .rose; paid.reminderOn = true; paid.reminderMinutes = 8 * 60 + 45
         model.choices = paid
         let verse = model.content(at: .now).verse
         let widget = VerseProvider(store: store)
+        XCTAssertEqual(told.last?.plus, .yearly); XCTAssertEqual(told.last?.choices, paid, "Saved before the widgets look")
 
+        told = []
         await model.scheduling?.value
         var daily = paid; daily.topic = nil
         let titles = Reminders.requests(try XCTUnwrap(planned)).map(\.content.title)
@@ -411,6 +418,10 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(model.content(of: verse).style, .rose)
 
         model.set(plus: .none)
+        XCTAssertEqual(told.map(\.plus), [.none], "The widgets are told once, after the end was saved")
+        XCTAssertEqual(store.plus, .none); XCTAssertEqual(store.choices, paid)
+        model.swapBible(at: .now); XCTAssertEqual(told.count, 2, "A tap on the verse reaches the widgets")
+        model.swapBible(at: .now)
         await model.scheduling?.value
         XCTAssertTrue(Reminders.requests(try XCTUnwrap(planned)).isEmpty, "Reminders are part of Plus")
         XCTAssertEqual(planned?.topic, nil); XCTAssertEqual(planned, model.inForce)
@@ -422,6 +433,53 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(widget.entries(plus: .none).count, 4, "One verse a day")
         XCTAssertEqual(model.content(of: verse).style, .cobalt, "The picture of a saved verse")
         XCTAssertEqual(model.choices, paid, "Saved for when they come back")
+    }
+
+    /// A change that comes while the last one is still being planned waits for it, or the older plan could finish last.
+    func testRemindersArePlannedOneAtATime() async throws {
+        let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
+        var steps: [String] = []
+        model.schedule = { choices in
+            let name = choices.reminderOn ? "paid" : "free"
+            steps.append("\(name) begins")
+            // Slow, and like handing something to the iPhone it can't be broken off halfway.
+            await withCheckedContinuation { done in DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { done.resume() } }
+            steps.append("\(name) ends")
+        }
+        model.set(plus: .yearly); await model.scheduling?.value; steps = []
+        model.choices.reminderOn = true
+        for _ in 0..<100 where steps.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        model.set(plus: .none)
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertEqual(steps, ["paid begins", "paid ends", "free begins", "free ends"])
+    }
+
+    /// Every widget, drawn after Plus ended, must look exactly like the widget of someone who never paid.
+    func testWidgetsAreDrawnLikeFreeOnesAfterPlusEnds() throws {
+        // The real shared folder still holds everything that was picked, as it does on the phone of someone who had Plus.
+        let folder = AppGroup.store, before = (folder.choices, folder.plus)
+        defer { folder.choices = before.0; folder.plus = before.1 }
+        var paid = Choices(); paid.topic = .peace; paid.style = .rose
+        folder.choices = paid; folder.plus = .yearly
+        let nobody = VerseProvider(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
+        let free = nobody.entries(plus: .none)[0], ended = VerseProvider().entries(plus: .none)[0], withPlus = VerseProvider().entries(plus: .yearly)[0]
+        XCTAssertEqual(ended.content, free.content)
+        func picture(_ entry: VerseEntry, _ family: WidgetFamily, _ size: CGSize) throws -> Data {
+            let view = WidgetDrawing(entry: entry, family: family, fullColor: true).foregroundStyle(.white)
+                .frame(width: size.width, height: size.height).background(WidgetDrawing.wall(entry))
+            return try XCTUnwrap(ImageRenderer(content: view).uiImage?.pngData())
+        }
+        let sizes: [(WidgetFamily, CGSize)] = [(.systemSmall, CGSize(width: 158, height: 158)), (.systemMedium, CGSize(width: 338, height: 158)),
+                                               (.systemLarge, CGSize(width: 338, height: 354)), (.accessoryRectangular, CGSize(width: 160, height: 72)),
+                                               (.accessoryInline, CGSize(width: 260, height: 24))]
+        for (family, size) in sizes {
+            // Drawn for someone free while the folder is empty, so that nothing paid can reach this one.
+            folder.choices = Choices(); folder.plus = .none
+            let want = try picture(free, family, size)
+            folder.choices = paid; folder.plus = .yearly
+            XCTAssertEqual(try picture(ended, family, size), want, "\(family)")
+            XCTAssertNotEqual(try picture(withPlus, family, size), want, "\(family) with Plus looks different")
+        }
     }
 
     /// The picture that is sent, not only the one on the page.
@@ -501,6 +559,91 @@ final class ModelTests: XCTestCase {
         model.didFinishSomething()
         XCTAssertTrue(model.shouldAskForRating())
         let shown = await model.shouldShowPlusOnce(); XCTAssertFalse(shown)
+    }
+}
+
+/// Reads back the reminders that the iPhone itself is holding. Tools/test.sh runs this last on each phone,
+/// because it lets the app send reminders without asking, and the screen tests need the question.
+@MainActor
+final class WaitingReminderTests: XCTestCase {
+    private let center = UNUserNotificationCenter.current()
+
+    override func setUp() async throws {
+        // The app behind the tests plans its own reminders when it opens. That has to be over first.
+        try await Task.sleep(for: .seconds(4))
+        _ = try await center.requestAuthorization(options: [.provisional, .alert, .sound])
+    }
+
+    override func tearDown() async throws { center.removeAllPendingNotificationRequests() }
+
+    /// What must be waiting: one line for each day, with its date, time and verse.
+    private func lines(_ choices: Choices) -> [String] { Reminders.requests(choices).map { line($0) }.sorted() }
+
+    private func line(_ r: UNNotificationRequest) -> String {
+        let d = (r.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+        return "\(d?.year ?? 0)-\(d?.month ?? 0)-\(d?.day ?? 0) \(d?.hour ?? 0):\(d?.minute ?? 0) \(r.content.title) \(r.content.body)"
+    }
+
+    /// The iPhone needs a moment to put a list away.
+    private func expect(_ want: [String], _ what: String, _ model: AppModel, line: UInt = #line) async throws {
+        await model.scheduling?.value
+        var got: [String] = []
+        for _ in 0..<40 {
+            got = await center.pendingNotificationRequests().map { self.line($0) }.sorted()
+            if got == want { return }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        // Tells a fault of the app from an iPhone that takes no reminders at all.
+        let permission = await center.notificationSettings().authorizationStatus.rawValue
+        var answer = "taken"
+        do {
+            let content = UNMutableNotificationContent(); content.title = "Test"
+            try await center.add(UNNotificationRequest(identifier: "test", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 86400, repeats: false)))
+        } catch { answer = "\(error)" }
+        try await Task.sleep(for: .seconds(2))
+        let held = await center.pendingNotificationRequests().count
+        print("AUDIT| permission \(permission), one plain reminder: \(answer), then the iPhone holds \(held)")
+        center.removePendingNotificationRequests(withIdentifiers: ["test"])
+        XCTFail("\(what): the iPhone holds \(got.count) reminders, not the \(want.count) it should. First: \(got.first ?? "none")", line: line)
+    }
+
+    func testTheIPhoneHoldsOnlyWhatIsInForce() async throws {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
+        model.set(plus: .yearly)
+        var c = model.choices
+        c.topic = .peace; c.reminderOn = true; c.reminderMinutes = 8 * 60 + 45
+        model.choices = c
+        XCTAssertEqual(lines(c).count, 60)
+        try await expect(lines(c), "Peace at 8:45", model)
+
+        c.topic = .hope; model.choices = c; try await expect(lines(c), "After another topic", model)
+        c.reminderMinutes = 21 * 60; model.choices = c; try await expect(lines(c), "After another time", model)
+        c.bible = .worldEnglish; model.choices = c; try await expect(lines(c), "After another Bible", model)
+        c.reminderOn = false; model.choices = c; try await expect([], "After switching reminders off", model)
+        c.reminderOn = true; model.choices = c; try await expect(lines(c), "After switching them on again", model)
+
+        model.set(plus: .none); try await expect([], "After Plus ended", model)
+        XCTAssertTrue(model.choices.reminderOn, "Saved for when they come back")
+        model.set(plus: .monthly); try await expect(lines(c), "After coming back", model)
+
+        // Plus ends right after a change, while the reminders for that change are still being handed over.
+        c.topic = .love; model.choices = c; model.set(plus: .none)
+        try await expect([], "Ended in the middle of planning", model)
+    }
+
+    /// The plan ran out while the app was closed, so the iPhone still holds paid reminders when the app opens.
+    func testOpeningTheAppAfterPlusEndedClearsThem() async throws {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
+        model.set(plus: .yearly)
+        var c = model.choices
+        c.topic = .peace; c.reminderOn = true
+        model.choices = c
+        try await expect(lines(c), "With Plus", model)
+        let opened = AppModel(store: store)
+        XCTAssertEqual(opened.plus, .yearly, "The old answer")
+        await opened.becameActive()
+        XCTAssertEqual(opened.plus, .none)
+        try await expect([], "After opening the app", opened)
     }
 }
 

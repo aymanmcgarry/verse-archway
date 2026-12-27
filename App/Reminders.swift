@@ -20,7 +20,7 @@ enum Reminders {
         // Until the first reminder is switched on, the app never talks to the iPhone's notifications.
         let everOn = "remindersEverOn"
         if choices.reminderOn { UserDefaults.standard.set(true, forKey: everOn) }
-        guard choices.reminderOn, UserDefaults.standard.bool(forKey: everOn) else { return }
+        guard UserDefaults.standard.bool(forKey: everOn) else { return }
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         for request in requests(choices) {

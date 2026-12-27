@@ -5,6 +5,7 @@ import SwiftUI
 struct VerseArchwayApp: App {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var phase
+    @State private var hasStarted = false
 
     init() {
         let bar = UINavigationBarAppearance()
@@ -26,7 +27,10 @@ struct VerseArchwayApp: App {
                 .tint(Look.accent)
                 .task { await model.listenForPurchases() }
                 .onChange(of: phase, initial: true) { _, new in
-                    if new == .active { Task { await model.becameActive() } }
+                    if new == .active, !hasStarted {
+                        hasStarted = true
+                        Task { await model.becameActive() }
+                    }
                     if new == .background { model.startNewVisit() }
                 }
         }

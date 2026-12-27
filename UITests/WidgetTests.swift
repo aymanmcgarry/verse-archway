@@ -49,7 +49,7 @@ final class WidgetTests: AppCase {
         // The widget is on the Home Screen now, so the Plus page opens by itself, this one time.
         XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 15)); shot("w6b-plus-by-itself"); tap("Close")
         tap("Styles"); tap("Olive"); tap("Subscribe for")
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); tap("Done")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: payingTakes)); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w7-olive")
         let c = color(x: 0.15, y: 0.285)
         XCTAssertTrue(c.green > c.blue && c.green > c.red, "The widget is still in the old style: \(c)")
@@ -59,7 +59,7 @@ final class WidgetTests: AppCase {
         app.activate(); tap("Topics"); tap("Peace"); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8-peace")
         XCTAssertNotEqual(verse.label, daily, "The widget still shows the daily verse")
-        try session.expireSubscription(productIdentifier: "app.versearchway.plus.monthly")
+        try endPlan()
         app.terminate(); app.launch()
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 15)); tap("OK")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w9-plus-ended")
