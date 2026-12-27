@@ -593,6 +593,17 @@ final class WaitingReminderTests: XCTestCase {
             if got == want { return }
             try await Task.sleep(for: .milliseconds(250))
         }
+        // Tells a fault of the app from an iPhone that takes no reminders at all.
+        let permission = await center.notificationSettings().authorizationStatus.rawValue
+        var answer = "taken"
+        do {
+            let content = UNMutableNotificationContent(); content.title = "Test"
+            try await center.add(UNNotificationRequest(identifier: "test", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 86400, repeats: false)))
+        } catch { answer = "\(error)" }
+        try await Task.sleep(for: .seconds(2))
+        let held = await center.pendingNotificationRequests().count
+        print("AUDIT| permission \(permission), one plain reminder: \(answer), then the iPhone holds \(held)")
+        center.removePendingNotificationRequests(withIdentifiers: ["test"])
         XCTFail("\(what): the iPhone holds \(got.count) reminders, not the \(want.count) it should. First: \(got.first ?? "none")", line: line)
     }
 
