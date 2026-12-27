@@ -73,7 +73,10 @@ final class PlanTests: StoreCase {
         for plan in Self.plans {
             let model = try await newPerson()
             _ = await model.buy(try product(plan.id, model))
-            let bought = await unfinished(); XCTAssertEqual(bought, 0, plan.id)
+            var bought = await unfinished()
+            // iOS 27.2 needs a moment to take the purchase off its list.
+            for _ in 0..<40 where bought > 0 { try await Task.sleep(for: .milliseconds(250)); bought = await unfinished() }
+            XCTAssertEqual(bought, 0, plan.id)
 
             let child = try await newPerson(), listening = Task { await child.listenForPurchases() }
             session.askToBuyEnabled = true
