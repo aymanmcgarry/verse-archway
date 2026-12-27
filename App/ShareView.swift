@@ -24,6 +24,7 @@ struct ShareCard: View {
 }
 
 struct VersePicture: Transferable {
+    let content: VerseContent
     let png: Data
 
     static var transferRepresentation: some TransferRepresentation {
@@ -35,6 +36,7 @@ struct VersePicture: Transferable {
         renderer.scale = 3
         renderer.isOpaque = true
         guard let data = renderer.uiImage?.pngData() else { return nil }
+        self.content = content
         png = data
     }
 }
@@ -56,7 +58,7 @@ struct ShareView: View {
                     .accessibilityLabel("Picture of the verse. \(content.verse.ref)")
                 Note("Sends this picture, with the app’s name in small print.")
             } footer: {
-                if let picture {
+                if let picture, picture.content == content {
                     ShareLink(item: picture, preview: SharePreview(content.verse.ref, image: Image(uiImage: UIImage(data: picture.png) ?? UIImage()))) { Text("Share picture") }
                         .buttonStyle(MainButton())
                         .simultaneousGesture(TapGesture().onEnded { model.didFinishSomething() })
@@ -75,6 +77,7 @@ struct ShareView: View {
                 }
             }
         }
-        .task { picture = VersePicture(content) }
+        // Plus can end or a new day can begin while this page is open. The picture that is sent must be the one shown.
+        .task(id: content) { picture = VersePicture(content) }
     }
 }

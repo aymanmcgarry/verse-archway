@@ -3,7 +3,7 @@ import ArchwayCore
 import SwiftUI
 import WidgetKit
 
-struct VerseContent {
+struct VerseContent: Equatable {
     let verse: Verse
     let bible: Bible
     let style: ArchStyle
@@ -204,5 +204,42 @@ struct LockVerse: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+}
+
+struct VerseWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
+    let entry: VerseEntry
+
+    var body: some View { WidgetDrawing(entry: entry, family: family, fullColor: mode == .fullColor) }
+}
+
+/// One entry, in every size the widget comes in. It lives here, not with the widgets, so the tests can reach it.
+struct WidgetDrawing: View {
+    let entry: VerseEntry
+    let family: WidgetFamily
+    let fullColor: Bool
+
+    /// The color behind it, where the iPhone paints one.
+    static func wall(_ entry: VerseEntry) -> Color { ArchColors.of(entry.content.style).walls[0] }
+
+    var body: some View {
+        switch family {
+        case .systemSmall:
+            DoorVerse(content: entry.content, large: false, fullColor: fullColor, tappable: true)
+        case .systemLarge:
+            DoorVerse(content: entry.content, large: true, fullColor: fullColor, tappable: true)
+        case .accessoryRectangular:
+            LockVerse(content: entry.content)
+        case .accessoryInline:
+            ViewThatFits {
+                Text("\(entry.content.short) \(entry.content.verse.ref)")
+                Text(entry.content.short)
+                Text(entry.content.verse.ref)
+            }
+        default:
+            MediumVerse(content: entry.content, fullColor: fullColor, tappable: true)
+        }
     }
 }
