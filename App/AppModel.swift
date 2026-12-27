@@ -56,6 +56,7 @@ final class AppModel {
     private(set) var scheduling: Task<Void, Never>?
     private var approval: Task<Void, Never>?
     private var refreshing: Task<Void, Never>?
+    private var nextLook: Task<Void, Never>?
     var schedule: (Choices) async -> Void = { await Reminders.schedule($0) }
     var reloadWidgets: () -> Void = { WidgetCenter.shared.reloadAllTimelines() }
 
@@ -231,12 +232,26 @@ final class AppModel {
     }
 
     private func askAboutPlus() async {
-        var new = await PlusProduct.currentState()
+        var (new, end) = await PlusProduct.current()
         #if DEBUG
-        if let forced = Debug.plus { new = forced }
+        if let forced = Debug.plus { new = forced; end = nil }
         #endif
         set(plus: new)
         paymentFailed = new.isActive ? false : await PlusProduct.paymentFailed()
+        lookAgain(at: new.isActive ? end : nil)
+    }
+
+    /// Apple sends no news when a plan runs out, so an app that stays open looks for itself just after the end.
+    private func lookAgain(at end: Date?) {
+        nextLook?.cancel()
+        guard let end else { return }
+        // Already over, but still open: days of grace for a refused card, or an answer that comes late.
+        let wait = end > .now ? end.timeIntervalSinceNow + 3 : 60
+        nextLook = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            await self?.purchasesChanged()
+        }
     }
 
     func set(plus new: PlusState) {

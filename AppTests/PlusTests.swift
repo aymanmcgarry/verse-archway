@@ -166,6 +166,36 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(again, .bought); XCTAssertEqual(model.plus, .monthly, "Can come back after the plan ended")
     }
 
+    /// The app stays open when the paid month runs out. Apple sends no news then, and nothing here asks the model to look.
+    func testAnOpenAppNoticesTheEndByItself() async throws {
+        session.timeRate = .oneRenewalEveryThirtySeconds
+        defer { session.timeRate = .realTime }
+        let model = AppModel(store: store)
+        await model.shop.load()
+        model.pick(topic: .peace)
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        try session.disableAutoRenewForTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
+        XCTAssertEqual(model.plus, .monthly)
+        for _ in 0..<360 where model.plus.isActive { try await Task.sleep(for: .milliseconds(250)) }
+        XCTAssertEqual(model.plus, .none); XCTAssertTrue(model.showsEnded); XCTAssertNil(model.inForce.topic); XCTAssertEqual(store.plus, .none)
+    }
+
+    /// The same, but the plan renews: an open app must not say that Plus has ended.
+    func testAnOpenAppStaysOnPlusThroughARenewal() async throws {
+        session.timeRate = .oneRenewalEveryThirtySeconds
+        defer { session.timeRate = .realTime }
+        let model = AppModel(store: store)
+        await model.shop.load()
+        _ = await model.buy(try XCTUnwrap(model.shop.monthly))
+        for second in 0..<75 {
+            XCTAssertEqual(model.plus, .monthly, "After \(second) seconds")
+            if !model.plus.isActive { break }
+            try await Task.sleep(for: .seconds(1))
+        }
+        XCTAssertFalse(model.showsEnded)
+        XCTAssertGreaterThan(session.allTransactions().count, 1, "It did renew")
+    }
+
     /// Changing plans on Apple's page. Plus must stay on throughout, with only one plan running.
     func testSwitchingFromMonthlyToYearly() async throws { try await switchPlan(PlusProduct.monthly, PlusProduct.yearly, .yearly) }
     func testSwitchingFromYearlyToMonthly() async throws { try await switchPlan(PlusProduct.yearly, PlusProduct.monthly, .monthly) }
