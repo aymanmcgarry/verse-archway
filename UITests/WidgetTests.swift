@@ -60,7 +60,15 @@ final class WidgetTests: AppCase {
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8-peace")
         XCTAssertNotEqual(verse.label, daily, "The widget still shows the daily verse")
         // Closed first, so that the app can't notice the end before it is opened again.
-        app.terminate(); try endPlan(); app.launch()
+        app.terminate(); try endPlan()
+        // Two taps on the verse make the iPhone ask the widget again, with the app still closed. This is the only test of the lines
+        // through which iOS itself calls the widget. They must ask the iPhone about Plus, because the app has not saved the end yet.
+        for _ in 0..<2 { verse.tap(); Thread.sleep(forTimeInterval: 4) }
+        XCTAssertNotEqual(app.state, .runningForeground, "The app opened"); shot("w8b-ended-app-closed")
+        XCTAssertEqual(verse.label, daily, "The widget kept the paid topic while the app was closed")
+        let closed = color(x: 0.15, y: 0.285)
+        XCTAssertTrue(closed.blue > closed.green && closed.blue > closed.red, "The widget kept the paid style while the app was closed: \(closed)")
+        app.launch()
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 15)); tap("OK")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w9-plus-ended")
         let free = color(x: 0.15, y: 0.285)

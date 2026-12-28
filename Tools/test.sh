@@ -10,6 +10,11 @@ SCREENS="UITests/WalkTests UITests/HabitTests/testLongestVerse"
 FULL="AppTests UITests/WalkTests UITests/HabitTests UITests/AuditTests UITests/WidgetTests"
 failed=0
 
+# iOS calls these two lines and a test can't call the first one, so they have to stay exactly like this.
+for line in 'completion: @escaping (VerseEntry) -> Void) { Task { completion(await snapshot()) } }' 'completion: @escaping (Timeline<VerseEntry>) -> Void) { Task { completion(await timeline()) } }'; do
+  grep -qF "$line" Shared/VerseProvider.swift || { echo "Shared/VerseProvider.swift: iOS must get its answer from: $line" | tee -a out/summary.txt; failed=1; }
+done
+
 if ! xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > out/build.log 2>&1; then
   grep -E "error:" out/build.log | sort -u | head -60 | tee out/errors.txt
   tail -c 200000 out/build.log > out/b && mv out/b out/build.log

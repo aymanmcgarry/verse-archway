@@ -63,11 +63,12 @@ public struct ChoicesStore {
     }
 
     /// A tap on the verse. Shows the same verse in the other Bible, or goes back. The next verse is in the chosen Bible again.
-    public func swapBible(at date: Date, calendar: Calendar = .current) {
+    /// A widget passes what the iPhone says about Plus now, because the saved answer is old when a plan ended while the app was closed.
+    public func swapBible(at date: Date, plus now: PlusState? = nil, calendar: Calendar = .current) {
         if let until = otherBibleUntil, date < until {
             otherBibleUntil = nil
         } else {
-            otherBibleUntil = VerseLibrary.shared.nextChange(after: date, choices: choices.inForce(plus), calendar: calendar)
+            otherBibleUntil = VerseLibrary.shared.nextChange(after: date, choices: choices.inForce(now ?? plus), calendar: calendar)
         }
     }
 }

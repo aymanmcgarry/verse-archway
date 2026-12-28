@@ -80,6 +80,18 @@ class StoreCase: XCTestCase {
 
 @MainActor
 final class PlusTests: StoreCase {
+    /// A tap on the widget after the plan ended while the app was closed: the saved answer is old, the iPhone's is not.
+    func testATapOnTheWidgetAsksTheIPhoneAboutPlus() async throws {
+        let folder = AppGroup.store, before = (folder.choices, folder.plus, folder.otherBibleUntil)
+        defer { folder.choices = before.0; folder.plus = before.1; folder.otherBibleUntil = before.2 }
+        var paid = Choices(); paid.topic = .peace
+        folder.choices = paid; folder.plus = .yearly; folder.otherBibleUntil = nil
+        let now = Date.now
+        _ = try await SwapBibleIntent().perform()
+        let midnight = VerseLibrary.shared.nextChange(after: now, choices: Choices())
+        XCTAssertEqual(folder.otherBibleUntil, midnight, "The free verse stays until midnight, and so does the other Bible")
+    }
+
     func testPricesLoad() async throws {
         let shop = Shop()
         await shop.load()

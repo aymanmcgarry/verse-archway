@@ -134,6 +134,9 @@ final class CoreTests: XCTestCase {
         s.otherBibleUntil = nil; s.choices = topic(.hope); s.plus = .yearly
         s.swapBible(at: noon.addingTimeInterval(60), calendar: c)
         XCTAssertEqual(s.otherBibleUntil, date(2026, 12, 24, 15))
+        // The plan ended while the app was closed, so the saved answer still says yearly. The other way round when it just began.
+        s.otherBibleUntil = nil; s.swapBible(at: noon, plus: PlusState.none, calendar: c); XCTAssertEqual(s.otherBibleUntil, date(2026, 12, 25))
+        s.otherBibleUntil = nil; s.plus = .none; s.swapBible(at: noon, plus: .monthly, calendar: c); XCTAssertEqual(s.otherBibleUntil, date(2026, 12, 24, 15))
         // Every verse reads differently in the two Bibles often enough to be worth a tap.
         let same = VerseLibrary.shared.all.filter { $0.text(.kingJames) == $0.text(.worldEnglish) }.count
         XCTAssertLessThan(Double(same) / Double(VerseLibrary.shared.all.count), 0.05, "\(same) verses are the same in both")

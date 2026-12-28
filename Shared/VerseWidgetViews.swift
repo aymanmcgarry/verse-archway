@@ -18,7 +18,7 @@ struct SwapBibleIntent: AppIntent {
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
-        AppGroup.store.swapBible(at: .now)
+        AppGroup.store.swapBible(at: .now, plus: await PlusProduct.currentState())
         // iOS renews only the widget that was tapped.
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
