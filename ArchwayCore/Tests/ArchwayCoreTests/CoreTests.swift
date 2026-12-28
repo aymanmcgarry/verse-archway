@@ -139,6 +139,40 @@ final class CoreTests: XCTestCase {
         XCTAssertLessThan(Double(same) / Double(VerseLibrary.shared.all.count), 0.05, "\(same) verses are the same in both")
     }
 
+    /// Someone who never paid, someone with Plus and someone whose Plus ended with everything paid still saved, at every half hour of
+    /// a day. What must show is written out here again, so a mix-up of the saved and the real choices can't hide itself.
+    func testThreePeopleAllDay() {
+        let c = cal()
+        for bible in Bible.allCases {
+            for three in [true, false] {
+                var paid = topic(.grief, three); paid.bible = bible; paid.style = .rose; paid.reminderOn = true; paid.reminderMinutes = 9 * 60 + 30
+                var new = Choices(); new.bible = bible
+                for (who, saved, plus) in [("never paid", new, PlusState.none), ("monthly", paid, .monthly), ("yearly", paid, .yearly), ("ended", paid, .none)] {
+                    let s = ChoicesStore(defaults: UserDefaults(suiteName: "t.\(UUID().uuidString)")!)
+                    s.choices = saved; s.plus = plus
+                    let real = s.choices.inForce(s.plus), has = plus != .none
+                    XCTAssertEqual(real.bible, bible, who); XCTAssertEqual(real.topic, has ? .grief : nil, who); XCTAssertEqual(real.style, has ? .rose : .cobalt, who)
+                    XCTAssertEqual(real.reminderOn, has, who); XCTAssertEqual(real.reminderMinutes, saved.reminderMinutes, who)
+                    XCTAssertEqual(ReminderPlan.items(from: date(2026, 12, 24, 6), choices: real, calendar: c).count, has ? 60 : 0, who)
+                    for half in 0..<48 {
+                        let now = date(2026, 12, 24, half / 2, half % 2 * 30), at = "\(who), \(bible), \(three), \(half / 2):\(half % 2 * 30)"
+                        // Days since January 1, 2024: 366 in 2024, 365 in 2025 and 357 in 2026.
+                        let days = 366 + 365 + 357, grief = lib.topics[.grief]!
+                        let verse = !has ? lib.daily[358] : three ? grief[(days * 8 + half / 6) % 60] : grief[days % 60]
+                        XCTAssertEqual(lib.verse(at: now, choices: real, calendar: c), verse, at)
+                        let next = has && three ? date(2026, 12, 24, (half / 6 + 1) * 3) : date(2026, 12, 25)
+                        XCTAssertEqual(lib.nextChange(after: now, choices: real, calendar: c), next, at)
+                        s.swapBible(at: now, calendar: c); XCTAssertEqual(s.otherBibleUntil, next, "\(at): how long the other Bible stays")
+                        XCTAssertEqual(real.bible(at: next.addingTimeInterval(-1), otherUntil: s.otherBibleUntil), bible.other, at)
+                        XCTAssertEqual(real.bible(at: next, otherUntil: s.otherBibleUntil), bible, at)
+                        s.swapBible(at: now, calendar: c); XCTAssertNil(s.otherBibleUntil, at)
+                        XCTAssertEqual(s.choices, saved, "\(at): a tap changes nothing that is saved")
+                    }
+                }
+            }
+        }
+    }
+
     func testStoreRoundTripAndOldData() throws {
         let d = UserDefaults(suiteName: "t.\(UUID().uuidString)")!
         let s = ChoicesStore(defaults: d)
@@ -231,6 +265,7 @@ final class CoreTests: XCTestCase {
     }
 
     func testFreeLimitIsOneVerseADay() {
+        XCTAssertEqual(ArchStyle.allCases.filter(\.isFree), [.cobalt], "Exactly one style is free")
         // Every hour of one day, with every paid choice made but not paid for.
         let c = cal(); var ch = topic(.hope); ch.style = .gold; ch.reminderOn = true
         let free = ch.inForce(.none)

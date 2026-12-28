@@ -7,7 +7,7 @@ struct TopicsView: View {
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        let choices = model.inForce, plus = model.plus.isActive
+        let choices = model.inForce, plus = model.plus.isActive, locked = !plus
         let new = Newest.topic
         Page(title: "Topics") {
             CardGroup {
@@ -19,15 +19,15 @@ struct TopicsView: View {
             // One tile per row when text is large, so names stay clear of the doors.
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 13), count: textSize >= .xxLarge ? 1 : 2), spacing: 13) {
                 ForEach(Topic.allCases) { topic in
-                    Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: !plus, selected: choices.topic == topic, isNew: topic == new) }
+                    Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: locked, selected: choices.topic == topic, isNew: topic == new) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(topic == new ? String(localized: "\(topic.name), new") : topic.name)
-                        .accessibilityHint(plus ? "" : "Part of Plus")
+                        .accessibilityValue(locked ? "Part of Plus" : "")
                         .accessibilityAddTraits(choices.topic == topic ? .isSelected : [])
                 }
             }
             CardGroup {
-                if !plus {
+                if locked {
                     Button { model.openPlus() } label: { Row(title: "New verse", value: String(localized: "Once a day"), symbol: "lock", last: true) }
                 } else if choices.topic == nil {
                     Row(title: "New verse", value: String(localized: "Once a day"), symbol: nil, last: true)
@@ -100,6 +100,7 @@ struct StylesView: View {
         Page(title: "Styles") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 17), GridItem(.flexible())], spacing: 15) {
                 ForEach(ArchStyle.allCases) { style in
+                    let locked = !style.isFree && !plus
                     Button { model.pick(style: style) } label: {
                         VStack(spacing: 10) {
                             Arches(style: style, top: 12, step: 11, opening: 66)
@@ -111,7 +112,7 @@ struct StylesView: View {
                                 Text(style.isFree && !plus ? String(localized: "\(style.name) (free)") : style.name).font(.ui(16.5, .semibold))
                                 if style == current {
                                     Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Look.accent)
-                                } else if !style.isFree, !plus {
+                                } else if locked {
                                     Image(systemName: "lock").font(.system(size: 13, weight: .semibold)).foregroundStyle(Look.quiet)
                                 }
                             }
@@ -120,7 +121,7 @@ struct StylesView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(style == new ? String(localized: "\(style.name), new") : style.name)
-                    .accessibilityHint(style.isFree || plus ? "" : "Part of Plus")
+                    .accessibilityValue(locked ? "Part of Plus" : "")
                     .accessibilityAddTraits(style == current ? .isSelected : [])
                 }
             }

@@ -2,6 +2,7 @@ import ArchwayCore
 import Observation
 import StoreKit
 import SwiftUI
+import UserNotifications
 import WidgetKit
 
 /// What the user tapped before the Plus page opened. It is switched on once they have paid.
@@ -59,6 +60,7 @@ final class AppModel {
     private var refreshing: Task<Void, Never>?
     private var nextLook: Task<Void, Never>?
     var schedule: (Choices) async -> Void = { await Reminders.schedule($0) }
+    var askPermission: () async -> UNAuthorizationStatus? = { await Reminders.permission() }
     var askApple: () async -> PlusProduct.Answer = { await PlusProduct.current() }
     /// How long the app waits between two looks for a renewal that comes late.
     var lateRenewalPause = Duration.seconds(10)
@@ -101,7 +103,7 @@ final class AppModel {
 
     /// True when the iPhone has never asked, so its question comes next. Also true without an answer: asking twice does no harm.
     func reminderNeedsPermission() async -> Bool {
-        let permission = await Reminders.permission()
+        let permission = await askPermission()
         return permission == nil || permission == .notDetermined
     }
 
@@ -114,7 +116,7 @@ final class AppModel {
     func checkReminderPermission() async {
         // A new iPhone brings back the user's choices, but not the permission. Off is then the honest answer.
         guard choices.reminderOn else { return remindersRefused = false }
-        let permission = await Reminders.permission()
+        let permission = await askPermission()
         if permission == .notDetermined { choices.reminderOn = false }
         remindersRefused = permission == .denied
     }
