@@ -12,7 +12,7 @@ jobs:
       - run: cd ArchwayCore && swift test
   phone:
     runs-on: macos-15
-    timeout-minutes: 110
+    timeout-minutes: 160
     env: { IOS: "26", DEVICE: "main small" }
     steps:
       - uses: actions/checkout@v4

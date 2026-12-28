@@ -185,7 +185,7 @@ final class AppModel {
     }
 
     func pick(style: ArchStyle) {
-        if !plus.isActive { return openPlus(for: .style(style)) }
+        if !style.isFree, !plus.isActive { return openPlus(for: .style(style)) }
         if choices.style != style { didFinishSomething() }
         choices.style = style
     }

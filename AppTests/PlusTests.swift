@@ -335,6 +335,12 @@ final class PlusTests: StoreCase {
         XCTAssertEqual(outcome, .waiting)
         try session.approveAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
         for _ in 0..<60 where model.plus != state(plan) { try await Task.sleep(for: .milliseconds(250)) }
+        if model.plus != state(plan) {
+            // Seen once, on Dec 28, 2026. This tells whether Apple's list or the app was late.
+            var listed: [String] = []
+            for await case .verified(let t) in Transaction.currentEntitlements { listed.append("\(t.productID) state \(await t.subscriptionStatus?.state.rawValue ?? -1)") }
+            print("AUDIT| approved but not open. Test store: \(session.allTransactions().map { "\($0.productIdentifier) \($0.state.rawValue)" }), Apple's list: \(listed)")
+        }
         XCTAssertEqual(model.plus, state(plan)); XCTAssertEqual(model.inForce.topic, .love); XCTAssertFalse(model.showsPlus)
     }
 
@@ -621,6 +627,41 @@ final class ModelTests: XCTestCase {
         for topic in Topic.allCases { model.showsPlus = false; model.pick(topic: topic); XCTAssertTrue(model.showsPlus, topic.rawValue) }
         for style in ArchStyle.allCases where !style.isFree { model.showsPlus = false; model.pick(style: style); XCTAssertTrue(model.showsPlus, style.rawValue) }
         XCTAssertEqual(model.choices, before)
+    }
+
+    /// For someone who never paid and for someone whose Plus ended. None of this may open the Plus page, and all of it is kept.
+    func testFreeThingsStayFree() throws {
+        for ended in [false, true] {
+            let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), who = ended ? "Plus ended" : "never paid"
+            if ended {
+                var paid = Choices(); paid.topic = .peace; paid.style = .rose; paid.reminderOn = true
+                store.choices = paid; store.plus = .yearly
+            }
+            let model = AppModel(store: store), now = Date.now
+            model.set(plus: .none); model.showsEnded = false
+            func check(_ what: String, _ kept: (ChoicesStore) -> Bool, line: UInt = #line) {
+                XCTAssertFalse(model.showsPlus, "\(who): \(what) opened the Plus page", line: line); XCTAssertFalse(store.sawPlusPage, line: line)
+                XCTAssertTrue(kept(store), "\(who): \(what) was not kept", line: line)
+                model.showsPlus = false
+            }
+            for style in ArchStyle.allCases where style == .cobalt { model.pick(style: style); check("Cobalt") { $0.choices.style == .cobalt } }
+            model.pick(topic: nil); check("Daily verse") { $0.choices.topic == nil }
+            for bible in [Bible.worldEnglish, .kingJames] {
+                model.choices.bible = bible; check(bible.rawValue) { $0.choices.bible == bible }
+                XCTAssertEqual(model.content(at: now).bible, bible); XCTAssertEqual(VerseProvider(store: store).entries(plus: .none).map(\.content.bible), Array(repeating: bible, count: 4))
+                for _ in 0..<3 {
+                    model.swapBible(at: now); check("tap on the verse") { $0.otherBibleUntil != nil }
+                    XCTAssertEqual(model.content(at: now).bible, bible.other)
+                    XCTAssertEqual(VerseProvider(store: store).entries(plus: .none)[0].content.bible, bible.other, "The widget")
+                    model.swapBible(at: now); check("second tap on the verse") { $0.otherBibleUntil == nil }
+                }
+            }
+            let many = Array(VerseLibrary.shared.all.prefix(40))
+            for verse in many { model.favorites.toggle(verse); check("heart") { $0.favorites.contains(verse) } }
+            XCTAssertEqual(AppModel(store: store).savedVerses.count, 40)
+            XCTAssertNotNil(VersePicture(model.content(at: now)), who); XCTAssertNotNil(VersePicture(model.content(of: many[0])), who)
+            XCTAssertEqual(model.favorites.text(.kingJames, name: "King James").components(separatedBy: "\n\n").count, 40)
+        }
     }
 
     func testPlannedRemindersKeepTheMinute() {
