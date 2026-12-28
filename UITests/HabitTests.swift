@@ -131,7 +131,8 @@ final class RandomTapTests: AppCase {
         }
         app.activate()
         XCTAssertEqual(app.state, .runningForeground)
-        shot("70-after-\(taps)-taps")
+        // The taps can end in Apple's own pages, such as a new contact. Their keyboard has English names for the tests.
+        if !app.keyboards.firstMatch.exists { shot("70-after-\(taps)-taps") }
         start(); XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 8), "Opens normally afterwards")
     }
 }

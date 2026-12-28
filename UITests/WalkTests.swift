@@ -320,7 +320,7 @@ final class WalkTests: AppCase {
             start("-reset", "-skipWelcome", "-topic", "Peace", "-style", "Rose")
             tap("Styles"); tap("Rose"); tap("Subscribe for")
             XCTAssertTrue(app.buttons[t("Done")].waitForExistence(timeout: payingTakes)); tap("Done")
-            if place == "Favorites" { tap("Save to favorites"); tap("Favorites"); tap("Share ") } else { tap("Share") }
+            if place == "Favorites" { tap("Save to favorites"); tap("Favorites"); tap("Share") } else { tap("Share") }
             XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); checkLook("Rose", "\(place) with Plus", page: false)
             try endPlan()
             Thread.sleep(forTimeInterval: 8)
@@ -407,7 +407,7 @@ final class WalkTests: AppCase {
     /// Someone whose Plus ended, with everything they had picked still saved.
     func testFreeStaysFreeAfterPlusEnded() {
         start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
-        XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); tap("OK")
+        XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10)); tap("OK")
         checkFree()
     }
 
@@ -416,7 +416,7 @@ final class WalkTests: AppCase {
         continueAfterFailure = false
         // Only the price page has a button with exactly this name.
         func free(_ what: String, line: UInt = #line) {
-            XCTAssertFalse(app.buttons["Restore"].waitForExistence(timeout: 1.5), "\(what) opened the price page", line: line)
+            XCTAssertFalse(app.buttons[t("Restore")].waitForExistence(timeout: 1.5), "\(what) opened the price page", line: line)
         }
         func sends(_ name: String, line: UInt = #line) {
             XCTAssertTrue(button(name).waitForExistence(timeout: 10), "\(name) is missing", line: line)
@@ -440,7 +440,7 @@ final class WalkTests: AppCase {
         tap("Settings"); free("Settings")
         for steps in ["Add to Lock Screen", "Add to Home Screen"] { tap(steps); free(steps); XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5)); back() }
         tap("Bible"); tap("World English Bible"); free("World English Bible")
-        XCTAssertTrue(button("Bible").label.contains("Today’s English"), button("Bible").label); back()
+        XCTAssertTrue(button("Bible").label.contains(t("Today’s English")), button("Bible").label); back()
         let modern = verseOnToday; XCTAssertNotEqual(modern, classic, "The other Bible has other words")
 
         // Three days, a favorite on each. The app is closed in between.
@@ -449,9 +449,9 @@ final class WalkTests: AppCase {
             tap("Save to favorites"); free("The heart, December \(day)"); XCTAssertTrue(button("Remove from favorites").waitForExistence(timeout: 5))
         }
         start(); XCTAssertTrue(button("Favorites").waitForExistence(timeout: 8)); XCTAssertEqual(verseOnToday, modern, "The Bible is kept")
-        checkFreeRows(reminder: false); XCTAssertTrue(button("Favorites").label.contains("3"), button("Favorites").label)
+        checkFreeRows(reminder: false); XCTAssertTrue(latin(button("Favorites").label).contains("3"), button("Favorites").label)
         tap("Favorites"); free("Favorites")
-        tap("Share Luke 2:10"); free("Sharing a favorite"); sends("Share picture")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", t("Share"), t("Luke 2:10"))).firstMatch.tap(); free("Sharing a favorite"); sends("Share picture")
         start(); tap("Favorites"); sends("Send all as text")
         start(); tap("Share"); sends("Share picture")
         start(); tap("Settings"); tap("Bible"); tap("King James"); free("King James"); back(); XCTAssertEqual(verseOnToday, classic)
