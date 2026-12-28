@@ -47,15 +47,18 @@ class StoreCase: XCTestCase {
             if model.plus == state { return }
             try await Task.sleep(for: .milliseconds(250))
         }
-        XCTFail("Plus is \(model.plus), not \(state)")
+        XCTFail("Plus is \(model.plus), not \(state). The test store holds \(session.allTransactions().map(\.productIdentifier))")
     }
 
     /// What an earlier test bought can still be there for a moment after it was cleared.
     func startWithNothing() async throws {
+        var empty = 0
         for _ in 0..<40 {
             session.clearTransactions()
             let left = await PlusProduct.currentState()
-            if left == .none, session.allTransactions().isEmpty { return }
+            // Three times in a row: once, on Dec 28, 2026, the month of the test before came back after it was cleared.
+            empty = left == .none && session.allTransactions().isEmpty ? empty + 1 : 0
+            if empty == 3 { return }
             try await Task.sleep(for: .milliseconds(250))
         }
         XCTFail("The test store still holds an older purchase")
@@ -625,8 +628,85 @@ final class ModelTests: XCTestCase {
     func testPaidChoicesOpenThePlusPageInstead() {
         let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)), before = model.choices
         for topic in Topic.allCases { model.showsPlus = false; model.pick(topic: topic); XCTAssertTrue(model.showsPlus, topic.rawValue) }
-        for style in ArchStyle.allCases where !style.isFree { model.showsPlus = false; model.pick(style: style); XCTAssertTrue(model.showsPlus, style.rawValue) }
+        for style in ArchStyle.allCases where style != .cobalt { model.showsPlus = false; model.pick(style: style); XCTAssertTrue(model.showsPlus, style.rawValue) }
         XCTAssertEqual(model.choices, before)
+    }
+
+    /// The app, the widgets and the reminders of three people who have picked nothing since, at every hour of a day.
+    func testThreePeopleAllDay() async {
+        let day = Calendar.current.startOfDay(for: .now), library = VerseLibrary.shared
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: day)!
+        for bible in Bible.allCases {
+            for three in [true, false] {
+                var paid = Choices(); paid.bible = bible; paid.topic = .grief; paid.everyThreeHours = three; paid.style = .rose; paid.reminderOn = true
+                var new = Choices(); new.bible = bible
+                for (who, saved, plus) in [("never paid", new, PlusState.none), ("monthly", paid, .monthly), ("yearly", paid, .yearly), ("ended", paid, .none)] {
+                    let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)
+                    store.choices = saved; store.plus = plus
+                    let model = AppModel(store: store), widget = VerseProvider(store: store), has = plus != .none
+                    var planned: Choices?
+                    model.schedule = { planned = $0 }
+                    // Written out here, not asked from the app.
+                    var must = Choices(); must.bible = bible
+                    if has { must = saved }
+                    XCTAssertEqual(model.inForce.topic, must.topic, who); XCTAssertEqual(model.inForce.style, must.style, who); XCTAssertEqual(model.reminderIsOn, has, who)
+                    for hour in 0..<24 {
+                        let now = Calendar.current.date(bySettingHour: hour, minute: 10, second: 0, of: day)!, at = "\(who), \(bible), \(three), \(hour):10"
+                        let verse = library.verse(at: now, choices: must)
+                        XCTAssertEqual(model.content(at: now), VerseContent(verse: verse, bible: bible, style: must.style), at)
+                        XCTAssertEqual(model.content(of: verse), VerseContent(verse: verse, bible: bible, style: must.style), at)
+                        model.swapBible(at: now)
+                        let next = has && three ? Calendar.current.date(byAdding: .hour, value: 3 - hour % 3, to: now)!.addingTimeInterval(-600) : tomorrow
+                        XCTAssertEqual(model.otherBibleUntil, next, "\(at): how long the other Bible stays")
+                        XCTAssertEqual(model.content(at: next.addingTimeInterval(-1)).bible, bible.other, at); XCTAssertEqual(model.content(at: next).bible, bible, at)
+                        model.swapBible(at: now); XCTAssertNil(model.otherBibleUntil, at)
+                    }
+                    let entries = widget.entries(plus: plus), start = entries[0].date
+                    XCTAssertEqual(entries.count, has && three ? 17 : 4, who)
+                    for (i, entry) in entries.enumerated() {
+                        XCTAssertEqual(entry.content, VerseContent(verse: library.verse(at: entry.date, choices: must), bible: bible, style: must.style), "\(who), widget \(i)")
+                        if i > 0 {
+                            let hour = Calendar.current.component(.hour, from: entry.date)
+                            XCTAssertEqual(hour % (has && three ? 3 : 24), 0, "\(who), widget \(i)"); XCTAssertGreaterThan(entry.date, start)
+                        }
+                    }
+                    model.choices.everyThreeHours.toggle(); await model.scheduling?.value
+                    XCTAssertEqual(planned?.reminderOn, has, who); XCTAssertEqual(planned?.topic, must.topic, who); XCTAssertEqual(planned?.bible, bible, who)
+                }
+            }
+        }
+    }
+
+    /// A tap on the verse is over when another verse or another Bible is picked, and not for any other reason.
+    func testWhatEndsATapOnTheVerse() {
+        let changes: [(String, Bool, (AppModel) -> Void)] = [
+            ("a topic", true, { $0.pick(topic: .hope) }), ("the daily verse", true, { $0.pick(topic: nil) }), ("once a day", true, { $0.choices.everyThreeHours = false }),
+            ("the other Bible", true, { $0.choices.bible = .worldEnglish }), ("a style", false, { $0.pick(style: .gold) }), ("the time", false, { $0.choices.reminderMinutes = 5 }),
+        ]
+        for (what, ends, change) in changes {
+            let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)
+            var paid = Choices(); paid.topic = .peace; store.choices = paid; store.plus = .yearly
+            let model = AppModel(store: store)
+            model.swapBible(at: .now); XCTAssertNotNil(model.otherBibleUntil)
+            change(model); XCTAssertEqual(model.otherBibleUntil == nil, ends, what); XCTAssertEqual(store.otherBibleUntil == nil, ends, what)
+        }
+    }
+
+    /// What the app does with each answer of the iPhone, for someone who wants the reminder and someone who does not.
+    func testEachAnswerAboutNotifications() async {
+        let answers: [(UNAuthorizationStatus?, Bool, Bool, Bool)] = [(.authorized, true, false, false), (.denied, true, true, false), (.notDetermined, false, false, true), (nil, true, false, true)]
+        for wants in [true, false] {
+            for (answer, stays, refused, asks) in answers {
+                let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), what = "\(wants), \(answer.map { "\($0.rawValue)" } ?? "none")"
+                var paid = Choices(); paid.reminderOn = wants; store.choices = paid; store.plus = .monthly
+                let model = AppModel(store: store)
+                model.schedule = { _ in }; model.askPermission = { answer }
+                await model.checkReminderPermission()
+                XCTAssertEqual(model.choices.reminderOn, wants && stays, what); XCTAssertEqual(model.remindersRefused, wants && refused, what)
+                XCTAssertEqual(model.reminderIsOn, wants && stays && !refused, what)
+                let needs = await model.reminderNeedsPermission(); XCTAssertEqual(needs, asks, what)
+            }
+        }
     }
 
     /// For someone who never paid and for someone whose Plus ended. None of this may open the Plus page, and all of it is kept.

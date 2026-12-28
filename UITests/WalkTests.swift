@@ -398,6 +398,48 @@ final class WalkTests: AppCase {
         tap("Settings"); XCTAssertTrue(button("Get Plus").waitForExistence(timeout: 5)); XCTAssertFalse(button("Manage").exists)
     }
 
+    /// The locks and the words about the plan, on every page that has them. Nobody picks anything here, so a mix-up can't be wiped away.
+    func testLocksForEachPerson() {
+        continueAfterFailure = false
+        let paid = ["-topic", "Peace", "-style", "Rose"]
+        for (who, plan, args) in [("never paid", "", []), ("monthly", "Monthly plan", ["-plus", "monthly"] + paid), ("yearly", "Yearly plan", ["-plus", "yearly"] + paid),
+                                  ("yearly, nothing picked", "Yearly plan", ["-plus", "yearly"]), ("ended", "", ["-wasPlus", "yearly"] + paid)] {
+            let has = !plan.isEmpty, picked = has && args.contains("Peace")
+            app.terminate()
+            app.launchArguments = ["-reset", "-skipWelcome", "-date", "2026-12-24 09:41"] + args
+            app.launch()
+            if who == "ended" { XCTAssertTrue(app.staticTexts[t("Plus has ended")].waitForExistence(timeout: 10)); tap("OK") }
+            func check(_ what: String, _ found: Bool, _ expected: Bool, line: UInt = #line) { XCTAssertEqual(found, expected, "\(who): \(what)", line: line) }
+            func isLocked(_ name: String) -> Bool { (button(name).value as? String)?.contains(t("Part of Plus")) == true }
+            XCTAssertTrue(button("Reminder").waitForExistence(timeout: 8))
+            check("lock on Reminder", button("Reminder").label.contains(t("Part of Plus")), !has)
+
+            tap("Topics"); XCTAssertTrue(button("Peace").waitForExistence(timeout: 8))
+            for topic in ["Peace", "Hope"] { check("lock on \(topic)", isLocked(topic), !has) }
+            check("Peace picked", button("Peace").isSelected, picked); check("Daily verse picked", button("Daily verse").isSelected, !picked); check("lock on Daily verse", isLocked("Daily verse"), false)
+            let often = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", t("Every 3 hours"))).firstMatch
+            check("New verse every 3 hours", often.exists, picked)
+            check("See Plus", button("See Plus").exists, !has); check("Done", app.buttons[t("Done")].exists, has)
+            if who == "yearly" {
+                tap("New verse"); tap("Once a day"); XCTAssertTrue(often.waitForNonExistence(timeout: 5), "Once a day is shown")
+            }
+            back()
+
+            tap("Styles"); XCTAssertTrue(button("Rose").waitForExistence(timeout: 8))
+            for style in ["Coral", "Olive", "Night", "Rose", "Gold"] { check("lock on \(style)", isLocked(style), !has) }
+            check("lock on Cobalt", isLocked("Cobalt"), false); check("Rose picked", button("Rose").isSelected, picked); check("Cobalt picked", button("Cobalt").isSelected, !picked); back()
+
+            tap("Reminder"); XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 8))
+            check("lock on the reminder switch", app.switches.firstMatch.label.contains(t("Part of Plus")), !has); back()
+
+            tap("Settings"); XCTAssertTrue(button("Restore purchase").waitForExistence(timeout: 8))
+            check("Get Plus", button("Get Plus").exists, !has); check("Manage subscription", button("Manage subscription").exists, has)
+            for name in ["Monthly plan", "Yearly plan"] {
+                check(name, app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", t(name))).firstMatch.exists, plan == name)
+            }
+        }
+    }
+
     /// Someone who never paid.
     func testFreeStaysFree() {
         start("-reset", "-skipWelcome")
@@ -451,6 +493,7 @@ final class WalkTests: AppCase {
         start(); XCTAssertTrue(button("Favorites").waitForExistence(timeout: 8)); XCTAssertEqual(verseOnToday, modern, "The Bible is kept")
         checkFreeRows(reminder: false); XCTAssertTrue(latin(button("Favorites").label).contains("3"), button("Favorites").label)
         tap("Favorites"); free("Favorites")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", String(modern.prefix(30)))).firstMatch.waitForExistence(timeout: 5), "Favorites are in the chosen Bible")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", t("Share"), t("Luke 2:10"))).firstMatch.tap(); free("Sharing a favorite"); sends("Share picture")
         start(); tap("Favorites"); sends("Send all as text")
         start(); tap("Share"); sends("Share picture")

@@ -17,6 +17,8 @@ jobs:
       RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
     steps:
       - run: |
+          # Once, on Dec 28, 2026, GitHub failed to start the run itself, so there was no job at all.
+          if [ "${{ github.event.workflow_run.conclusion }}" = startup_failure ]; then gh api -X POST "$RUN/rerun"; exit 0; fi
           gh api "$RUN/jobs" > jobs.json
           started=$(jq '[.jobs[] | select(.conclusion != "success" and (.steps | length) > 0)] | length' jobs.json)
           job=$(jq -r '[.jobs[] | select(.conclusion != "success" and (.steps | length) == 0)][0].id // empty' jobs.json)
