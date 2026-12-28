@@ -67,7 +67,7 @@ public struct ChoicesStore {
         if let until = otherBibleUntil, date < until {
             otherBibleUntil = nil
         } else {
-            otherBibleUntil = VerseLibrary.shared.nextChange(after: date, choices: choices, calendar: calendar)
+            otherBibleUntil = VerseLibrary.shared.nextChange(after: date, choices: choices.inForce(plus), calendar: calendar)
         }
     }
 }

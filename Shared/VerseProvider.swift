@@ -20,7 +20,10 @@ struct VerseProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) { Task { completion(await snapshot()) } }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<VerseEntry>) -> Void) { Task { completion(await timeline()) } }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<VerseEntry>) -> Void) {
+        let entries = self.entries(plus: store.plus)
+        completion(Timeline(entries: entries, policy: .after(entries[1].date)))
+    }
 
     // Both ask the iPhone about Plus, not the saved answer, so a plan that ran out is noticed even if the app
     // is never opened. Only the app saves the result, because it also shows the "Plus has ended" message.

@@ -13,7 +13,7 @@ jobs:
   phone:
     runs-on: macos-15
     timeout-minutes: 160
-    env: { IOS: "26", DEVICE: "main small" }
+    env: { IOS: "26", DEVICE: "main" }
     steps:
       - uses: actions/checkout@v4
       - run: |
