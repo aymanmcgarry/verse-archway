@@ -1,0 +1,41 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E5D2B77C-E712-4F51-B056-3A2BE4B9DD8F",
+        "deviceName" : "ipad",
+        "exportedFileName" : "4DB3652D-643C-48A2-8787-97930C039961.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "70-after-427-taps_0_ACDD5F73-90AD-45E7-B1CB-D50F0A7FD366.png",
+        "timestamp" : 1798484011.107
+      }
+    ],
+    "testIdentifier" : "RandomTapTests/testFiveMinutesOfRandomTaps()",
+    "testIdentifierURL" : "test://com.apple.xcode/VerseArchway/UITests/RandomTapTests/testFiveMinutesOfRandomTaps"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E5D2B77C-E712-4F51-B056-3A2BE4B9DD8F",
+        "deviceName" : "ipad",
+        "exportedFileName" : "580F5B11-4F1C-451F-A24A-EFE7027FF15C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "25-ended-while-open-Favorites_0_A4C337F4-F31D-46D7-B500-94C1946C68DD.png",
+        "timestamp" : 1798484819.066
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E5D2B77C-E712-4F51-B056-3A2BE4B9DD8F",
+        "deviceName" : "ipad",
+        "exportedFileName" : "C66D3B91-68E4-4C6B-8227-AE2DA04E2906.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "25-ended-while-open-Share_0_D8884A50-FE07-4503-B10E-C42F4623E05D.png",
+        "timestamp" : 1798484770.914
+      }
+    ],
+    "testIdentifier" : "WalkTests/testPlusEndsWhileAPictureIsReady()",
+    "testIdentifierURL" : "test://com.apple.xcode/VerseArchway/UITests/WalkTests/testPlusEndsWhileAPictureIsReady"
+  }
+]

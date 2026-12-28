@@ -1,0 +1,54 @@
+== main: iPhone 17, iOS 26.2
+Test Case '-[AppTests.ModelTests testEachAnswerAboutNotifications]' passed (0.036 seconds).
+Test Case '-[AppTests.ModelTests testFavoritesAreFreeAndStayWhenPlusEnds]' passed (0.067 seconds).
+Test Case '-[AppTests.ModelTests testFreeThingsStayFree]' passed (0.621 seconds).
+MEMORY| notification answer: 0 after 0.03064596652984619 seconds
+Test Case '-[AppTests.ModelTests testNobodyWaitsLongForTheNotificationAnswer]' passed (0.032 seconds).
+Test Case '-[AppTests.ModelTests testNothingPaidStaysAfterPlusEnds]' passed (0.027 seconds).
+Test Case '-[AppTests.ModelTests testPaidChoicesOpenThePlusPageInstead]' passed (0.004 seconds).
+Test Case '-[AppTests.ModelTests testPlannedRemindersKeepTheMinute]' passed (0.005 seconds).
+Test Case '-[AppTests.ModelTests testPlusPageStaysAwayAfterTheRatingRequest]' passed (0.005 seconds).
+Test Case '-[AppTests.ModelTests testRatingRequestOnlyAfterFinishingSomething]' passed (0.007 seconds).
+Test Case '-[AppTests.ModelTests testRemindersArePlannedOneAtATime]' passed (2.576 seconds).
+Test Case '-[AppTests.ModelTests testSentPictureHasTheStyleOfItsVerse]' passed (0.468 seconds).
+Test Case '-[AppTests.ModelTests testTapOnTheVerseShowsTheOtherBible]' passed (0.154 seconds).
+Test Case '-[AppTests.ModelTests testTheMessageThatPlusEndedWaitsUntilItIsRead]' passed (0.011 seconds).
+Test Case '-[AppTests.ModelTests testThreePeopleAllDay]' passed (0.851 seconds).
+Test Case '-[AppTests.ModelTests testWhatEndsATapOnTheVerse]' passed (0.054 seconds).
+Test Case '-[AppTests.ModelTests testWidgetsAreDrawnLikeFreeOnesAfterPlusEnds]' passed (0.776 seconds).
+Test Case '-[AppTests.PlusTests testParentApprovesWithoutNews_Monthly]' passed (4.929 seconds).
+Test Case '-[UITests.RandomTapTests testFiveMinutesOfRandomTaps]' passed (321.982 seconds).
+Test Case '-[UITests.WalkTests testFreeStaysFree]' passed (245.829 seconds).
+Test Case '-[UITests.WalkTests testFreeStaysFreeAfterPlusEnded]' passed (237.562 seconds).
+Test Case '-[UITests.WalkTests testLocksForEachPerson]' passed (181.317 seconds).
+Test Case '-[UITests.WalkTests testPlusEndsWhileAPictureIsReady]' passed (97.929 seconds).
+Test Case '-[AppTests.WaitingReminderTests testOpeningTheAppAfterPlusEndedClearsThem]' passed (8.088 seconds).
+Test Case '-[AppTests.WaitingReminderTests testTheIPhoneHoldsOnlyWhatIsInForce]' passed (24.832 seconds).
+   1630 seconds
+== ipad: iPad (A16), iOS 26.2
+Test Case '-[AppTests.ModelTests testEachAnswerAboutNotifications]' passed (0.039 seconds).
+Test Case '-[AppTests.ModelTests testFavoritesAreFreeAndStayWhenPlusEnds]' passed (0.050 seconds).
+Test Case '-[AppTests.ModelTests testFreeThingsStayFree]' passed (0.603 seconds).
+MEMORY| notification answer: 0 after 0.0056819915771484375 seconds
+Test Case '-[AppTests.ModelTests testNobodyWaitsLongForTheNotificationAnswer]' passed (0.007 seconds).
+Test Case '-[AppTests.ModelTests testNothingPaidStaysAfterPlusEnds]' passed (0.020 seconds).
+Test Case '-[AppTests.ModelTests testPaidChoicesOpenThePlusPageInstead]' passed (0.008 seconds).
+Test Case '-[AppTests.ModelTests testPlannedRemindersKeepTheMinute]' passed (0.003 seconds).
+Test Case '-[AppTests.ModelTests testPlusPageStaysAwayAfterTheRatingRequest]' passed (0.010 seconds).
+Test Case '-[AppTests.ModelTests testRatingRequestOnlyAfterFinishingSomething]' passed (0.009 seconds).
+Test Case '-[AppTests.ModelTests testRemindersArePlannedOneAtATime]' passed (2.544 seconds).
+Test Case '-[AppTests.ModelTests testSentPictureHasTheStyleOfItsVerse]' passed (0.563 seconds).
+Test Case '-[AppTests.ModelTests testTapOnTheVerseShowsTheOtherBible]' passed (0.280 seconds).
+Test Case '-[AppTests.ModelTests testTheMessageThatPlusEndedWaitsUntilItIsRead]' passed (0.020 seconds).
+Test Case '-[AppTests.ModelTests testThreePeopleAllDay]' passed (0.933 seconds).
+Test Case '-[AppTests.ModelTests testWhatEndsATapOnTheVerse]' passed (0.058 seconds).
+Test Case '-[AppTests.ModelTests testWidgetsAreDrawnLikeFreeOnesAfterPlusEnds]' passed (0.619 seconds).
+Test Case '-[AppTests.PlusTests testParentApprovesWithoutNews_Monthly]' passed (4.757 seconds).
+Test Case '-[UITests.RandomTapTests testFiveMinutesOfRandomTaps]' passed (329.965 seconds).
+Test Case '-[UITests.WalkTests testFreeStaysFree]' passed (286.702 seconds).
+Test Case '-[UITests.WalkTests testFreeStaysFreeAfterPlusEnded]' passed (243.907 seconds).
+Test Case '-[UITests.WalkTests testLocksForEachPerson]' passed (177.933 seconds).
+Test Case '-[UITests.WalkTests testPlusEndsWhileAPictureIsReady]' passed (98.442 seconds).
+Test Case '-[AppTests.WaitingReminderTests testOpeningTheAppAfterPlusEndedClearsThem]' passed (7.866 seconds).
+Test Case '-[AppTests.WaitingReminderTests testTheIPhoneHoldsOnlyWhatIsInForce]' passed (28.097 seconds).
+   1435 seconds

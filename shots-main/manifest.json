@@ -1,0 +1,41 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DDDA88D9-130E-4661-8675-89B32CB351DD",
+        "deviceName" : "main",
+        "exportedFileName" : "29901EC3-DB92-4BC8-9FDC-C0346DF90C0D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "70-after-277-taps_0_0A9CBB94-5560-422E-A65A-4961C9C21BB1.png",
+        "timestamp" : 1798482362.098
+      }
+    ],
+    "testIdentifier" : "RandomTapTests/testFiveMinutesOfRandomTaps()",
+    "testIdentifierURL" : "test://com.apple.xcode/VerseArchway/UITests/RandomTapTests/testFiveMinutesOfRandomTaps"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DDDA88D9-130E-4661-8675-89B32CB351DD",
+        "deviceName" : "main",
+        "exportedFileName" : "9CBA1116-69F9-4761-A542-7055F4838B94.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "25-ended-while-open-Favorites_0_DD8AAF02-1DF8-4C77-90EB-210FF7A0561B.png",
+        "timestamp" : 1798483126.23
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "DDDA88D9-130E-4661-8675-89B32CB351DD",
+        "deviceName" : "main",
+        "exportedFileName" : "87BBEB73-C22C-4AF5-BE20-F05B04400243.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "25-ended-while-open-Share_0_5A0DC093-58D4-4E4C-B942-08E8F96334A2.png",
+        "timestamp" : 1798483074.512
+      }
+    ],
+    "testIdentifier" : "WalkTests/testPlusEndsWhileAPictureIsReady()",
+    "testIdentifierURL" : "test://com.apple.xcode/VerseArchway/UITests/WalkTests/testPlusEndsWhileAPictureIsReady"
+  }
+]
