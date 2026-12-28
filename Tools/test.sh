@@ -91,6 +91,31 @@ else
   phone duo "iPhone Duo" 27.2 $SCREENS
 fi
 
+# Proof that the free-limit tests notice a fault. Each line breaks one place, and one of the two tests must fail.
+v=26-2; [ "$IOS" = 27 ] && v=27-2
+sim=$(xcrun simctl create proof "iPhone 17" "com.apple.CoreSimulator.SimRuntime.iOS-$v"); xcrun simctl bootstatus "$sim" -b > /dev/null
+xcrun simctl install "$sim" "$(find /tmp/dd/Build/Products/Debug-iphonesimulator -maxdepth 1 -name VerseArchway.app)"
+xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:UITests/WalkTests/testRefusedByAParentStaysFree -parallel-testing-enabled NO > /dev/null 2>&1 || true
+n=0
+broken() {
+  local what=$1 file=$2 from=$3 to=$4 result; n=$((n + 1)); cp "$file" /tmp/original.swift
+  FROM="$from" TO="$to" python3 -c "
+import os,sys
+p=sys.argv[1]; t=open(p).read(); a=os.environ['FROM']
+assert t.count(a)==1,(a,t.count(a))
+open(p,'w').write(t.replace(a,os.environ['TO']))" "$file" || { echo "BROKEN $n $what: could not be planted" >> out/summary.txt; cp /tmp/original.swift "$file"; return; }
+  if ! xcodebuild build-for-testing "${FLAGS[@]}" -destination "generic/platform=iOS Simulator" > "out/broken-$n.log" 2>&1; then result="does not build"
+  elif xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "-only-testing:$TEST" -parallel-testing-enabled NO > "out/broken-$n.log" 2>&1; then result="MISSED"
+  else result="noticed"; fi
+  echo "BROKEN $n $what: $result" >> out/summary.txt
+  grep -E "error:|Test Case.*failed" "out/broken-$n.log" | sed -E 's#^/Users/[^:]*/##' | sort -u | head -8 | sed 's/^/      /' >> out/summary.txt
+  tail -c 60000 "out/broken-$n.log" > out/t && mv out/t "out/broken-$n.log"
+  cp /tmp/original.swift "$file"
+}
+TEST=UITests/WidgetTests broken "iOS gets the saved plan" Shared/VerseProvider.swift $'{ Task { completion(await timeline()) } }' $'{ let e = entries(plus: store.plus); completion(Timeline(entries: e, policy: .after(e[1].date))) }'
+TEST=AppTests/PlusTests/testATapOnTheWidgetAsksTheIPhoneAboutPlus broken "a tap on the widget uses the saved plan" Shared/VerseWidgetViews.swift $'swapBible(at: .now, plus: await PlusProduct.currentState())' $'swapBible(at: .now)'
+xcrun simctl delete "$sim"
+
 # The version customers get must hold no test switches.
 if [ -z "${ONLY:-}${DEVICE:-}" ]; then
   xcodebuild build "${FLAGS[@]}" -configuration Release -destination "generic/platform=iOS Simulator" > out/release.log 2>&1 \
