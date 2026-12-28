@@ -371,8 +371,8 @@ final class WalkTests: AppCase {
         XCTAssertTrue(button("Get Plus").waitForExistence(timeout: 5), "Still free after the refusal"); shot("23b-still-free")
     }
 
-    private func checkFreeRows(file: StaticString = #filePath, line: UInt = #line) {
-        for (row, value) in [("Topics", "Daily verse"), ("Styles", "Cobalt"), ("Reminder", "Off")] {
+    private func checkFreeRows(reminder: Bool = true, file: StaticString = #filePath, line: UInt = #line) {
+        for (row, value) in [("Topics", "Daily verse"), ("Styles", "Cobalt"), ("Reminder", "Off")] where reminder || row != "Reminder" {
             XCTAssertTrue(button(row).waitForExistence(timeout: 8), row, file: file, line: line)
             XCTAssertTrue(button(row).label.contains(t(value)), "\(row) says \(button(row).label), not \(value)", file: file, line: line)
         }
@@ -396,6 +396,69 @@ final class WalkTests: AppCase {
         checkFreeRows(); XCTAssertEqual(verseOnToday, daily, "The free daily verse"); checkPlaces("Cobalt", "after Plus")
         tap("Topics"); XCTAssertTrue(button("New verse").label.contains(t("Once a day")), button("New verse").label); back()
         tap("Settings"); XCTAssertTrue(button("Get Plus").waitForExistence(timeout: 5)); XCTAssertFalse(button("Manage").exists)
+    }
+
+    /// Someone who never paid.
+    func testFreeStaysFree() {
+        start("-reset", "-skipWelcome")
+        checkFree()
+    }
+
+    /// Someone whose Plus ended, with everything they had picked still saved.
+    func testFreeStaysFreeAfterPlusEnded() {
+        start("-reset", "-skipWelcome", "-wasPlus", "yearly", "-topic", "Peace", "-style", "Rose")
+        XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); tap("OK")
+        checkFree()
+    }
+
+    /// Presses every free thing. None may open the price page, and every choice must be kept.
+    private func checkFree() {
+        continueAfterFailure = false
+        // Only the price page has a button with exactly this name.
+        func free(_ what: String, line: UInt = #line) {
+            XCTAssertFalse(app.buttons["Restore"].waitForExistence(timeout: 1.5), "\(what) opened the price page", line: line)
+        }
+        func sends(_ name: String, line: UInt = #line) {
+            XCTAssertTrue(button(name).waitForExistence(timeout: 10), "\(name) is missing", line: line)
+            tap(name, line: line); Thread.sleep(forTimeInterval: 3); free(name, line: line)
+            XCTAssertFalse(button(name).isHittable, "\(name) did not open the iPhone's list of apps", line: line)
+        }
+        XCTAssertTrue(button("Topics").waitForExistence(timeout: 8))
+        tap("Styles"); tap("Cobalt"); free("Cobalt"); XCTAssertTrue(button("Cobalt").isSelected); tap("Done")
+        tap("Topics"); tap("Daily verse"); free("Daily verse"); XCTAssertTrue(button("Daily verse").isSelected); back()
+
+        let classic = verseOnToday
+        for _ in 0..<3 {
+            tap("Today’s English"); free("Today's English"); XCTAssertTrue(button("King James").waitForExistence(timeout: 5))
+            XCTAssertNotEqual(verseOnToday, classic)
+            tap("King James"); free("King James"); XCTAssertTrue(button("Today’s English").waitForExistence(timeout: 5)); XCTAssertEqual(verseOnToday, classic)
+        }
+
+        tap("Share"); free("Share"); tap("Copy the words"); free("Copy the words")
+        XCTAssertTrue(button("Copied").waitForExistence(timeout: 5)); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); tap("Close")
+
+        tap("Settings"); free("Settings")
+        for steps in ["Add to Lock Screen", "Add to Home Screen"] { tap(steps); free(steps); XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5)); back() }
+        tap("Bible"); tap("World English Bible"); free("World English Bible")
+        XCTAssertTrue(button("Bible").label.contains("Today’s English"), button("Bible").label); back()
+        let modern = verseOnToday; XCTAssertNotEqual(modern, classic, "The other Bible has other words")
+
+        // Three days, a favorite on each. The app is closed in between.
+        for day in 24...26 {
+            start(date: "2026-12-\(day) 09:41")
+            tap("Save to favorites"); free("The heart, December \(day)"); XCTAssertTrue(button("Remove from favorites").waitForExistence(timeout: 5))
+        }
+        start(); XCTAssertTrue(button("Favorites").waitForExistence(timeout: 8)); XCTAssertEqual(verseOnToday, modern, "The Bible is kept")
+        checkFreeRows(reminder: false); XCTAssertTrue(button("Favorites").label.contains("3"), button("Favorites").label)
+        tap("Favorites"); free("Favorites")
+        tap("Share Luke 2:10"); free("Sharing a favorite"); sends("Share picture")
+        start(); tap("Favorites"); sends("Send all as text")
+        start(); tap("Share"); sends("Share picture")
+        start(); tap("Settings"); tap("Bible"); tap("King James"); free("King James"); back(); XCTAssertEqual(verseOnToday, classic)
+
+        // With Plus the app shows what is saved, so this proves that the free choices were kept and not only drawn.
+        start("-plus", "yearly"); XCTAssertTrue(button("Topics").waitForExistence(timeout: 8)); checkFreeRows(reminder: false)
+        XCTAssertEqual(verseOnToday, classic)
     }
 
     func testPlusEnded() {
