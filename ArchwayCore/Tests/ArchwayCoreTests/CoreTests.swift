@@ -199,6 +199,21 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(ReminderPlan.items(from: now, choices: ch, calendar: c).isEmpty)
     }
 
+    /// Someone with Plus can have the reminder with the free daily verse too, and it speaks the chosen Bible.
+    func testReminderCarriesTheChosenVerseAndBible() {
+        for topic in [nil, Topic.hope] {
+            for bible in Bible.allCases {
+                var choices = Choices(); choices.reminderOn = true; choices.topic = topic; choices.bible = bible
+                let items = ReminderPlan.items(from: date(2026, 12, 24, 6), choices: choices, calendar: cal()), what = "\(topic?.rawValue ?? "daily"), \(bible)"
+                XCTAssertEqual(items.count, 60, what)
+                for (day, item) in items.enumerated() {
+                    let verse = lib.verse(at: date(2026, 12, 24 + day, 7), choices: choices, calendar: cal())
+                    XCTAssertEqual(item.title, verse.ref, what); XCTAssertEqual(item.body, verse.short(bible), what)
+                }
+            }
+        }
+    }
+
     func testLinesFollowTheArch() {
         let width: (String) -> Double = { Double($0.count) * 0.5 }
         let text = "From the rising of the sun unto the going down of the same the LORD’S name is to be praised."
