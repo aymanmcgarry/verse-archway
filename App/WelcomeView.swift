@@ -48,7 +48,7 @@ struct WelcomeView: View {
             .overlay(alignment: .top) { if textSize.isAccessibilitySize { UnderClock(color: blue) } }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsSteps) {
-                StepsView(place: .lockScreen) { model.finishedWelcome() }
+                StepsView(place: .lockScreen, endsWelcome: true)
             }
         }
         .preferredColorScheme(showsSteps ? .light : .dark)

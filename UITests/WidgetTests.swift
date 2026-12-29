@@ -7,7 +7,9 @@ final class WidgetTests: AppCase {
         app.launchArguments = ["-reset", "-newUser"]
         app.launch()
         let opened = Date.now
-        tap("Continue"); Thread.sleep(forTimeInterval: 2)
+        let pressed = Date.now
+        tap("Continue"); XCTAssertLessThan(Date.now.timeIntervalSince(pressed), 55, "The next page keeps drawing itself")
+        Thread.sleep(forTimeInterval: 2)
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1.5)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)

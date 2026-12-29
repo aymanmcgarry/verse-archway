@@ -3,13 +3,14 @@ import SwiftUI
 struct StepsView: View {
     enum Place { case lockScreen, homeScreen }
 
+    @Environment(AppModel.self) private var model
     let place: Place
-    /// Set on the first day only, when the page ends the welcome.
-    var finish: (() -> Void)?
+    /// On the first day only, the page ends the welcome. Not a closure: SwiftUI can't compare those, so it took the page for a new one
+    /// each time it looked, and on iOS 27 it sometimes drew the page again and again for minutes (Dec 29, 2026).
+    var endsWelcome = false
 
     var body: some View {
-        let _ = Self._printChanges()
-        Page(title: finish == nil ? (place == .lockScreen ? "Add to Lock Screen" : "Add to Home Screen") : "Add the widget") {
+        Page(title: endsWelcome ? "Add the widget" : (place == .lockScreen ? "Add to Lock Screen" : "Add to Home Screen")) {
             if place == .lockScreen {
                 Step(title: "1. Hold your Lock Screen", text: "Tap Customize, then Lock Screen.") { MiniPhone(clock: true, mark: .finger) }
                 Step(title: "2. Tap the space under the clock", text: "A list of widgets opens.") { MiniPhone(clock: true, mark: .box) }
@@ -20,9 +21,9 @@ struct StepsView: View {
                 Step(title: "3. Swipe to pick a size", text: "Tap Add Widget, then Done.") { MiniPhone(clock: false, mark: .widget) }
             }
         } footer: {
-            if let finish {
-                Button("I’ve added it", action: finish).buttonStyle(MainButton())
-                Button("Skip for now", action: finish).buttonStyle(QuietButton())
+            if endsWelcome {
+                Button("I’ve added it") { model.finishedWelcome() }.buttonStyle(MainButton())
+                Button("Skip for now") { model.finishedWelcome() }.buttonStyle(QuietButton())
             }
         }
     }
