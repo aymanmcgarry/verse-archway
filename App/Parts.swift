@@ -94,6 +94,7 @@ struct Page<Content: View, Footer: View>: View {
     @ViewBuilder let footer: Footer
 
     var body: some View {
+        let _ = Self._printChanges()
         ScrollView {
             VStack(spacing: 16) { content }
                 .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)
@@ -111,7 +112,7 @@ struct Page<Content: View, Footer: View>: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .preferredColorScheme(.light)
+        .preferredColorScheme(Debug.variant.contains("C") ? nil : .light)
     }
 }
 

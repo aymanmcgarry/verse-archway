@@ -10,6 +10,7 @@ struct WelcomeView: View {
     private let blue = Color(hex: 0x1A0C86)
 
     var body: some View {
+        let _ = Self._printChanges()
         NavigationStack {
             GeometryReader { g in
                 ScrollView {
@@ -17,7 +18,10 @@ struct WelcomeView: View {
                         Text("A Bible verse on your Lock Screen, every day")
                             .font(.verse(34, relativeTo: .largeTitle)).foregroundStyle(.white)
                             .accessibilityAddTraits(.isHeader)
-                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { wordsTop = $0 }
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { new in
+                                print("TRACE wordsTop \(wordsTop) -> \(new)")
+                                if !(Debug.variant.contains("B") && showsSteps) { wordsTop = new }
+                            }
                         Text("Which Bible would you like?").font(.ui(16.5)).foregroundStyle(.white).padding(.top, 6)
                         ForEach(Bible.allCases, id: \.self) { bible in BibleCard(bible: bible, selected: model.choices.bible == bible) { model.choices.bible = bible } }
                         Button("Continue") { showsSteps = true }
@@ -48,6 +52,7 @@ struct WelcomeView: View {
             }
         }
         .preferredColorScheme(showsSteps ? .light : .dark)
+        .task { if Debug.auto { try? await Task.sleep(for: .seconds(1.5)); showsSteps = true } }
     }
 }
 

@@ -8,6 +8,7 @@ struct StepsView: View {
     var finish: (() -> Void)?
 
     var body: some View {
+        let _ = Self._printChanges()
         Page(title: finish == nil ? (place == .lockScreen ? "Add to Lock Screen" : "Add to Home Screen") : "Add the widget") {
             if place == .lockScreen {
                 Step(title: "1. Hold your Lock Screen", text: "Tap Customize, then Lock Screen.") { MiniPhone(clock: true, mark: .finger) }
@@ -34,6 +35,7 @@ private struct Step<Picture: View>: View {
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
+        let _ = Self._printChanges()
         // Very large words need the full width, or they break in the middle.
         let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
         layout {

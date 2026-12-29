@@ -12,6 +12,7 @@ struct TodayView: View {
     @State private var sharing = false
 
     var body: some View {
+        let _ = Self._printChanges()
         NavigationStack(path: $path) {
             TimelineView(.everyMinute) { time in
                 #if DEBUG
@@ -31,6 +32,7 @@ struct TodayView: View {
                 }
             }
         }
+        .task { if Debug.auto { try? await Task.sleep(for: .seconds(1.5)); path = [.topics] } }
         .task(id: phase) {
             guard phase == .active, await model.shouldShowPlusOnce() else { return }
             // Time to read the verse first. If the user is busy by then, it waits for another day.
