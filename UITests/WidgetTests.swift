@@ -35,7 +35,8 @@ final class WidgetTests: AppCase {
 
         // A tap on the verse shows it in the other Bible, without opening the app.
         let verse = home.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s).*[0-9]+:[0-9]+.*")).firstMatch
-        XCTAssertTrue(verse.waitForExistence(timeout: 8), "The verse is not a button")
+        // A slow Mac drew the new widget only after more than 10 seconds.
+        XCTAssertTrue(verse.waitForExistence(timeout: 60), "The verse is not a button")
         if verse.exists {
             let before = verse.label
             verse.tap(); Thread.sleep(forTimeInterval: 3); shot("w6a-other-bible")

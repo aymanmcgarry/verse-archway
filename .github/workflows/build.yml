@@ -10,7 +10,7 @@ on:
         description: "Only these phones, such as small, or store small oldest. all runs every one. Names are in Tools/test.sh."
         default: main
       only:
-        description: "Only these tests, such as UITests/WalkTests. Empty runs each phone's own list."
+        description: "Only these tests, such as UITests/WalkTests. A phone named with a +, such as ipad+, still runs its own list. Empty runs each phone's own list."
         default: ""
 permissions:
   contents: write
@@ -25,7 +25,7 @@ jobs:
         ios: ${{ fromJSON(inputs.ios == 'both' && '["26","27"]' || format('["{0}"]', inputs.ios)) }}
     # iOS 26.2: test purchases do not work on the 26.3 to 26.5 simulators.
     runs-on: ${{ matrix.ios == '27' && 'xcode-27' || 'macos-15' }}
-    timeout-minutes: 180
+    timeout-minutes: 330 # All five phones on iOS 27 took more than 3 hours on Dec 29, 2026.
     env:
       IOS: "${{ matrix.ios }}"
       XCODE: "${{ matrix.ios == '27' && '27.2' || '26.2' }}"

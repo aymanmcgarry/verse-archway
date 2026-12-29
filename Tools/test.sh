@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds once, then runs each simulated phone's list of tests. Everything lands in out/.
-# IOS is 26 or 27. DEVICE limits it to the phones named, ONLY to some tests.
+# IOS is 26 or 27. DEVICE limits it to the phones named, ONLY to some tests. A phone named with a +, such as ipad+, runs its whole list anyway.
 set -uo pipefail
 [ "${DEVICE:-}" = all ] && DEVICE=""
 mkdir -p out
@@ -25,7 +25,7 @@ grep -E "warning:.*(deprecated|never)" out/build.log | grep -v StoreKitTest | so
 # phone <name> <model> <iOS version> <tests...>
 phone() {
   local name=$1 model=$2 version=$3; shift 3
-  [ -n "${DEVICE:-}" ] && [[ " $DEVICE " != *" $name "* ]] && return
+  [ -n "${DEVICE:-}" ] && [[ " ${DEVICE//+/} " != *" $name "* ]] && return
   # Xcode may list the Duo under a longer name.
   [ "$name" = duo ] && model=$(xcrun simctl list devicetypes | sed -n 's/.*(\(com.apple.*Duo.*\)).*/\1/p' | head -1)
   # The Duo has an iOS build of its own.
@@ -40,7 +40,7 @@ phone() {
     xcrun simctl status_bar "$sim" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
   fi
   # The refusal phone keeps its own test: an iPhone asks about notifications only once.
-  local only=${ONLY:-}; [ "$name" = refusal ] && only=
+  local only=${ONLY:-}; { [ "$name" = refusal ] || [[ " ${DEVICE:-} " == *" $name+ "* ]]; } && only=
   for t in ${only:-$*}; do pick+=("-only-testing:$t"); done
   echo "== $name: $model, iOS $version" >> out/summary.txt
   if [ "$IOS" = 27 ] && [ "$name" != refusal ]; then
