@@ -10,6 +10,7 @@ struct StepsView: View {
     var endsWelcome = false
 
     var body: some View {
+        let _ = Self._printChanges()
         Page(title: endsWelcome ? "Add the widget" : (place == .lockScreen ? "Add to Lock Screen" : "Add to Home Screen")) {
             if place == .lockScreen {
                 Step(title: "1. Hold your Lock Screen", text: "Tap Customize, then Lock Screen.") { MiniPhone(clock: true, mark: .finger) }
@@ -90,3 +91,31 @@ private struct MiniPhone: View {
         .accessibilityHidden(true)
     }
 }
+
+struct OldStepsView: View {
+
+    let place: StepsView.Place
+    /// Set on the first day only, when the page ends the welcome.
+    var finish: (() -> Void)?
+
+    var body: some View {
+        let _ = Self._printChanges()
+        Page(title: finish == nil ? (place == .lockScreen ? "Add to Lock Screen" : "Add to Home Screen") : "Add the widget") {
+            if place == .lockScreen {
+                Step(title: "1. Hold your Lock Screen", text: "Tap Customize, then Lock Screen.") { MiniPhone(clock: true, mark: .finger) }
+                Step(title: "2. Tap the space under the clock", text: "A list of widgets opens.") { MiniPhone(clock: true, mark: .box) }
+                Step(title: "3. Choose Verse Archway", text: "Tap the wide one, then Done.") { MiniPhone(clock: true, mark: .widget) }
+            } else {
+                Step(title: "1. Hold an empty spot", text: "Do this on your Home Screen, until the apps shake.") { MiniPhone(clock: false, mark: .finger) }
+                Step(title: "2. Tap Edit, then Add Widget", text: "Search for Verse Archway.") { MiniPhone(clock: false, mark: .box) }
+                Step(title: "3. Swipe to pick a size", text: "Tap Add Widget, then Done.") { MiniPhone(clock: false, mark: .widget) }
+            }
+        } footer: {
+            if let finish {
+                Button("I’ve added it", action: finish).buttonStyle(MainButton())
+                Button("Skip for now", action: finish).buttonStyle(QuietButton())
+            }
+        }
+    }
+}
+
