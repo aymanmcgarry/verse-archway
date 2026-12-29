@@ -18,11 +18,13 @@ struct SwapBibleIntent: AppIntent {
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
-        AppGroup.store.swapBible(at: .now, plus: await PlusProduct.currentState())
+        await Self.swap(at: .now)
         // iOS renews only the widget that was tapped.
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }
+
+    static func swap(at date: Date) async { AppGroup.store.swapBible(at: date, plus: await PlusProduct.currentState()) }
 }
 
 /// Makes the verse in a real widget a button. In pictures of widgets it stays plain.

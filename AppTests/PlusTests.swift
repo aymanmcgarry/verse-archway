@@ -86,9 +86,10 @@ final class PlusTests: StoreCase {
         defer { folder.choices = before.0; folder.plus = before.1; folder.otherBibleUntil = before.2 }
         var paid = Choices(); paid.topic = .peace
         folder.choices = paid; folder.plus = .yearly; folder.otherBibleUntil = nil
-        let now = Date.now
-        _ = try await SwapBibleIntent().perform()
-        let midnight = VerseLibrary.shared.nextChange(after: now, choices: Choices())
+        // In the morning, because in the last three hours of a day a paid verse ends at midnight too.
+        let today = Calendar.current.startOfDay(for: .now), morning = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: today)!
+        await SwapBibleIntent.swap(at: morning)
+        let midnight = Calendar.current.date(byAdding: .day, value: 1, to: today)
         XCTAssertEqual(folder.otherBibleUntil, midnight, "The free verse stays until midnight, and so does the other Bible")
     }
 
