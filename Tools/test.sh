@@ -49,15 +49,15 @@ phone() {
     xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" -only-testing:UITests/WalkTests/testRefusedByAParentStaysFree \
       -parallel-testing-enabled NO > /dev/null 2>&1 || true
   fi
-  # Once "Allow" was pressed, the iOS 27.2 simulator refuses every reminder, and one that has just started refuses them
-  # for minutes. So the reminder tests get a phone of their own there, started long before they run.
-  local spare=
-  if [ "$IOS" = 27 ] && [ "$name" = main ]; then
-    spare=$(xcrun simctl create spare "$model" "$runtime"); xcrun simctl bootstatus "$spare" -b > /dev/null
-  fi
   local start=$SECONDS
   xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=$sim" "${pick[@]}" -skip-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO \
     -resultBundlePath "/tmp/$name.xcresult" > "$log" 2>&1 || failed=1
+  local spare=
+  if [ "$IOS" = 27 ] && [ "$name" = main ] && { [ -z "${ONLY:-}" ] || [[ "$ONLY" == *AppTests* ]]; }; then
+    # Once "Allow" was pressed, the iOS 27.2 simulator refuses every reminder, so the reminder tests get a phone of their own.
+    # A new one refuses them too, for up to 10 minutes. It starts only now, because two phones at once made the Mac crawl.
+    spare=$(xcrun simctl create spare "$model" "$runtime"); xcrun simctl bootstatus "$spare" -b > /dev/null; sleep 720
+  fi
   # Last, because it lets the app send reminders without the iPhone's question, which the tests above need.
   if [ "$name" != refusal ] && [ "$name" != store ] && { [ "$IOS" = 26 ] || [ -n "$spare" ]; } && { [ -z "${ONLY:-}" ] || [[ "$ONLY" == *AppTests* ]]; }; then
     xcodebuild test-without-building "${FLAGS[@]:0:6}" -destination "id=${spare:-$sim}" -only-testing:AppTests/WaitingReminderTests -parallel-testing-enabled NO >> "$log" 2>&1 || failed=1

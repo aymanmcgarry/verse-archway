@@ -43,6 +43,17 @@ class AppCase: XCTestCase {
         b.tap()
     }
 
+    /// To the Home Screen. In the iPhone Duo simulator the Home button did nothing on Dec 29, 2026, so there another app comes to the front.
+    func leave() {
+        XCUIDevice.shared.press(.home)
+        let gone = NSPredicate { app, _ in (app as! XCUIApplication).state != .runningForeground }
+        if XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: gone, object: app)], timeout: 5) != .completed {
+            print("AUDIT| The Home button did nothing, opened Settings instead")
+            XCUIApplication(bundleIdentifier: "com.apple.Preferences").activate()
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: gone, object: app)], timeout: 15), .completed, "The app is still in front")
+        }
+    }
+
     func back() {
         // On an iPhone Duo the button is beside the page, not in the bar above it.
         let named = app.buttons["BackButton"].firstMatch, arrow = named.exists ? named : app.navigationBars.buttons.firstMatch
@@ -229,7 +240,7 @@ final class WalkTests: AppCase {
         }
         XCTAssertNotEqual(verseOnToday, daily); checkLook("Olive", "Today with Plus")
 
-        XCUIDevice.shared.press(.home)
+        leave()
         let end = { self.session.allTransactions().compactMap(\.expirationDate).max() ?? .distantPast }
         let last = try XCTUnwrap(session.allTransactions().max { $0.purchaseDate < $1.purchaseDate })
         try session.disableAutoRenewForTransaction(identifier: last.identifier)
@@ -239,7 +250,7 @@ final class WalkTests: AppCase {
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); shot("26-back-after-the-end"); tap("OK")
         checkFreeRows(); XCTAssertEqual(verseOnToday, daily); checkLook("Cobalt", "Today after coming back")
         tap("Reminder"); XCTAssertEqual(app.switches.firstMatch.value as? String, "0"); back()
-        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); app.activate()
+        leave(); Thread.sleep(forTimeInterval: 2); app.activate()
         XCTAssertFalse(app.staticTexts["Plus has ended"].waitForExistence(timeout: 5), "Says so only once")
     }
 
@@ -247,7 +258,7 @@ final class WalkTests: AppCase {
     func testPlusPageOpensWhenComingBack() {
         start("-reset", "-newUser", "-hasWidget"); tap("Continue"); tap("I’ve added it")
         XCTAssertFalse(button("Subscribe for").waitForExistence(timeout: 7), "Not right after the welcome")
-        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 2); app.activate()
+        leave(); Thread.sleep(forTimeInterval: 2); app.activate()
         XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 12))
     }
 
@@ -418,7 +429,7 @@ final class WalkTests: AppCase {
         XCTAssertTrue(button("Copied").waitForExistence(timeout: 5)); XCTAssertTrue(button("Share picture").waitForExistence(timeout: 10)); tap("Close")
 
         tap("Settings"); free("Settings")
-        for steps in ["Add to Lock Screen", "Add to Home Screen"] { tap(steps); free(steps); XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5)); back() }
+        for steps in ["Add to Lock Screen", "Add to Home Screen"] { tap(steps); free(steps); XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '3. '")).firstMatch.waitForExistence(timeout: 5), "\(steps) shows its steps"); back() }
         tap("Bible"); tap("World English Bible"); free("World English Bible")
         XCTAssertTrue(button("Bible").label.contains("Today’s English"), button("Bible").label); back()
         let modern = verseOnToday; XCTAssertNotEqual(modern, classic, "The other Bible has other words")
