@@ -21,7 +21,7 @@ struct TodayView: View {
                 TodayDoor(date: time.date, path: $path, sharing: $sharing)
                 #endif
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .toolbar(Debug.variant == "T" ? .automatic : .hidden, for: .navigationBar)
             .navigationDestination(for: Place.self) { place in
                 switch place {
                 case .topics: TopicsView()

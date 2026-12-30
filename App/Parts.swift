@@ -111,7 +111,7 @@ struct Page<Content: View, Footer: View>: View {
         .background(Look.page.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .toolbar(Debug.variant == "T" ? .automatic : .visible, for: .navigationBar)
         .preferredColorScheme(Debug.variant.contains("C") ? nil : .light)
     }
 }

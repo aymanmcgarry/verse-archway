@@ -18,24 +18,26 @@ try() { # name, then the arguments of the app
   [ -z "$pid" ] && { echo "$name no app" >> out/summary.txt; return; }
   local a; a=$(secs "$pid"); sleep 4; local b; b=$(secs "$pid")
   local used; used=$(echo "$b - $a" | bc)
-  echo "$name | cpu in 4 s: $used | trace lines: $(grep -c . /tmp/trace) | load $(sysctl -n vm.loadavg)" >> out/summary.txt
+  echo "$name | cpu in 4 s: $used | in all $b | trace lines: $(grep -c . /tmp/trace) | load $(sysctl -n vm.loadavg)" >> out/summary.txt
   if [ "$(echo "$used > 1" | bc)" = 1 ]; then
     n=$((${n:-0} + 1))
-    if [ "$n" -le 12 ]; then
-      { head -60 /tmp/trace; echo ...; tail -60 /tmp/trace; } > "out/trace-$n-${name// /-}.txt"; sample "$pid" 2 -file "out/sample-$n-${name// /-}.txt" > /dev/null 2>&1
+    if [ "$n" -le 30 ]; then
+      { head -60 /tmp/trace; echo ...; tail -60 /tmp/trace; } > "out/trace-$n-${name// /-}.txt"; sample "$pid" 1 -file "out/sample-$n-${name// /-}.txt" > /dev/null 2>&1
       xcrun simctl io "$sim" screenshot "out/hang-$n-${name// /-}.png" 2>/dev/null
     fi
     sleep 20; a=$(secs "$pid"); sleep 4; b=$(secs "$pid"); echo "   20 s later: $(echo "$b - $a" | bc)" >> out/summary.txt
   fi
   xcrun simctl terminate "$sim" app.versearchway.ios 2>/dev/null; wait $job 2>/dev/null
 }
-SECONDS=0; c=0
-while [ $SECONDS -lt 4500 ]; do
-  c=$((c + 1)); order="A fixed"; [ $((c % 2)) = 0 ] && order="fixed A"
-  for v in $order $order $order; do try "round $c steps $v" -reset -newUser -auto -variant $v; done
-  try "round $c topics" -reset -skipWelcome -auto -variant fixed
+SECONDS=0; c=0; all=(steps-F today-F steps-T steps-C today-T steps-P steps-B)
+while [ $SECONDS -lt 13500 ]; do
+  for i in 0 1 2 3; do
+    v=${all[$(((c + i) % 7))]}
+    if [ "${v%-*}" = steps ]; then try "$c.$i $v" -reset -newUser -auto -variant "${v#*-}"; else try "$c.$i $v" -reset -skipWelcome -auto -variant "${v#*-}"; fi
+  done
+  c=$((c + 1))
   # The fault showed only in the first minutes of a new phone.
   xcrun simctl shutdown "$sim"; xcrun simctl erase "$sim"; xcrun simctl bootstatus "$sim" -b > /dev/null; xcrun simctl install "$sim" "$APP"
 done
-{ echo "TOTAL"; for v in A fixed; do echo "$v: $(grep -c "steps $v |" out/summary.txt) tries, $(grep "steps $v |" out/summary.txt | sed 's/.*trace lines: \([0-9]*\).*/\1/' | awk '$1>100' | wc -l) drew without end"; done; } >> out/summary.txt
+{ echo "TOTAL"; for v in ${all[*]}; do echo "$v: $(grep -c " $v |" out/summary.txt) tries, $(grep " $v |" out/summary.txt | sed 's/.*cpu in 4 s: *\([0-9.]*\).*/\1/' | awk '$1>1' | wc -l) busy; processor seconds: $(grep " $v |" out/summary.txt | sed 's/.*in all \([0-9.]*\).*/\1/' | tr '\n' ' ')"; done; } >> out/summary.txt
 cat out/summary.txt; exit 0

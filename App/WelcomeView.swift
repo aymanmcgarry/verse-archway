@@ -11,6 +11,7 @@ struct WelcomeView: View {
 
     var body: some View {
         let _ = Self._printChanges()
+        if Debug.variant == "P" && showsSteps { NavigationStack { StepsView(place: .lockScreen, endsWelcome: true) }.preferredColorScheme(.light) } else {
         NavigationStack {
             GeometryReader { g in
                 ScrollView {
@@ -46,13 +47,14 @@ struct WelcomeView: View {
             }
             .background(blue.ignoresSafeArea())
             .overlay(alignment: .top) { if textSize.isAccessibilitySize { UnderClock(color: blue) } }
-            .toolbar(.hidden, for: .navigationBar)
+            .toolbar(Debug.variant == "T" ? .automatic : .hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsSteps) {
                 if Debug.variant == "A" { OldStepsView(place: .lockScreen) { model.finishedWelcome() } } else { StepsView(place: .lockScreen, endsWelcome: true) }
             }
         }
         .preferredColorScheme(showsSteps ? .light : .dark)
         .task { if Debug.auto { try? await Task.sleep(for: .seconds(1.5)); showsSteps = true } }
+        }
     }
 }
 
