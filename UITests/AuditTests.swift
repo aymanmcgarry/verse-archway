@@ -9,6 +9,9 @@ final class AuditTests: AppCase {
     private func isExpected(_ screen: String, _ type: XCUIAccessibilityAuditType, _ name: String) -> Bool {
         // Drawings of a phone and of the picture that is sent. VoiceOver skips them or reads one label.
         if screen.hasSuffix("steps"), name == "9:41" { return true }
+        if screen == "wallpaper", name.hasPrefix("Picture of") { return true }
+        // Small widgets, drawn as on the Home Screen.
+        if screen == "preview", name != "Get it with Plus", type != .contrast { return true }
         if screen == "share", !["Share picture", "Copy the words", "Close"].contains(name), !name.hasPrefix("Sends this") { return true }
         // The verse takes the largest size that fits its door. ContrastTests checks its colors in every style.
         // The rows below it stop growing at the first of Apple's five largest sizes, where they fill the door.
@@ -49,11 +52,15 @@ final class AuditTests: AppCase {
         tap("Privacy policy"); check("privacy"); back(); back()
         tap("Styles"); check("styles"); back()
         tap("Reminder"); check("reminder"); back()
-        tap("Topics"); check("topics"); tap("Peace")
+        tap("Read the Bible"); check("books"); tap("Ruth"); check("chapters"); tap("Chapter 1"); check("chapter"); back(); back(); back()
+        tap("Settings"); tap("App icon"); check("icons"); back(); back()
+        tap("More for this verse"); tap("Make a wallpaper"); XCTAssertTrue(button("Save wallpaper").waitForExistence(timeout: 15)); check("wallpaper"); tap("Close")
+        tap("Topics"); check("topics"); tap("Follow your day"); XCTAssertTrue(button("Get it with Plus").waitForExistence(timeout: 8)); check("preview"); tap("Close"); tap("Peace"); toPrices()
         XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 10)); check("plus")
         for style in ["Coral", "Olive", "Night", "Rose", "Gold"] {
             start("-reset", "-skipWelcome", "-plus", "yearly", "-style", style); check("today \(style)")
         }
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-followsDay"); tap("Topics"); tap("Choose the topics"); check("day")
         start("-reset", "-skipWelcome", "-wasPlus", "yearly")
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); check("plus ended")
         let a = XCTAttachment(string: found.joined(separator: "\n")); a.name = "audit"; a.lifetime = .keepAlways; add(a)

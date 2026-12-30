@@ -1,4 +1,5 @@
 import ArchwayCore
+import PhotosUI
 import SwiftUI
 
 struct TopicsView: View {
@@ -9,28 +10,40 @@ struct TopicsView: View {
     var body: some View {
         let choices = model.inForce, plus = model.plus.isActive, locked = !plus
         let new = Newest.topic
+        let kept = choices.keptVerse.flatMap { VerseLibrary.shared.verses([$0]).first }
+        let byDay = choices.followsDay && kept == nil, topicNow = byDay || kept != nil ? nil : choices.topic, daily = !byDay && kept == nil && choices.topic == nil
         Page(title: "Topics") {
             CardGroup {
-                Button { model.pick(topic: nil) } label: {
-                    Row(title: "Daily verse", value: String(localized: "Free"), symbol: choices.topic == nil ? "checkmark" : nil, last: true)
+                if let kept {
+                    Button { model.stopKeeping() } label: {
+                        Row(title: choices.learningSince == nil ? "One verse stays: \(kept.ref)" : "By heart: \(kept.ref)", value: String(localized: "Stop"), symbol: nil)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .accessibilityAddTraits(choices.topic == nil ? .isSelected : [])
+                Button { model.pick(topic: nil) } label: {
+                    Row(title: "Daily verse", value: String(localized: "Free"), symbol: daily ? "checkmark" : nil, last: true)
+                }
+                .accessibilityAddTraits(daily ? .isSelected : [])
+            }
+            DayTile(locked: locked, selected: byDay) { model.pick(.day) }
+            if byDay {
+                CardGroup { NavigationLink(value: Place.day) { Row(title: "Choose the topics", last: true) } }
             }
             // One tile per row when text is large, so names stay clear of the doors.
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 13), count: textSize >= .xxLarge ? 1 : 2), spacing: 13) {
                 ForEach(Topic.allCases) { topic in
-                    Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: locked, selected: choices.topic == topic, isNew: topic == new) }
+                    Button { model.pick(topic: topic) } label: { TopicTile(topic: topic, locked: locked, selected: topicNow == topic, isNew: topic == new) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(topic == new ? String(localized: "\(topic.name), new") : topic.name)
                         .accessibilityValue(locked ? "Part of Plus" : "")
-                        .accessibilityAddTraits(choices.topic == topic ? .isSelected : [])
+                        .accessibilityAddTraits(topicNow == topic ? .isSelected : [])
                 }
             }
             CardGroup {
                 if locked {
                     Button { model.openPlus() } label: { Row(title: "New verse", value: String(localized: "Once a day"), symbol: "lock", last: true) }
-                } else if choices.topic == nil {
-                    Row(title: "New verse", value: String(localized: "Once a day"), symbol: nil, last: true)
+                } else if topicNow == nil {
+                    Row(title: "New verse", value: byDay ? String(localized: "4 times a day") : kept != nil ? String(localized: "Never") : String(localized: "Once a day"), symbol: nil, last: true)
                 } else {
                     Menu {
                         Picker("New verse", selection: Bindable(model).choices.everyThreeHours) {
@@ -50,7 +63,39 @@ struct TopicsView: View {
                 Button("See Plus") { model.openPlus() }.buttonStyle(MainButton())
             }
         }
-        .sensoryFeedback(.selection, trigger: choices.topic)
+        .sensoryFeedback(.selection, trigger: choices)
+    }
+}
+
+/// The widget that follows the day, above the topics.
+private struct DayTile: View {
+    let locked: Bool
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 7) {
+                        if selected || locked { Image(systemName: selected ? "checkmark" : "lock").font(.system(size: 15, weight: .bold)) }
+                        Text("Follow your day").font(.ui(18.5, .semibold))
+                    }
+                    Text("A topic and a light for morning, midday, evening and night").font(.ui(14.5)).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                DayDoors()
+            }
+            .foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(hex: 0x120A4D), in: .rect(cornerRadius: 18)).contentShape(.rect)
+            .overlay { if selected { RoundedRectangle(cornerRadius: 23).strokeBorder(Look.accent, lineWidth: 3).padding(-6) } }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Follow your day")
+        .accessibilityHint("A topic and a light for morning, midday, evening and night")
+        .accessibilityValue(locked ? "Part of Plus" : "")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -93,11 +138,16 @@ struct NewMark: View {
 struct StylesView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var picked: PhotosPickerItem?
+    @State private var photoFailed = false
 
     var body: some View {
-        let current = model.inForce.style, plus = model.plus.isActive
+        let choices = model.inForce, byDay = choices.followsDay && choices.dayLight && choices.keptVerse == nil
+        let current = byDay ? nil : choices.style, plus = model.plus.isActive
         let new = Newest.style
         Page(title: "Styles") {
+            photo(choices.photo, plus: plus)
+            if byDay { Note("The colors follow your day. Pick a style to keep one all day.") }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 17), GridItem(.flexible())], spacing: 15) {
                 ForEach(ArchStyle.allCases) { style in
                     let locked = !style.isFree && !plus
@@ -131,16 +181,56 @@ struct StylesView: View {
             Button("Done") { dismiss() }.buttonStyle(MainButton())
         }
         .sensoryFeedback(.selection, trigger: current)
+        .onChange(of: picked) { load() }
+        .alert("This photo can’t be opened", isPresented: $photoFailed) {} message: { Text("Please choose another one.") }
+    }
+
+    /// Everyone may try a photo. Without Plus the Plus page shows how it would look.
+    private func photo(_ name: String?, plus: Bool) -> some View {
+        CardGroup {
+            PhotosPicker(selection: $picked, matching: .images) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        if let image = OwnPhoto.image(name, .widget) { Image(uiImage: image).resizable().scaledToFill() } else {
+                            Look.page
+                            Image(systemName: "photo").font(.system(size: 19, weight: .semibold)).foregroundStyle(Look.accent)
+                        }
+                    }
+                    .frame(width: 46, height: 46).clipShape(.rect(cornerRadius: 11)).accessibilityHidden(true)
+                    Text(name == nil ? "Your own photo" : "Change the photo").font(.ui(17.5, .semibold)).foregroundStyle(Look.ink)
+                    Spacer(minLength: 8)
+                    Image(systemName: plus ? "chevron.right" : "lock").font(.system(size: 14, weight: .semibold)).foregroundStyle(Look.quiet).accessibilityHidden(true)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 9).contentShape(.rect)
+                .overlay(alignment: .bottom) { if name != nil { Look.line.frame(height: 1) } }
+            }
+            .accessibilityLabel(name == nil ? "Your own photo" : "Change the photo").accessibilityValue(plus ? "" : "Part of Plus")
+            if name != nil { Button { model.removePhoto() } label: { Row(title: "Remove the photo", symbol: nil, last: true) } }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func load() {
+        guard let item = picked else { return }
+        picked = nil
+        Task {
+            let data = try? await item.loadTransferable(type: Data.self)
+            // Apple's photo page has to be gone before the Plus page can open.
+            try? await Task.sleep(for: .milliseconds(700))
+            guard let data, model.pick(photo: data) else { return photoFailed = true }
+        }
     }
 }
 
 struct ReminderView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
-    /// True while the page explains the iPhone's question that comes next.
-    @State private var explains = false
-    /// True from the tap until the app knows the answer. Without it the switch would jump back, and iOS could count that as switching off.
-    @State private var isTurningOn = false
+
+    private enum Slot { case daily, night }
+    /// The reminder for which the page explains the iPhone's question that comes next.
+    @State private var explains: Slot?
+    /// Set from the tap until the app knows the answer. Without it the switch would jump back, and iOS could count that as switching off.
+    @State private var turningOn: Slot?
 
     static func date(_ minutes: Int) -> Date {
         Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
@@ -148,27 +238,21 @@ struct ReminderView: View {
 
     static func time(_ minutes: Int) -> String { date(minutes).formatted(date: .omitted, time: .shortened) }
 
+    private func isOn(_ slot: Slot) -> Bool { slot == .daily ? model.inForce.reminderOn : model.inForce.nightReminderOn }
+
     var body: some View {
-        let on = model.inForce.reminderOn, refused = on && model.remindersRefused
+        let refused = model.remindersRefused && (isOn(.daily) || isOn(.night))
         Page(title: "Reminder") {
-            CardGroup {
-                Toggle(isOn: Binding(get: { explains || isTurningOn || on && !refused }, set: { $0 ? turnOn() : turnOff() })) {
-                    HStack(spacing: 8) {
-                        Text("Remind me daily").font(.ui(19, .semibold)).foregroundStyle(Look.ink)
-                        if !model.plus.isActive {
-                            Image(systemName: "lock").font(.system(size: 14, weight: .semibold)).foregroundStyle(Look.quiet).accessibilityLabel("Part of Plus")
-                        }
-                    }
-                }
-                .tint(Look.accent).padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 64)
-            }
-            if explains {
+            card(.daily, "Remind me daily", refused: refused)
+            card(.night, "And again at night", refused: refused)
+            if explains != nil {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("A verse at your time").font(.ui(20, .bold)).foregroundStyle(Look.ink)
-                    Text("Your iPhone will ask if Verse Archway may send notifications. The app sends one a day, with the verse in it.").font(.ui(16.5)).foregroundStyle(Look.quiet)
+                    Text("Your iPhone will ask if Verse Archway may send notifications. The app sends only the ones you turn on here, with the verse in them.").font(.ui(16.5)).foregroundStyle(Look.quiet)
                     Button("Continue") {
-                        explains = false
-                        ask()
+                        let slot = explains ?? .daily
+                        explains = nil
+                        ask(slot)
                     }
                     .buttonStyle(MainButton())
                 }
@@ -186,52 +270,63 @@ struct ReminderView: View {
                     .buttonStyle(MainButton())
                 }
                 .padding(20).background(.white, in: .rect(cornerRadius: 22))
-            } else if on {
-                CardGroup {
-                    DatePicker("Time", selection: Binding(get: { Self.date(model.choices.reminderMinutes) }, set: save), displayedComponents: .hourAndMinute)
-                        .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity)
-                }
-                Note("One notification a day with the verse in it. Nothing else, ever.")
             } else {
-                Note("One notification a day with the verse in it, at the time you pick.")
+                Note("Only the verse at the times you pick. Nothing else, ever.")
             }
         }
-        .onChange(of: model.turnOnReminder, initial: true) { _, wanted in
+        .onChange(of: model.turnOnNightReminder, initial: true) { _, wanted in
             guard wanted else { return }
-            model.turnOnReminder = false
-            turnOn()
+            model.turnOnNightReminder = false
+            turnOn(.night)
         }
     }
 
-    private func save(_ date: Date) {
-        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-        model.choices.reminderMinutes = (c.hour ?? 7) * 60 + (c.minute ?? 0)
+    private func card(_ slot: Slot, _ title: LocalizedStringKey, refused: Bool) -> some View {
+        let on = isOn(slot) && !refused, locked = slot == .night && !model.plus.isActive
+        return CardGroup {
+            Toggle(isOn: Binding(get: { explains == slot || turningOn == slot || on }, set: { $0 ? turnOn(slot) : turnOff(slot) })) {
+                HStack(spacing: 8) {
+                    Text(title).font(.ui(19, .semibold)).foregroundStyle(Look.ink)
+                    if locked { Image(systemName: "lock").font(.system(size: 14, weight: .semibold)).foregroundStyle(Look.quiet).accessibilityLabel("Part of Plus") }
+                }
+            }
+            .tint(Look.accent).padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 64)
+            if on {
+                DatePicker("Time", selection: Binding(get: { Self.date(slot == .daily ? model.choices.reminderMinutes : model.choices.nightReminderMinutes) }, set: { save($0, slot) }), displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 160).clipped()
+            }
+        }
     }
 
-    private func turnOn() {
-        guard model.plus.isActive else { return model.openPlus(for: .reminder) }
-        isTurningOn = true
+    private func save(_ date: Date, _ slot: Slot) {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date), minutes = (c.hour ?? 7) * 60 + (c.minute ?? 0)
+        if slot == .daily { model.choices.reminderMinutes = minutes } else { model.choices.nightReminderMinutes = minutes }
+    }
+
+    private func turnOn(_ slot: Slot) {
+        guard slot == .daily || model.plus.isActive else { return model.openPlus(for: .nightReminder) }
+        turningOn = slot
         Task {
             let needsPermission = await model.reminderNeedsPermission()
-            guard isTurningOn else { return }
+            guard turningOn == slot else { return }
             if needsPermission {
-                explains = true
-                isTurningOn = false
-            } else { ask() }
+                explains = slot
+                turningOn = nil
+            } else { ask(slot) }
         }
     }
 
-    private func ask() {
-        isTurningOn = true
+    private func ask(_ slot: Slot) {
+        turningOn = slot
         Task {
-            await model.turnReminderOn()
-            isTurningOn = false
+            await model.turnReminderOn(night: slot == .night)
+            turningOn = nil
         }
     }
 
-    private func turnOff() {
-        explains = false
-        isTurningOn = false
-        model.choices.reminderOn = false
+    private func turnOff(_ slot: Slot) {
+        explains = nil
+        turningOn = nil
+        if slot == .daily { model.choices.reminderOn = false } else { model.choices.nightReminderOn = false }
     }
 }

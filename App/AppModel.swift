@@ -1,4 +1,5 @@
 import ArchwayCore
+import Foundation
 import Observation
 import StoreKit
 import SwiftUI
@@ -9,7 +10,28 @@ import WidgetKit
 enum Want: Equatable {
     case topic(Topic)
     case style(ArchStyle)
-    case reminder
+    /// One widget that follows the day.
+    case day
+    /// This verse stays on the widgets.
+    case keep(Verse)
+    case learn(Verse)
+    /// The name of a photo that was just chosen.
+    case photo(String)
+    case icon(ArchStyle)
+    case nightReminder
+
+    /// The same change for the preview before paying and for the real thing afterwards.
+    func apply(to choices: inout Choices, now: Date = .now) {
+        switch self {
+        case .topic(let topic): choices.topic = topic; choices.followsDay = false; choices.keptVerse = nil
+        case .style(let style): choices.style = style; choices.dayLight = false
+        case .day: choices.followsDay = true; choices.dayLight = true; choices.keptVerse = nil
+        case .keep(let verse): choices.keptVerse = verse.id; choices.learningSince = nil
+        case .learn(let verse): choices.keptVerse = verse.id; choices.learningSince = now
+        case .photo(let name): choices.photo = name
+        case .icon, .nightReminder: break
+        }
+    }
 }
 
 @MainActor @Observable
@@ -23,9 +45,14 @@ final class AppModel {
             guard choices != oldValue else { return }
             store.choices = choices
             // A new Bible, or another verse, starts in the chosen Bible.
-            if choices.bible != oldValue.bible || choices.topic != oldValue.topic || choices.everyThreeHours != oldValue.everyThreeHours {
+            if choices.bible != oldValue.bible || choices.topic != oldValue.topic || choices.everyThreeHours != oldValue.everyThreeHours
+                || choices.followsDay != oldValue.followsDay || choices.dayTopics != oldValue.dayTopics || choices.keptVerse != oldValue.keptVerse {
                 store.otherBibleUntil = nil
                 otherBibleUntil = nil
+            }
+            if choices.keptVerse != oldValue.keptVerse || choices.learningSince != oldValue.learningSince {
+                store.showsWordsUntil = nil
+                showsWordsUntil = nil
             }
             applyEverywhere()
         }
@@ -38,6 +65,13 @@ final class AppModel {
     private(set) var plus: PlusState
     /// Until when the verse shows in the other Bible. A tap on a widget changes it too.
     private(set) var otherBibleUntil: Date?
+    /// Until when the hidden words of the verse being learned are shown.
+    private(set) var showsWordsUntil: Date?
+    let speaker = Speaker()
+    /// A chapter that a page asked for. The main screen opens it.
+    var reading: Passage?
+    /// The verse whose wallpaper is being made.
+    var wallpaper: Verse?
     /// Set when the user has just picked a topic or style, or shared a verse. Apple's rating request may follow.
     private(set) var finishedSomething = false
     /// True once the Plus page or the rating request has appeared, until the user leaves the app. Never both in one visit.
@@ -47,14 +81,15 @@ final class AppModel {
     var showsEnded = false { didSet { store.owesEndedMessage = showsEnded } }
     /// True when Plus stopped because a card was refused, not because the plan was cancelled.
     private(set) var paymentFailed = false
-    /// Set after a purchase that started from the reminder, so its page can ask for permission.
-    var turnOnReminder = false
+    /// Set after a purchase that started from the second reminder, so its page can ask for permission.
+    var turnOnNightReminder = false
     /// True when the user has turned this app's notifications off.
     private(set) var remindersRefused = false
     /// True from the end of the welcome until the user leaves the app.
     var justFinishedWelcome = false
     var widgetIsAdded: () async -> Bool = AppModel.hasWidget
-    private var want: Want?
+    /// What the Plus page shows on the user's own verse first.
+    private(set) var want: Want?
     private(set) var scheduling: Task<Void, Never>?
     private var approval: Task<Void, Never>?
     private var refreshing: Task<Void, Never>?
@@ -75,18 +110,42 @@ final class AppModel {
         favorites = store.favorites
         plus = store.plus
         otherBibleUntil = store.otherBibleUntil
+        showsWordsUntil = store.showsWordsUntil
         showsEnded = store.owesEndedMessage
     }
 
     var inForce: Choices { choices.inForce(plus) }
 
     func content(at date: Date) -> VerseContent {
-        let c = inForce
-        return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible(at: date, otherUntil: otherBibleUntil), style: c.style(at: date))
+        VerseContent(at: date, choices: inForce, otherUntil: otherBibleUntil, wordsUntil: showsWordsUntil)
     }
 
     /// A saved verse, as its picture is shared.
-    func content(of verse: Verse) -> VerseContent { VerseContent(verse: verse, bible: choices.bible, style: inForce.style) }
+    func content(of verse: Verse, at date: Date = .now) -> VerseContent {
+        let c = inForce
+        return VerseContent(verse: verse, bible: choices.bible, style: c.style(at: date), photo: c.photo)
+    }
+
+    /// The same moment as it would look with Plus and the thing that was tapped.
+    func preview(of want: Want, at date: Date) -> VerseContent {
+        var c = choices
+        // Learning is shown halfway, because on its first day nothing is hidden yet.
+        want.apply(to: &c, now: Calendar.current.date(byAdding: .day, value: -3, to: date) ?? date)
+        return VerseContent(at: date, choices: c, otherUntil: nil, wordsUntil: nil)
+    }
+
+    /// A tap on the verse in the app does what a tap on the widget does.
+    func tapVerse(at date: Date) {
+        guard content(at: date).isLearning else { return swapBible(at: date) }
+        store.showOrHideWords(at: .now)
+        showsWordsUntil = store.showsWordsUntil
+        reloadWidgets()
+        guard let until = showsWordsUntil else { return }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(ByHeart.look))
+            if self?.showsWordsUntil == until { self?.showsWordsUntil = nil }
+        }
+    }
 
     func swapBible(at date: Date) {
         store.swapBible(at: date)
@@ -99,7 +158,7 @@ final class AppModel {
 
     // MARK: Reminder
 
-    var reminderIsOn: Bool { inForce.reminderOn && !remindersRefused }
+    var reminderIsOn: Bool { (inForce.reminderOn || inForce.nightReminderOn) && !remindersRefused }
 
     /// True when the iPhone has never asked, so its question comes next. Also true without an answer: asking twice does no harm.
     func reminderNeedsPermission() async -> Bool {
@@ -107,17 +166,17 @@ final class AppModel {
         return permission == nil || permission == .notDetermined
     }
 
-    func turnReminderOn() async {
+    func turnReminderOn(night: Bool = false) async {
         remindersRefused = !(await Reminders.ask())
         // Saved even when refused, so the reminder starts once the user allows it in Settings.
-        choices.reminderOn = true
+        if night { choices.nightReminderOn = true } else { choices.reminderOn = true }
     }
 
     func checkReminderPermission() async {
         // A new iPhone brings back the user's choices, but not the permission. Off is then the honest answer.
-        guard choices.reminderOn else { return remindersRefused = false }
+        guard choices.reminderOn || choices.nightReminderOn else { return remindersRefused = false }
         let permission = await askPermission()
-        if permission == .notDetermined { choices.reminderOn = false }
+        if permission == .notDetermined { choices.reminderOn = false; choices.nightReminderOn = false }
         remindersRefused = permission == .denied
     }
 
@@ -181,15 +240,43 @@ final class AppModel {
     }
 
     func pick(topic: Topic?) {
-        if let topic, !plus.isActive { return openPlus(for: .topic(topic)) }
-        if choices.topic != topic { didFinishSomething() }
-        choices.topic = topic
+        if let topic { return pick(.topic(topic)) }
+        // The daily verse is free, also for someone whose paid choices rest.
+        var c = choices
+        c.topic = nil; c.followsDay = false; c.keptVerse = nil; c.learningSince = nil
+        change(to: c)
     }
 
     func pick(style: ArchStyle) {
-        if !style.isFree, !plus.isActive { return openPlus(for: .style(style)) }
-        if choices.style != style { didFinishSomething() }
-        choices.style = style
+        if style.isFree { var c = choices; Want.style(style).apply(to: &c); change(to: c) } else { pick(.style(style)) }
+    }
+
+    /// Something that is part of Plus. Without it the Plus page shows how it would look.
+    func pick(_ want: Want) {
+        guard plus.isActive else { return openPlus(for: want) }
+        var c = choices
+        want.apply(to: &c)
+        change(to: c)
+    }
+
+    private func change(to new: Choices) {
+        if choices != new { didFinishSomething() }
+        choices = new
+    }
+
+    func stopKeeping() { choices.keptVerse = nil; choices.learningSince = nil }
+
+    /// Returns false if the data is no picture.
+    func pick(photo data: Data) -> Bool {
+        guard let name = OwnPhoto.save(data) else { return false }
+        pick(.photo(name))
+        if plus.isActive { OwnPhoto.clean(keeping: name) }
+        return true
+    }
+
+    func removePhoto() {
+        choices.photo = nil
+        OwnPhoto.clean(keeping: nil)
     }
 
     // MARK: Plus
@@ -225,7 +312,11 @@ final class AppModel {
         return plus.isActive
     }
 
-    func plusPageClosed() { want = nil }
+    func plusPageClosed() {
+        // A photo that was only tried on is not kept.
+        if case .photo = want { OwnPhoto.clean(keeping: choices.photo) }
+        want = nil
+    }
 
     /// One at a time, or an older answer could arrive last.
     func refreshPlus() async {
@@ -287,13 +378,14 @@ final class AppModel {
 
     func grantWant() {
         guard plus.isActive else { return }
-        switch want {
-        case .topic(let topic): choices.topic = topic
-        case .style(let style): choices.style = style
-        case .reminder: turnOnReminder = true
-        case nil: break
-        }
-        want = nil
+        guard let want else { return }
+        var c = choices
+        want.apply(to: &c)
+        choices = c
+        if case .photo(let name) = want { OwnPhoto.clean(keeping: name) }
+        if case .icon(let style) = want { AppIcon.use(style) }
+        if want == .nightReminder { turnOnNightReminder = true }
+        self.want = nil
     }
 
     func listenForPurchases() async {
@@ -324,6 +416,7 @@ final class AppModel {
 
     func becameActive() async {
         otherBibleUntil = store.otherBibleUntil
+        showsWordsUntil = store.showsWordsUntil
         await purchasesChanged()
         await checkReminderPermission()
         applyEverywhere()

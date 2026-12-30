@@ -58,5 +58,6 @@ LIBRARY.write_text(json.dumps(library, ensure_ascii=False, indent=0), encoding="
 waiting.remove(new)
 WAITING.write_text(json.dumps(waiting, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print(f'{new["topic"]} ({len(new["order"])} verses) and {new["style"]} are in the app. Still waiting: {len(waiting)}.')
+print("Now give the style its icon: add its colors to Tools/make_icons.py and run it. A test fails without it.")
 if len(waiting) < 2:
     print("Make more before this update goes out: at least 2 months must always be ready.")

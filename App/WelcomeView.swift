@@ -12,9 +12,8 @@ struct WelcomeView: View {
     var body: some View {
         // A plain switch, not a page that slides in: on iOS 27 the slide could keep the iPhone busy for minutes (Dec 30, 2026).
         ZStack {
-            if showsSteps { steps.transition(.opacity) } else { welcome.transition(.opacity) }
+            if showsSteps { steps } else { welcome }
         }
-        .animation(.easeInOut(duration: 0.25), value: showsSteps)
         .preferredColorScheme(showsSteps ? .light : .dark)
     }
 

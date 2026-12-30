@@ -19,7 +19,14 @@ targets:
   VerseArchway:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    sources:
+      - path: App
+        excludes: [BibleText]
+      - Shared
+      # Copied as a folder, because both Bibles have files of the same names.
+      - path: App/BibleText
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: ArchwayCore
       - target: VerseArchwayWidgets
@@ -28,6 +35,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.versearchway.ios
         PRODUCT_NAME: VerseArchway
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
     info:
       path: App/Info.plist
       properties:
@@ -38,7 +46,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         # Without this, Save Image in the share sheet closes the app.
-        NSPhotoLibraryAddUsageDescription: Saves the verse picture you share, such as one of Psalm 23, to your photos. The app never looks at your photos.
+        NSPhotoLibraryAddUsageDescription: Saves the verse picture you share, such as one of Psalm 23, to your photos. The app never looks through your photos.
         UIAppFonts: &fonts
           - Newsreader-Medium.ttf
           - Newsreader-SemiBold.ttf

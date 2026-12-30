@@ -7,6 +7,8 @@ struct PlusView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.purchase) private var purchase
+    /// Something that can be shown comes on the user's own verse first, then the prices.
+    @State private var showsPrices = false
     @State private var choseYearly = false
     @State private var isBuying = false
     @State private var alert: Message?
@@ -18,25 +20,13 @@ struct PlusView: View {
 
     var body: some View {
         NavigationStack {
-            GeometryReader { g in
-                // On an iPhone SE the doors shrink, so the renewal terms show without scrolling.
-                let short = g.size.height < 700 && g.size.width <= 600
-                ScrollView {
-                    VStack(spacing: short ? 10 : 16) {
-                        HStack(alignment: .top) {
-                            Text("A verse for what you face").font(.verse(short ? 28 : 36, relativeTo: .largeTitle)).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, alignment: .leading).clearOfWindowButtons().accessibilityAddTraits(.isHeader)
-                            RoundButton(symbol: "xmark", label: "Close") { dismiss() }
-                        }
-                        doors(height: g.size.width > 600 ? 190 : short ? 46 : min(110, max(70, g.size.height * 0.13)), spacing: short ? 10 : 16)
-                        Spacer(minLength: 0)
-                        buying
-                    }
-                    .padding(.horizontal, 24).padding(.top, g.safeAreaInsets.top < 10 ? 18 : 6)
-                    .frame(maxWidth: 620, minHeight: g.size.height)
-                    .frame(maxWidth: .infinity)
+            ZStack {
+                if let want = model.want, want != .nightReminder, !showsPrices {
+                    PreviewPage(want: want, showsPrices: $showsPrices)
+                        .overlay(alignment: .topTrailing) { RoundButton(symbol: "xmark", label: "Close") { dismiss() }.padding(.horizontal, 24).padding(.top, 10) }
+                } else {
+                    prices
                 }
-                .scrollBounceBehavior(.basedOnSize)
             }
             .background(Color(hex: 0x120A4D).ignoresSafeArea())
             .overlay(alignment: .top) { UnderClock(color: Color(hex: 0x120A4D)) }
@@ -54,6 +44,29 @@ struct PlusView: View {
             case .nothingFound:
                 Alert(title: Text("No purchase found"), message: Text("There is no active Plus on this Apple Account."))
             }
+        }
+    }
+
+    private var prices: some View {
+        GeometryReader { g in
+            // On an iPhone SE the doors shrink, so the renewal terms show without scrolling.
+            let short = g.size.height < 700 && g.size.width <= 600
+            ScrollView {
+                VStack(spacing: short ? 10 : 16) {
+                    HStack(alignment: .top) {
+                        Text("A verse for what you face").font(.verse(short ? 28 : 36, relativeTo: .largeTitle)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, alignment: .leading).clearOfWindowButtons().accessibilityAddTraits(.isHeader)
+                        RoundButton(symbol: "xmark", label: "Close") { dismiss() }
+                    }
+                    doors(height: g.size.width > 600 ? 190 : short ? 46 : min(110, max(70, g.size.height * 0.13)), spacing: short ? 10 : 16)
+                    Spacer(minLength: 0)
+                    buying
+                }
+                .padding(.horizontal, 24).padding(.top, g.safeAreaInsets.top < 10 ? 18 : 6)
+                .frame(maxWidth: 620, minHeight: g.size.height)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 
@@ -77,7 +90,7 @@ struct PlusView: View {
         VStack(spacing: 12) {
             VStack(spacing: 5) {
                 Text("Verse Archway Plus").font(.ui(18, .bold)).foregroundStyle(Look.gold).multilineTextAlignment(.center)
-                Text("\(topics) topics, a new verse every 3 hours, \(styles)\u{00A0}styles and a daily reminder")
+                Text("A widget that follows your day, all \(topics) topics and \(styles)\u{00A0}styles, a new verse every 3 hours, your own photo and learning by heart")
                     .font(.ui(16.5, .semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
             }
             Text("1 new topic and 1 new style in each monthly update")
@@ -190,8 +203,8 @@ struct EndedView: View {
         VStack(spacing: 12) {
             Text("Plus has ended").font(.verse(28, bold: true, relativeTo: .title)).foregroundStyle(Look.ink).multilineTextAlignment(.center)
             Text(model.paymentFailed
-                ? "Apple could not take your payment. Your topic, style and reminder time are saved."
-                : "You’re back on the free daily verse. Your topic, style and reminder time are saved.")
+                ? "Apple could not take your payment. Everything you chose is saved."
+                : "You’re back on the free daily verse. Everything you chose is saved.")
                 .font(.ui(17)).foregroundStyle(Look.quiet).multilineTextAlignment(.center)
             Button("OK") { dismiss() }.buttonStyle(MainButton()).padding(.top, 8)
             if model.paymentFailed {

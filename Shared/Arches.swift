@@ -30,6 +30,10 @@ struct Arches: View {
     let opening: CGFloat
     /// `nil` centers the door.
     var centerX: CGFloat?
+    /// The user's own photo in place of the plain wall. The door with the words stays as it is, so they can always be read.
+    var photo: UIImage?
+    /// True where white words stand on the wall itself.
+    var wordsOnWall = false
 
     var body: some View {
         let c = ArchColors.of(style)
@@ -37,6 +41,11 @@ struct Arches: View {
             let x = centerX ?? g.size.width / 2
             ZStack {
                 c.walls[0]
+                if let photo {
+                    Image(uiImage: photo).resizable().scaledToFill().frame(width: g.size.width, height: g.size.height).clipped()
+                    LinearGradient(colors: wordsOnWall ? [c.walls[0].opacity(0.86), c.walls[0].opacity(0.72), c.walls[0].opacity(0.1)] : [c.walls[0].opacity(0.5), c.walls[0].opacity(0.05)],
+                                   startPoint: wordsOnWall ? .leading : .top, endPoint: wordsOnWall ? .trailing : .bottom)
+                }
                 ForEach(0..<3, id: \.self) { i in
                     Arch(width: opening + 2 * step * CGFloat(3 - i), top: top + step * CGFloat(i), centerX: x)
                         .fill(c.walls[i + 1].shadow(.inner(color: Color(hex: 0x12053A).opacity(0.5), radius: step * 0.55, x: step * 0.22, y: step * 0.5)))

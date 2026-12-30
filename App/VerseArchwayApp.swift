@@ -27,7 +27,7 @@ struct VerseArchwayApp: App {
                 .task { await model.listenForPurchases() }
                 .onChange(of: phase, initial: true) { _, new in
                     if new == .active { Task { await model.becameActive() } }
-                    if new == .background { model.startNewVisit() }
+                    if new == .background { model.startNewVisit(); model.speaker.stop() }
                 }
         }
     }
@@ -43,5 +43,6 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $model.showsPlus, onDismiss: model.plusPageClosed) { PlusView() }
         .sheet(isPresented: $model.showsEnded) { EndedView() }
+        .sheet(item: $model.wallpaper) { WallpaperView(verse: $0) }
     }
 }

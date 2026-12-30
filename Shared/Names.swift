@@ -59,3 +59,14 @@ extension ArchStyle {
         }
     }
 }
+
+extension DayPart {
+    var name: String {
+        switch self {
+        case .morning: String(localized: "Morning")
+        case .midday: String(localized: "Midday")
+        case .evening: String(localized: "Evening")
+        case .night: String(localized: "Night", comment: "Part of a day")
+        }
+    }
+}

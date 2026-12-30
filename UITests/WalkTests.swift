@@ -35,7 +35,18 @@ class AppCase: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
+    /// What was tapped shows on the user's own verse first. The prices are one page further.
+    func toPrices() {
+        let go = app.buttons["Get it with Plus"]
+        for _ in 0..<40 {
+            if app.buttons["Restore"].exists { return }
+            if go.exists { go.tap(); return }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+    }
+
     func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        if name.hasPrefix("Subscribe for") || name.hasPrefix("$") { toPrices() }
         let b = button(name)
         XCTAssertTrue(b.waitForExistence(timeout: 8), "No button: \(name)", file: file, line: line)
         guard b.exists else { return }
@@ -146,8 +157,8 @@ class AppCase: XCTestCase {
     }
 
     /// Turns the reminder on. The page explains the iPhone's question first, if it was never asked.
-    func turnReminderOn() {
-        app.switches.firstMatch.switches.firstMatch.tap()
+    func turnReminderOn(night: Bool = false) {
+        app.switches.matching(NSPredicate(format: "label CONTAINS %@", night ? "again at night" : "Remind me daily")).firstMatch.switches.firstMatch.tap()
         let go = app.buttons["Continue"]
         if go.waitForExistence(timeout: 6) { shot("16-reminder-explained"); go.tap() }
     }
@@ -193,7 +204,7 @@ final class WalkTests: AppCase {
     func testBuyingPlus() throws {
         start("-reset", "-skipWelcome")
         tap("Topics"); shot("11-topics-free")
-        tap("Peace"); shot("12-plus")
+        tap("Peace"); XCTAssertTrue(app.buttons["Get it with Plus"].waitForExistence(timeout: 8)); shot("11b-preview-topic"); toPrices(); shot("12-plus")
         XCTAssertTrue(app.buttons["Restore"].isHittable, "Terms and restore show without scrolling")
         tap("$19.99"); shot("12b-plus-yearly"); tap("$4.99")
         button("Subscribe for").doubleTap()
@@ -220,8 +231,8 @@ final class WalkTests: AppCase {
         // The app is closed at that moment, or it would say so at once and not again when it opens.
         app.terminate(); try endPlan()
         start(); XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 15)); tap("OK"); shot("19-plan-ended")
-        checkFreeRows(); checkLook("Cobalt", "Today after the plan ended")
-        tap("Reminder"); XCTAssertEqual(app.switches.firstMatch.value as? String, "0"); XCTAssertEqual(app.pickerWheels.count, 0)
+        checkFreeRows(reminder: false); checkLook("Cobalt", "Today after the plan ended")
+        XCTAssertTrue(button("Reminder").label.contains("8:45"), "The daily reminder is free and goes on: \(button("Reminder").label)")
     }
 
     /// The usual way a plan ends: the app waits in the background, the paid month runs out, and the user comes back.
@@ -249,8 +260,8 @@ final class WalkTests: AppCase {
         XCTAssertLessThan(end(), .now, "The month is over")
         app.activate()
         XCTAssertTrue(app.staticTexts["Plus has ended"].waitForExistence(timeout: 10)); shot("26-back-after-the-end"); tap("OK")
-        checkFreeRows(); XCTAssertEqual(verseOnToday, daily); checkLook("Cobalt", "Today after coming back")
-        tap("Reminder"); XCTAssertEqual(app.switches.firstMatch.value as? String, "0"); back()
+        checkFreeRows(reminder: false); XCTAssertEqual(verseOnToday, daily); checkLook("Cobalt", "Today after coming back")
+        XCTAssertTrue(button("Reminder").label.contains("7:00"), button("Reminder").label)
         leave(); Thread.sleep(forTimeInterval: 2); app.activate()
         XCTAssertFalse(app.staticTexts["Plus has ended"].waitForExistence(timeout: 5), "Says so only once")
     }
@@ -381,10 +392,10 @@ final class WalkTests: AppCase {
             func check(_ what: String, _ found: Bool, _ expected: Bool, line: UInt = #line) { XCTAssertEqual(found, expected, "\(who): \(what)", line: line) }
             func isLocked(_ name: String) -> Bool { (button(name).value as? String)?.contains("Part of Plus") == true }
             XCTAssertTrue(button("Reminder").waitForExistence(timeout: 8))
-            check("lock on Reminder", button("Reminder").label.contains("Part of Plus"), !has)
+            check("lock on Reminder", button("Reminder").label.contains("Part of Plus"), false)
 
             tap("Topics"); XCTAssertTrue(button("Peace").waitForExistence(timeout: 8))
-            for topic in ["Peace", "Hope"] { check("lock on \(topic)", isLocked(topic), !has) }
+            for topic in ["Peace", "Hope", "Follow your day"] { check("lock on \(topic)", isLocked(topic), !has) }
             check("Peace picked", button("Peace").isSelected, picked); check("Daily verse picked", button("Daily verse").isSelected, !picked); check("lock on Daily verse", isLocked("Daily verse"), false)
             let often = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Every 3 hours")).firstMatch
             check("New verse every 3 hours", often.exists, picked)
@@ -395,11 +406,13 @@ final class WalkTests: AppCase {
             back()
 
             tap("Styles"); XCTAssertTrue(button("Rose").waitForExistence(timeout: 8))
-            for style in ["Coral", "Olive", "Night", "Rose", "Gold"] { check("lock on \(style)", isLocked(style), !has) }
+            for style in ["Coral", "Olive", "Night", "Rose", "Gold", "Your own photo"] { check("lock on \(style)", isLocked(style), !has) }
             check("lock on Cobalt", isLocked("Cobalt"), false); check("Rose picked", button("Rose").isSelected, picked); check("Cobalt picked", button("Cobalt").isSelected, !picked); back()
 
             tap("Reminder"); XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 8))
-            check("lock on the reminder switch", app.switches.firstMatch.label.contains("Part of Plus"), !has); back()
+            check("lock on the daily reminder", app.switches.firstMatch.label.contains("Part of Plus"), false)
+            let night = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "again at night")).firstMatch
+            check("lock on the night reminder", night.label.contains("Part of Plus"), !has); back()
 
             tap("Settings"); XCTAssertTrue(button("Restore purchase").waitForExistence(timeout: 8))
             check("Get Plus", button("Get Plus").exists, !has); check("Manage subscription", button("Manage subscription").exists, has)
@@ -427,7 +440,7 @@ final class WalkTests: AppCase {
         continueAfterFailure = false
         // Only the price page has a button with exactly this name.
         func free(_ what: String, line: UInt = #line) {
-            XCTAssertFalse(app.buttons["Restore"].waitForExistence(timeout: 1.5), "\(what) opened the price page", line: line)
+            XCTAssertFalse(app.buttons["Restore"].waitForExistence(timeout: 1.5) || app.buttons["Get it with Plus"].exists, "\(what) opened the price page", line: line)
         }
         func sends(_ name: String, line: UInt = #line) {
             XCTAssertTrue(button(name).waitForExistence(timeout: 10), "\(name) is missing", line: line)
@@ -480,10 +493,74 @@ final class WalkTests: AppCase {
         checkFreeRows()
         let plus = button("Subscribe for")
         tap("Topics"); XCTAssertTrue(button("Daily verse").isSelected); XCTAssertFalse(button("Peace").isSelected)
-        for name in ["Peace", "New verse"] { tap(name); XCTAssertTrue(plus.waitForExistence(timeout: 10), name); tap("Close") }
+        for name in ["Peace", "New verse"] { tap(name); toPrices(); XCTAssertTrue(plus.waitForExistence(timeout: 10), name); tap("Close") }
         back(); tap("Styles"); XCTAssertTrue(button("Cobalt").isSelected); XCTAssertFalse(button("Rose").isSelected)
-        tap("Rose"); XCTAssertTrue(plus.waitForExistence(timeout: 10), "Rose"); tap("Close")
-        back(); tap("Reminder"); app.switches.firstMatch.switches.firstMatch.tap(); XCTAssertTrue(plus.waitForExistence(timeout: 10), "Reminder"); tap("Close")
+        tap("Rose"); toPrices(); XCTAssertTrue(plus.waitForExistence(timeout: 10), "Rose"); tap("Close")
+        back(); tap("Reminder"); turnReminderOn(night: true); XCTAssertTrue(plus.waitForExistence(timeout: 10), "Second reminder"); tap("Close")
+    }
+
+    /// The new pages, as someone free sees and uses them.
+    func testReadingSearchingAndWallpaper() {
+        start("-reset", "-skipWelcome")
+        tap("Read the Bible"); XCTAssertTrue(button("Genesis").waitForExistence(timeout: 8)); shot("80-books")
+        tap("Psalms"); shot("81-chapters"); tap("Chapter 23")
+        func words(_ text: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
+        XCTAssertTrue(words("green pastures").waitForExistence(timeout: 8)); shot("82-psalm-23")
+        XCTAssertTrue(words("leadeth").exists); tap("Today’s English"); XCTAssertTrue(words("leads").waitForExistence(timeout: 5)); shot("82b-psalm-23-web")
+        tap("Next chapter"); XCTAssertTrue(app.navigationBars["Psalm 24"].waitForExistence(timeout: 5)); back(); back()
+        let field = app.textFields.firstMatch
+        field.tap(); field.typeText("still waters")
+        XCTAssertTrue(words("Psalm 23:2").waitForExistence(timeout: 15)); shot("83-search")
+        tap("Clear"); field.tap(); field.typeText("John 3:16"); XCTAssertTrue(button("John 3:16").waitForExistence(timeout: 8)); tap("John 3:16")
+        XCTAssertTrue(words("only begotten Son").waitForExistence(timeout: 8)); Thread.sleep(forTimeInterval: 1); shot("84-john-3-16")
+        XCTAssertTrue(words("only begotten Son").isHittable, "The verse is on the screen")
+        start(); XCTAssertTrue(button("Read the Bible").waitForExistence(timeout: 8)); XCTAssertTrue(button("Read the Bible").label.contains("John 3"), button("Read the Bible").label)
+
+        tap("More for this verse"); shot("85-more"); tap("Read the whole chapter"); XCTAssertTrue(app.navigationBars["Luke 2"].waitForExistence(timeout: 8)); shot("85b-luke-2"); back()
+        tap("More for this verse"); tap("Read aloud"); Thread.sleep(forTimeInterval: 2); tap("More for this verse"); XCTAssertTrue(button("Stop reading").waitForExistence(timeout: 20)); tap("Stop reading")
+        tap("More for this verse"); tap("Make a wallpaper"); XCTAssertTrue(button("Save wallpaper").waitForExistence(timeout: 15)); shot("86-wallpaper"); tap("Save wallpaper")
+        Thread.sleep(forTimeInterval: 3); XCTAssertFalse(button("Save wallpaper").isHittable, "The iPhone's list of apps did not open"); shot("86b-save")
+        XCTAssertFalse(app.buttons["Restore"].exists, "All of this is free")
+    }
+
+    /// The free reminder, from someone who never paid.
+    func testTheDailyReminderIsFree() {
+        start("-reset", "-skipWelcome"); tap("Reminder"); turnReminderOn(); _ = answerPermission("Allow")
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 8)); shot("87-free-reminder"); XCTAssertFalse(app.buttons["Restore"].exists)
+        back(); XCTAssertTrue(button("Reminder").label.contains("7:00"), button("Reminder").label)
+    }
+
+    /// Each paid thing on the user's own verse, then the price.
+    func testPreviews() {
+        start("-reset", "-skipWelcome")
+        let try_ = app.buttons["Get it with Plus"]
+        func preview(_ name: String) { XCTAssertTrue(try_.waitForExistence(timeout: 10), name); shot("88-preview-\(name)"); XCTAssertFalse(app.buttons["Restore"].exists); tap("Close"); XCTAssertTrue(try_.waitForNonExistence(timeout: 8)) }
+        tap("More for this verse"); tap("Keep on the widget"); preview("keep")
+        tap("More for this verse"); tap("Learn by heart"); preview("learn")
+        tap("Topics"); tap("Follow your day"); preview("day"); tap("Grief"); preview("topic"); back()
+        tap("Styles"); tap("Rose"); preview("style"); back()
+        tap("Settings"); tap("App icon"); shot("89-icons-free"); tap("Gold"); preview("icon"); back(); back()
+        tap("Topics"); tap("Follow your day"); tap("Subscribe for")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: payingTakes)); XCTAssertTrue(app.buttons["Follow your day"].isSelected); shot("90-day-on")
+        tap("Choose the topics"); shot("91-day"); tap("Morning"); tap("Love"); XCTAssertTrue(button("Morning").label.contains("Love") || app.staticTexts["Love"].waitForExistence(timeout: 5)); shot("91b-day-love")
+    }
+
+    func testWithPlusTheNewThingsWork() {
+        for (hour, style) in [("08", "Gold"), ("13", "Olive"), ("18", "Coral"), ("23", "Night")] {
+            app.terminate(); app.launchArguments = ["-reset", "-skipWelcome", "-plus", "yearly", "-followsDay", "-date", "2026-12-24 \(hour):10"]; app.launch()
+            XCTAssertTrue(button("Topics").waitForExistence(timeout: 8)); checkLook(style, "Today at \(hour)"); shot("92-day-\(hour)")
+            XCTAssertTrue(button("Topics").label.contains("Your day"), button("Topics").label)
+        }
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-kept", "PSA_23:1", "-learningDays", "4")
+        XCTAssertTrue(button("Show the words").waitForExistence(timeout: 8)); shot("93-learning"); XCTAssertTrue(verseOnToday.contains("blank"), verseOnToday)
+        tap("Show the words"); XCTAssertTrue(button("Hide the words").waitForExistence(timeout: 5)); XCTAssertTrue(verseOnToday.contains("shepherd"), verseOnToday)
+        tap("Topics"); shot("93b-topics-learning"); tap("By heart"); XCTAssertTrue(button("Daily verse").isSelected); back()
+        start("-reset", "-skipWelcome", "-plus", "yearly", "-ownPhoto", "-style", "Rose"); XCTAssertTrue(button("Styles").waitForExistence(timeout: 8)); shot("94-photo")
+        XCTAssertTrue(button("Styles").label.contains("Your photo")); tap("Styles"); shot("94b-photo-styles"); tap("Remove the photo"); back(); checkLook("Rose", "Today without the photo")
+        tap("Settings"); tap("App icon"); tap("Rose"); Thread.sleep(forTimeInterval: 3); shot("95-icon-changed")
+        let ok = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["OK"]; if ok.waitForExistence(timeout: 5) { ok.tap() }
+        XCTAssertTrue(button("Rose").isSelected); tap("Cobalt"); if ok.waitForExistence(timeout: 5) { ok.tap() }
+        back(); back(); tap("Reminder"); turnReminderOn(night: true); shot("96-night-reminder")
     }
 
     /// On every page with buttons that stay in place, at the usual and at the largest letters.
@@ -510,6 +587,6 @@ final class WalkTests: AppCase {
         app.swipeUp(); app.swipeUp()
         XCTAssertLessThan(button("Forgiveness").frame.maxY, button("See Plus").frame.minY, "The last topic scrolls clear of the button")
         shot("33b-large-text-topics-end")
-        app.swipeDown(); app.swipeDown(); tap("Peace"); shot("34-large-text-plus")
+        app.swipeDown(); app.swipeDown(); tap("Peace"); shot("34a-large-text-preview"); toPrices(); shot("34-large-text-plus")
     }
 }

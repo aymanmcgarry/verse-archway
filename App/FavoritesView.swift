@@ -41,6 +41,7 @@ struct FavoritesView: View {
                             }
                             .buttonStyle(.plain).accessibilityLabel("Share \(verse.ref)")
                             HeartButton(verse: verse, color: Look.accent)
+                            VerseMenu(content: model.content(of: verse), color: Look.accent)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

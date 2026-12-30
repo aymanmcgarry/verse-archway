@@ -29,19 +29,22 @@ final class PlanTests: StoreCase {
 
     func testEachPlanOpensWhatWasTapped() async throws {
         for plan in Self.plans {
-            for want in [Want.topic(.peace), .style(.rose), .reminder] {
+            for want in [Want.topic(.peace), .style(.rose), .day, .keep(VerseLibrary.shared.all[3]), .photo("p"), .nightReminder] {
                 let model = try await newPerson(), before = model.choices
                 model.openPlus(for: want); XCTAssertTrue(model.showsPlus)
-                model.grantWant(); XCTAssertEqual(model.choices, before, "Nothing without Plus"); XCTAssertFalse(model.turnOnReminder)
+                model.grantWant(); XCTAssertEqual(model.choices, before, "Nothing without Plus"); XCTAssertFalse(model.turnOnNightReminder)
                 _ = await model.buy(try product(plan.id, model))
                 var expected = before
                 if case .topic(let topic) = want { expected.topic = topic }
-                if case .style(let style) = want { expected.style = style }
+                if case .style(let style) = want { expected.style = style; expected.dayLight = false }
+                if want == .day { expected.followsDay = true }
+                if case .keep(let verse) = want { expected.keptVerse = verse.id }
+                if case .photo(let name) = want { expected.photo = name }
                 XCTAssertEqual(model.choices, expected, "\(plan.id) \(want)"); XCTAssertEqual(model.inForce, expected)
-                XCTAssertEqual(model.turnOnReminder, want == .reminder)
-                model.choices.topic = .hope; model.choices.style = .gold; model.turnOnReminder = false
+                XCTAssertEqual(model.turnOnNightReminder, want == .nightReminder)
+                model.choices.topic = .hope; model.choices.style = .gold; model.turnOnNightReminder = false
                 model.grantWant()
-                XCTAssertEqual(model.choices.topic, .hope, "Granted once"); XCTAssertEqual(model.choices.style, .gold); XCTAssertFalse(model.turnOnReminder)
+                XCTAssertEqual(model.choices.topic, .hope, "Granted once"); XCTAssertEqual(model.choices.style, .gold); XCTAssertFalse(model.turnOnNightReminder)
             }
         }
     }

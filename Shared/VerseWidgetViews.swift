@@ -3,18 +3,9 @@ import ArchwayCore
 import SwiftUI
 import WidgetKit
 
-struct VerseContent: Equatable {
-    let verse: Verse
-    let bible: Bible
-    let style: ArchStyle
-
-    var full: String { verse.text(bible) }
-    var short: String { verse.short(bible) }
-}
-
 /// A tap on the verse in a Home Screen widget. Runs without opening the app.
 struct SwapBibleIntent: AppIntent {
-    static let title: LocalizedStringResource = "Read this verse in the other Bible"
+    static let title: LocalizedStringResource = "Read this verse in the other Bible, or show its hidden words"
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
@@ -24,19 +15,20 @@ struct SwapBibleIntent: AppIntent {
         return .result()
     }
 
-    static func swap(at date: Date) async { AppGroup.store.swapBible(at: date, plus: await PlusProduct.currentState()) }
+    static func swap(at date: Date) async { AppGroup.store.tapVerse(at: date, plus: await PlusProduct.currentState()) }
 }
 
 /// Makes the verse in a real widget a button. In pictures of widgets it stays plain.
 struct Tappable<Words: View>: View {
     let on: Bool
+    var isLearning = false
     @ViewBuilder let words: Words
 
     var body: some View {
         if on {
             Button(intent: SwapBibleIntent()) { words.contentShape(.rect) }
                 .buttonStyle(.plain)
-                .accessibilityHint("Shows this verse in the other Bible")
+                .accessibilityHint(isLearning ? "Shows or hides the words" : "Shows this verse in the other Bible")
         } else {
             words
         }
@@ -55,7 +47,7 @@ struct Reference: View {
                 HStack(spacing: 5) {
                     ref
                     mark
-                    Text(content.bible.other.tapName).font(.ui(size - 1, .medium)).lineLimit(1)
+                    Text(content.tapName).font(.ui(size - 1, .medium)).lineLimit(1)
                 }
                 HStack(spacing: 5) { ref; mark }
                 HStack(spacing: 5) { ref.minimumScaleFactor(0.75); mark }
@@ -66,7 +58,16 @@ struct Reference: View {
     }
 
     private var ref: some View { Text(content.verse.ref).font(.ui(size, .semibold)).lineLimit(1) }
-    private var mark: some View { Image(systemName: "arrow.left.arrow.right").font(.system(size: size - 3, weight: .bold)).accessibilityHidden(true) }
+    private var mark: some View { Image(systemName: content.tapSymbol).font(.system(size: size - 3, weight: .bold)).accessibilityHidden(true) }
+}
+
+extension VerseContent {
+    /// What a tap on the verse shows.
+    var tapName: String {
+        guard isLearning else { return bible.other.tapName }
+        return hiding > 0 ? String(localized: "Show the words") : String(localized: "Hide the words")
+    }
+    var tapSymbol: String { isLearning ? (hiding > 0 ? "eye" : "eye.slash") : "arrow.left.arrow.right" }
 }
 
 /// Text left, door right.
@@ -81,11 +82,12 @@ struct MediumVerse: View {
             let h = g.size.height
             ZStack(alignment: .leading) {
                 if fullColor {
-                    Arches(style: content.style, top: h * 0.1, step: h * 0.07, opening: h * 0.39, centerX: g.size.width * 0.762)
+                    Arches(style: content.style, top: h * 0.1, step: h * 0.07, opening: h * 0.39, centerX: g.size.width * 0.762, photo: OwnPhoto.image(content.photo, .widget), wordsOnWall: true)
                 }
-                Tappable(on: tappable) {
+                Tappable(on: tappable, isLearning: content.isLearning) {
+                    let long = content.full.count > 95
                     VStack(alignment: .leading, spacing: 7) {
-                        Text(content.full.count <= 95 ? content.full : content.short)
+                        Text(long ? content.short : content.full).accessibilityLabel(long ? content.spokenShort : content.spokenFull)
                             .font(.verse(20)).lineSpacing(-1).minimumScaleFactor(0.55)
                         Reference(content: content, size: 13, tappable: tappable).widgetAccentable()
                     }
@@ -110,6 +112,8 @@ struct VerseInDoor: View {
     let sizes: ClosedRange<CGFloat>
     var bold = false
     let ink: Color
+    /// What VoiceOver says, if not the text.
+    var spoken: String?
 
     static func fit(_ text: String, opening: CGFloat, height: CGFloat, margin: CGFloat, sizes: ClosedRange<CGFloat>, bold: Bool) -> DoorText {
         let font = UIFont(name: bold ? "Newsreader-SemiBold" : "Newsreader-Medium", size: 100) ?? .systemFont(ofSize: 100)
@@ -130,7 +134,7 @@ struct VerseInDoor: View {
         .frame(width: opening - margin)
         .padding(.top, t.top)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
+        .accessibilityLabel(spoken ?? text)
     }
 }
 
@@ -163,10 +167,10 @@ struct DoorVerse: View {
             if fullColor {
                 let p = Plan(g.size, large: large)
                 ZStack(alignment: .top) {
-                    Arches(style: content.style, top: p.top, step: p.step, opening: p.opening)
-                    Tappable(on: tappable) {
+                    Arches(style: content.style, top: p.top, step: p.step, opening: p.opening, photo: OwnPhoto.image(content.photo, .widget))
+                    Tappable(on: tappable, isLearning: content.isLearning) {
                         VStack(spacing: large ? 8 : 3) {
-                            VerseInDoor(text: large ? content.full : content.short, opening: p.opening, height: p.text, margin: p.margin, sizes: p.sizes, bold: !large, ink: c.ink)
+                            VerseInDoor(text: large ? content.full : content.short, opening: p.opening, height: p.text, margin: p.margin, sizes: p.sizes, bold: !large, ink: c.ink, spoken: large ? content.spokenFull : content.spokenShort)
                             Reference(content: content, size: large ? 14 : 11.5, tappable: tappable)
                                 .foregroundStyle(c.accent).frame(width: p.opening - 2 * p.margin)
                         }
@@ -174,9 +178,9 @@ struct DoorVerse: View {
                     .padding(.top, p.apex)
                 }
             } else {
-                Tappable(on: tappable) {
+                Tappable(on: tappable, isLearning: content.isLearning) {
                     VStack(spacing: large ? 12 : 5) {
-                        Text(large ? content.full : content.short).font(.verse(large ? 23 : 17, bold: !large)).minimumScaleFactor(0.5)
+                        Text(large ? content.full : content.short).accessibilityLabel(large ? content.spokenFull : content.spokenShort).font(.verse(large ? 23 : 17, bold: !large)).minimumScaleFactor(0.5)
                         Reference(content: content, size: large ? 14 : 11.5, tappable: tappable).widgetAccentable()
                     }
                 }
@@ -195,7 +199,7 @@ struct LockVerse: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(content.short).font(.verse(15, bold: true)).lineSpacing(-2).minimumScaleFactor(0.65)
+            Text(content.short).accessibilityLabel(content.spokenShort).font(.verse(15, bold: true)).lineSpacing(-2).minimumScaleFactor(0.65)
             Text(content.verse.ref).font(.ui(12, .semibold)).lineLimit(1).widgetAccentable()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

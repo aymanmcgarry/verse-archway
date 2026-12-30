@@ -20,7 +20,7 @@ final class HabitTests: AppCase {
 
     func testGermanClockAndPrices() {
         start("-reset", "-skipWelcome", "-AppleLocale", "de_DE")
-        tap("Topics"); tap("Peace")
+        tap("Topics"); tap("Peace"); toPrices()
         XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 10)); shot("40-german-plus")
         start("-reset", "-skipWelcome", "-plus", "yearly", "-AppleLocale", "de_DE")
         tap("Reminder"); turnReminderOn(); _ = answerPermission("Allow")
@@ -33,10 +33,11 @@ final class HabitTests: AppCase {
         func open(_ args: [String]) { app.terminate(); app.launchArguments = args + huge + ["-date", "2028-06-17 09:41"]; app.launch() }
         open(["-reset"]); shot("50-huge-welcome"); tap("Continue"); shot("51-huge-steps"); tap("Skip for now"); shot("52-huge-today")
         tap("Share"); shot("53-huge-share"); tap("Close")
-        tap("Settings"); shot("54-huge-settings"); back()
+        tap("Settings"); shot("54-huge-settings"); tap("App icon"); shot("54b-huge-icons"); back(); back()
+        tap("Read the Bible"); shot("54c-huge-books"); tap("Jude"); shot("54d-huge-chapter"); back(); back()
         tap("Styles"); shot("55-huge-styles"); back()
         tap("Reminder"); shot("56-huge-reminder"); back()
-        tap("Topics"); shot("57-huge-topics"); tap("Forgiveness"); shot("58-huge-plus")
+        tap("Topics"); shot("57-huge-topics"); tap("Forgiveness"); shot("57b-huge-preview"); XCTAssertTrue(button("Get it with Plus").isHittable); toPrices(); shot("58-huge-plus")
         app.swipeUp(); shot("59-huge-plus-end")
         for _ in 0..<4 where !button("Restore").isHittable { app.swipeUp() }
         XCTAssertTrue(button("Restore").isHittable, "The end of the page can be reached"); shot("59a-huge-plus-links")
@@ -57,7 +58,7 @@ final class HabitTests: AppCase {
     func testEveryTextCanBeTranslated() {
         start("-reset", "-skipWelcome", "-NSDoubleLocalizedStrings", "YES"); shot("65-double-today")
         tap("Topics Topics"); XCTAssertTrue(button("Peace Peace").waitForExistence(timeout: 8)); shot("66-double-topics")
-        tap("Peace Peace"); XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 10)); shot("67-double-plus")
+        tap("Peace Peace"); shot("66b-double-preview"); tap("Get it with Plus"); XCTAssertTrue(button("Subscribe for").waitForExistence(timeout: 10)); shot("67-double-plus")
         tap("Close Close"); back()
         tap("Styles Styles"); shot("68-double-styles"); back()
         tap("Settings Settings"); XCTAssertTrue(button("Send feedback Send feedback").exists); shot("69-double-settings")
@@ -98,7 +99,7 @@ final class RefusalTests: AppCase {
         }
         (allow.switches.firstMatch.exists ? allow.switches.firstMatch : allow).tap()
         app.activate()
-        XCTAssertTrue(app.staticTexts["One notification a day with the verse in it. Nothing else, ever."].waitForExistence(timeout: 8), "Works without asking again")
+        XCTAssertTrue(app.staticTexts["Only the verse at the times you pick. Nothing else, ever."].waitForExistence(timeout: 8), "Works without asking again")
         shot("18d-allowed-again")
     }
 }

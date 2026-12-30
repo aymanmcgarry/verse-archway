@@ -12,8 +12,7 @@ struct VerseProvider: TimelineProvider {
     var store = AppGroup.store
 
     private func entry(at date: Date, _ choices: Choices) -> VerseEntry {
-        VerseEntry(date: date, content: VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: choices),
-                                                     bible: choices.bible(at: date, otherUntil: store.otherBibleUntil), style: choices.style(at: date)))
+        VerseEntry(date: date, content: VerseContent(at: date, choices: choices, otherUntil: store.otherBibleUntil, wordsUntil: store.showsWordsUntil))
     }
 
     func placeholder(in context: Context) -> VerseEntry { entry(at: .now, Choices()) }
@@ -38,6 +37,9 @@ struct VerseProvider: TimelineProvider {
     func entries(plus: PlusState) -> [VerseEntry] {
         let choices = store.choices.inForce(plus)
         let count = choices.followsDay ? 9 : choices.topic != nil && choices.everyThreeHours ? 17 : 4
-        return VerseLibrary.shared.changes(from: .now, count: count, choices: choices).map { entry(at: $0, choices) }
+        var dates = VerseLibrary.shared.changes(from: .now, count: count, choices: choices)
+        // A minute after a tap the words hide again.
+        if let until = store.showsWordsUntil, until > dates[0], until < dates[1], choices.hiding(at: dates[0]) > 0 { dates.insert(until, at: 1) }
+        return dates.map { entry(at: $0, choices) }
     }
 }

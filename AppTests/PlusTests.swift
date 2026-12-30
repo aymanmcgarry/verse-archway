@@ -528,7 +528,7 @@ final class ModelTests: XCTestCase {
         model.reloadWidgets = { told.append((store.plus, store.choices)) }
         model.set(plus: .yearly)
         var paid = model.choices
-        paid.topic = .peace; paid.everyThreeHours = true; paid.style = .rose; paid.reminderOn = true; paid.reminderMinutes = 8 * 60 + 45
+        paid.topic = .peace; paid.everyThreeHours = true; paid.style = .rose; paid.reminderOn = true; paid.reminderMinutes = 8 * 60 + 45; paid.photo = "p"
         model.choices = paid
         let verse = model.content(at: .now).verse
         let widget = VerseProvider(store: store)
@@ -549,9 +549,9 @@ final class ModelTests: XCTestCase {
         model.swapBible(at: .now); XCTAssertEqual(told.count, 2, "A tap on the verse reaches the widgets")
         model.swapBible(at: .now)
         await model.scheduling?.value
-        XCTAssertTrue(Reminders.requests(try XCTUnwrap(planned)).isEmpty, "Reminders are part of Plus")
+        XCTAssertEqual(Reminders.requests(try XCTUnwrap(planned)).map(\.content.title), ReminderPlan.items(from: .now, choices: daily).map(\.title), "The free reminder goes on with the free verse")
         XCTAssertEqual(planned?.topic, nil); XCTAssertEqual(planned, model.inForce)
-        XCTAssertFalse(model.reminderIsOn)
+        XCTAssertTrue(model.reminderIsOn); XCTAssertNil(model.content(of: verse).photo)
         let free = nobody.content(at: .now)
         for (place, content) in [("Today", model.content(at: .now)), ("widget", widget.entries(plus: .none)[0].content)] {
             XCTAssertEqual(content.verse, free.verse, place); XCTAssertEqual(content.style, free.style, place)
@@ -566,14 +566,14 @@ final class ModelTests: XCTestCase {
         let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
         var steps: [String] = []
         model.schedule = { choices in
-            let name = choices.reminderOn ? "paid" : "free"
+            let name = choices.nightReminderOn ? "paid" : "free"
             steps.append("\(name) begins")
             // Slow, and like handing something to the iPhone it can't be broken off halfway.
             await withCheckedContinuation { done in DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { done.resume() } }
             steps.append("\(name) ends")
         }
         model.set(plus: .yearly); await model.scheduling?.value; steps = []
-        model.choices.reminderOn = true
+        model.choices.nightReminderOn = true
         for _ in 0..<100 where steps.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
         model.set(plus: .none)
         try await Task.sleep(for: .seconds(2))
@@ -661,8 +661,8 @@ final class ModelTests: XCTestCase {
                     model.schedule = { planned = $0 }
                     // Written out here, not asked from the app.
                     var must = Choices(); must.bible = bible
-                    if has { must = saved }
-                    XCTAssertEqual(model.inForce.topic, must.topic, who); XCTAssertEqual(model.inForce.style, must.style, who); XCTAssertEqual(model.reminderIsOn, has, who)
+                    if has { must = saved } else { must.reminderOn = saved.reminderOn }
+                    XCTAssertEqual(model.inForce.topic, must.topic, who); XCTAssertEqual(model.inForce.style, must.style, who); XCTAssertEqual(model.reminderIsOn, saved.reminderOn, who)
                     for hour in 0..<24 {
                         let now = Calendar.current.date(bySettingHour: hour, minute: 10, second: 0, of: day)!, at = "\(who), \(bible), \(three), \(hour):10"
                         let verse = library.verse(at: now, choices: must)
@@ -684,7 +684,7 @@ final class ModelTests: XCTestCase {
                         }
                     }
                     model.choices.everyThreeHours.toggle(); await model.scheduling?.value
-                    XCTAssertEqual(planned?.reminderOn, has, who); XCTAssertEqual(planned?.topic, must.topic, who); XCTAssertEqual(planned?.bible, bible, who)
+                    XCTAssertEqual(planned?.reminderOn, saved.reminderOn, who); XCTAssertEqual(planned?.topic, must.topic, who); XCTAssertEqual(planned?.bible, bible, who)
                 }
             }
         }
@@ -694,7 +694,7 @@ final class ModelTests: XCTestCase {
     func testWhatEndsATapOnTheVerse() {
         let changes: [(String, Bool, (AppModel) -> Void)] = [
             ("a topic", true, { $0.pick(topic: .hope) }), ("the daily verse", true, { $0.pick(topic: nil) }), ("once a day", true, { $0.choices.everyThreeHours = false }),
-            ("the other Bible", true, { $0.choices.bible = .worldEnglish }), ("a style", false, { $0.pick(style: .gold) }), ("the time", false, { $0.choices.reminderMinutes = 5 }),
+            ("the other Bible", true, { $0.choices.bible = .worldEnglish }), ("a style", false, { $0.pick(style: .gold) }), ("the day", true, { $0.pick(.day) }), ("a kept verse", true, { $0.pick(.keep(VerseLibrary.shared.all[0])) }), ("the time", false, { $0.choices.reminderMinutes = 5 }),
         ]
         for (what, ends, change) in changes {
             let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)
@@ -754,6 +754,92 @@ final class ModelTests: XCTestCase {
             XCTAssertEqual(AppModel(store: store).savedVerses.count, 40)
             XCTAssertNotNil(VersePicture(model.content(at: now)), who); XCTAssertNotNil(VersePicture(model.content(of: many[0])), who)
             XCTAssertEqual(model.favorites.text(.kingJames, name: "King James").components(separatedBy: "\n\n").count, 40)
+        }
+    }
+
+    /// Every new part of Plus: closed for someone free, open with Plus, and gone everywhere when it ends.
+    func testEveryNewPartOfPlus() throws {
+        let verse = VerseLibrary.shared.all[7], photo = try XCTUnwrap(OwnPhoto.save(Debug.photo))
+        defer { OwnPhoto.clean(keeping: nil) }
+        let morning = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: .now)!, night = Calendar.current.date(bySettingHour: 22, minute: 0, second: 0, of: .now)!
+        let free = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)).content(at: morning)
+        for want in [Want.day, .keep(verse), .learn(verse), .photo(photo), .icon(.rose), .nightReminder] {
+            let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store), before = model.choices
+            model.pick(want); XCTAssertTrue(model.showsPlus, "\(want)"); XCTAssertEqual(model.want, want); XCTAssertEqual(model.choices, before); XCTAssertEqual(model.content(at: morning), free)
+            model.showsPlus = false; model.plusPageClosed(); model.set(plus: .monthly)
+            model.pick(want); XCTAssertFalse(model.showsPlus, "\(want)"); XCTAssertNil(model.want)
+            let shown = [morning, night].map { model.content(at: $0) }
+            switch want {
+            case .day: XCTAssertEqual(shown.map(\.style), [.gold, .night]); XCTAssertNotEqual(shown[0].verse, shown[1].verse)
+            case .keep, .learn: XCTAssertEqual(shown.map(\.verse), [verse, verse])
+            case .photo: XCTAssertEqual(shown.map(\.photo), [photo, photo])
+            default: XCTAssertEqual(shown[0], free)
+            }
+            XCTAssertEqual(VerseProvider(store: store).entries(plus: .monthly)[0].content, model.content(at: .now), "The widget shows the same")
+            model.set(plus: .none)
+            XCTAssertEqual(model.content(at: morning), free, "\(want) stayed in the app"); XCTAssertNil(VerseProvider(store: store).entries(plus: .none)[0].content.photo)
+        }
+    }
+
+    /// The preview is what the widget would really show, and trying changes nothing.
+    func testThePreviewIsHonest() {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store), now = Date.now, before = model.choices
+        for want in [Want.topic(.grief), .style(.rose), .day, .keep(VerseLibrary.shared.all[9])] {
+            let preview = model.preview(of: want, at: now)
+            XCTAssertEqual(model.choices, before)
+            let buyer = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
+            buyer.set(plus: .monthly); buyer.pick(want)
+            XCTAssertEqual(buyer.content(at: now), preview, "\(want)")
+        }
+        let learning = model.preview(of: .learn(VerseLibrary.shared.all[9]), at: now)
+        XCTAssertEqual(learning.hiding, 3); XCTAssertTrue(learning.full.contains("_"))
+    }
+
+    func testLearningInTheAppAndOnTheWidget() async throws {
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store), verse = VerseLibrary.shared.all[5]
+        model.set(plus: .yearly); model.pick(.learn(verse))
+        XCTAssertEqual(model.content(at: .now).hiding, 0, "Every word on the first day")
+        model.choices.learningSince = Calendar.current.date(byAdding: .day, value: -6, to: .now)
+        XCTAssertEqual(model.content(at: .now).hiding, 6); XCTAssertTrue(model.content(at: .now).withAllWords.full == verse.text(.kingJames))
+        XCTAssertEqual(model.content(of: verse).full, verse.text(.kingJames), "A picture that is sent has every word")
+        model.tapVerse(at: .now)
+        XCTAssertEqual(model.content(at: .now).hiding, 0); XCTAssertEqual(model.content(at: .now).bible, .kingJames)
+        let entries = VerseProvider(store: store).entries(plus: .yearly)
+        XCTAssertEqual(entries[0].content.hiding, 0); XCTAssertEqual(entries[1].content.hiding, 6, "A minute later they hide again")
+        XCTAssertEqual(entries[1].date.timeIntervalSince(entries[0].date), 60, accuracy: 5)
+        model.tapVerse(at: .now); XCTAssertEqual(model.content(at: .now).hiding, 6)
+        model.stopKeeping(); XCTAssertNotEqual(model.choices.keptVerse, verse.id); XCTAssertEqual(model.content(at: .now).hiding, 0)
+    }
+
+    /// The copies are small enough for a widget, lose the hidden details and are deleted when they are not used.
+    func testOwnPhoto() throws {
+        func files() -> Int { ((try? FileManager.default.contentsOfDirectory(atPath: OwnPhoto.folder.path)) ?? []).count }
+        OwnPhoto.clean(keeping: nil); XCTAssertEqual(files(), 0)
+        let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
+        XCTAssertFalse(model.pick(photo: Data("no picture".utf8))); XCTAssertFalse(model.showsPlus)
+        XCTAssertTrue(model.pick(photo: Debug.photo)); XCTAssertTrue(model.showsPlus); XCTAssertEqual(files(), 2)
+        model.showsPlus = false; model.plusPageClosed(); XCTAssertEqual(files(), 0, "Only tried on")
+        model.set(plus: .monthly); XCTAssertTrue(model.pick(photo: Debug.photo)); let first = model.choices.photo
+        XCTAssertTrue(model.pick(photo: Debug.photo)); XCTAssertNotEqual(model.choices.photo, first); XCTAssertEqual(files(), 2)
+        let small = try XCTUnwrap(OwnPhoto.image(model.choices.photo, .widget))
+        XCTAssertEqual(max(small.size.width, small.size.height) * small.scale, 800, accuracy: 1)
+        model.set(plus: .none); XCTAssertNil(model.content(at: .now).photo); XCTAssertEqual(files(), 2, "Kept for when they come back")
+        model.removePhoto(); XCTAssertEqual(files(), 0); XCTAssertNil(store.choices.photo)
+    }
+
+    func testEveryStyleHasItsIcon() {
+        for style in ArchStyle.allCases {
+            XCTAssertNotNil(UIImage(named: "icon-\(style.rawValue)"), style.rawValue)
+            let icons = (Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any])?["CFBundleAlternateIcons"] as? [String: Any]
+            if let name = AppIcon.name(style) { XCTAssertNotNil(icons?[name], "\(name) is not in the app") }
+        }
+    }
+
+    func testTheWholeBibleIsInTheApp() async {
+        for bible in Bible.allCases {
+            for book in Book.all { XCTAssertEqual(Scripture.app.chapter(Passage(book: book.id, chapter: book.chapters), bible).isEmpty, false, "\(book.name) \(bible)") }
+            let start = Date.now, found = await Scripture.find("still waters", bible)
+            XCTAssertEqual(found.map(\.place.title), ["Psalm 23:2"]); print("MEMORY| search took \(Date.now.timeIntervalSince(start)) seconds")
         }
     }
 
@@ -879,17 +965,19 @@ final class WaitingReminderTests: XCTestCase {
         c.reminderOn = false; model.choices = c; try await expect([], "After switching reminders off", model)
         c.reminderOn = true; model.choices = c; try await expect(lines(c), "After switching them on again", model)
 
-        model.set(plus: .none); try await expect([], "After Plus ended", model)
+        c.nightReminderOn = true; model.choices = c; XCTAssertEqual(Set(lines(c)).count, 60); try await expect(lines(c), "Two a day", model)
+
+        model.set(plus: .none); try await expect(lines(c.inForce(.none)), "After Plus ended", model)
         XCTAssertTrue(model.choices.reminderOn, "Saved for when they come back")
         model.set(plus: .monthly); try await expect(lines(c), "After coming back", model)
 
         // Plus ends right after a change, while the reminders for that change are still being handed over.
         c.topic = .love; model.choices = c; model.set(plus: .none)
-        try await expect([], "Ended in the middle of planning", model)
+        try await expect(lines(c.inForce(.none)), "Ended in the middle of planning", model)
     }
 
     /// The plan ran out while the app was closed, so the iPhone still holds paid reminders when the app opens.
-    func testOpeningTheAppAfterPlusEndedClearsThem() async throws {
+    func testOpeningTheAppAfterPlusEndedMakesThemFree() async throws {
         let store = ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!), model = AppModel(store: store)
         model.set(plus: .yearly)
         var c = model.choices
@@ -900,7 +988,7 @@ final class WaitingReminderTests: XCTestCase {
         XCTAssertEqual(opened.plus, .yearly, "The old answer")
         await opened.becameActive()
         XCTAssertEqual(opened.plus, .none)
-        try await expect([], "After opening the app", opened)
+        try await expect(lines(c.inForce(.none)), "After opening the app", opened)
     }
 }
 
@@ -1000,6 +1088,36 @@ final class PictureTests: XCTestCase {
             XCTAssertGreaterThan(painted, 0.01, "\(name) shows no words")
             XCTAssertLessThan(painted, 0.4, "\(name) paints a background")
         }
+    }
+
+    /// The new widgets and the wallpaper, to look at.
+    func testNewPictures() throws {
+        let photo = try XCTUnwrap(OwnPhoto.save(Debug.photo)), verse = VerseLibrary.shared.verse(at: .now, choices: Choices())
+        defer { OwnPhoto.clean(keeping: nil) }
+        func widgets(_ c: VerseContent) -> some View {
+            HStack(alignment: .top, spacing: 14) {
+                DoorVerse(content: c, large: false, tappable: true).frame(width: 158, height: 158).clipShape(.rect(cornerRadius: 24))
+                MediumVerse(content: c, tappable: true).frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24))
+                DoorVerse(content: c, large: true, tappable: true).frame(width: 338, height: 354).clipShape(.rect(cornerRadius: 24))
+                LockVerse(content: c).foregroundStyle(.white).frame(width: 160, height: 72).padding(8).background(.black)
+            }
+        }
+        var day = Choices(); day.followsDay = true
+        keep("widgets-day", VStack(spacing: 14) {
+            ForEach(DayPart.allCases) { part in
+                widgets(VerseContent(at: Calendar.current.date(bySettingHour: part.hour, minute: 5, second: 0, of: .now)!, choices: day, otherUntil: nil, wordsUntil: nil))
+            }
+        })
+        keep("widgets-photo", VStack(spacing: 14) { ForEach([ArchStyle.cobalt, .gold, .rose]) { widgets(VerseContent(verse: verse, bible: .worldEnglish, style: $0, photo: photo)) } })
+        keep("widgets-learning", VStack(spacing: 14) { ForEach([1, 3, 6], id: \.self) { widgets(VerseContent(verse: verse, bible: .kingJames, style: .olive, hiding: $0, isLearning: true)) } })
+        let longest = VerseLibrary.shared.all.max { $0.text(.kingJames).count < $1.text(.kingJames).count }!
+        keep("wallpapers", HStack(spacing: 14) {
+            WallpaperCard(content: VerseContent(verse: verse, bible: .kingJames, style: .cobalt), size: CGSize(width: 402, height: 874))
+            WallpaperCard(content: VerseContent(verse: longest, bible: .kingJames, style: .coral), size: CGSize(width: 402, height: 874))
+            WallpaperCard(content: VerseContent(verse: verse, bible: .kingJames, style: .night, photo: photo), size: CGSize(width: 402, height: 874))
+            WallpaperCard(content: VerseContent(verse: longest, bible: .kingJames, style: .rose), size: CGSize(width: 375, height: 667))
+            WallpaperCard(content: VerseContent(verse: verse, bible: .kingJames, style: .gold), size: CGSize(width: 820, height: 1180))
+        }, scale: 1)
     }
 
     func testWidgetPictures() {

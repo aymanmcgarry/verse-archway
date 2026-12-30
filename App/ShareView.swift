@@ -11,7 +11,7 @@ struct ShareCard: View {
     var body: some View {
         let c = ArchColors.of(content.style)
         ZStack(alignment: .top) {
-            Arches(style: content.style, top: 14, step: 16, opening: Self.opening)
+            Arches(style: content.style, top: 14, step: 16, opening: Self.opening, photo: OwnPhoto.image(content.photo, .widget))
             VStack(spacing: 8) {
                 VerseInDoor(text: content.full, opening: Self.opening, height: Self.textHeight, margin: Self.margin, sizes: Self.sizes, ink: c.ink)
                 Text(content.verse.ref).font(.custom("Figtree-SemiBold", fixedSize: 16)).foregroundStyle(c.accent)

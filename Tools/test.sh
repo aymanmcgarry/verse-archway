@@ -98,7 +98,7 @@ if [ -z "${ONLY:-}${DEVICE:-}" ]; then
   app=$(find /tmp/dd/Build/Products/Release-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
   echo "== Release build" >> out/summary.txt
   for f in "$app/VerseArchway" "$app"/PlugIns/*.appex/VerseArchwayWidgets; do
-    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset|-newUser|-hasWidget|^-(plus|topic|style|bible|date|deaf)$" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
+    if strings - "$f" | grep -E -- "-skipWelcome|-wasPlus|-reset|-newUser|-hasWidget|-followsDay|-ownPhoto|-learningDays|^-(plus|topic|style|bible|date|deaf|kept)$" ; then echo "TEST SWITCH LEFT IN $f" >> out/summary.txt; failed=1
     else echo "no test switches in $(basename "$f")" >> out/summary.txt; fi
     # Next month's additions must stay outside the app.
     if strings - "$f" | grep -E "^(Lagoon|Garnet|Daybreak|Meadow|Iris|Summer)$" ; then echo "UNRELEASED ADDITION IN $f" >> out/summary.txt; failed=1; fi

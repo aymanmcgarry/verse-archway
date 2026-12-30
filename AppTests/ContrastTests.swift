@@ -32,7 +32,7 @@ final class ContrastTests: XCTestCase {
 
     func testPagesHoldNoClosures() {
         let pages: [Any] = [StepsView(place: .lockScreen, endsWelcome: true), StepsView(place: .homeScreen), TopicsView(), StylesView(),
-                            ReminderView(), FavoritesView(), SettingsView(), PrivacyView()]
+                            ReminderView(), FavoritesView(), SettingsView(), PrivacyView(), DayView(), BooksView(), ChaptersView(book: Book.all[0]), ChapterView(start: Passage(book: "PSA", chapter: 23)), IconsView()]
         for page in pages { XCTAssertEqual(closures(in: page), [], "\(type(of: page))") }
         XCTAssertEqual(closures(in: RoundButton(symbol: "", label: "") {}), ["action"], "This test can see closures")
     }
