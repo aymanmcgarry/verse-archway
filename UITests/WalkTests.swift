@@ -52,7 +52,8 @@ class AppCase: XCTestCase {
         if !b.waitForExistence(timeout: 8) { for _ in 0..<6 where !b.exists { app.swipeUp() } }
         XCTAssertTrue(b.exists, "No button: \(name)", file: file, line: line)
         guard b.exists else { return }
-        for _ in 0..<4 where !b.isHittable { app.swipeUp() }
+        // On an iPhone Duo a row whose middle is below the screen's edge also counts as one that can be pressed.
+        for _ in 0..<4 where !b.isHittable || b.frame.midY > app.frame.maxY - 10 { app.swipeUp() }
         b.tap()
     }
 
@@ -273,8 +274,8 @@ final class WalkTests: AppCase {
         start("-reset", "-skipWelcome"); tap("Topics"); tap("Peace"); tap("Subscribe for")
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: payingTakes)); tap("Done")
         tap("Settings"); XCTAssertTrue(button("Manage subscription").waitForExistence(timeout: 8)); Thread.sleep(forTimeInterval: 1)
-        // The page's own colors at a few places. Apple's page covers or darkens them.
-        func look() -> [Int] { [0.2, 0.5, 0.8].flatMap { y in [0.015, 0.5].map { x in let c = color(x: x, y: y); return Int(c.red) + Int(c.green) + Int(c.blue) } } }
+        // The page's own colors at a few places. Apple's page covers or darkens them. On an iPhone it is nearly as light as ours, but the strip above it gets dark.
+        func look() -> [Int] { [0.008, 0.2, 0.5, 0.8].flatMap { y in [0.015, 0.5].map { x in let c = color(x: x, y: y); return Int(c.red) + Int(c.green) + Int(c.blue) } } }
         let before = look()
         func changed() -> Bool { zip(before, look()).contains { abs($0 - $1) > 30 } }
         tap("Manage subscription")
