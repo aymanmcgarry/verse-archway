@@ -11,6 +11,8 @@ enum Debug {
         return args[i + 1]
     }
 
+    static let variant = value("-variant") ?? ""
+    static let auto = args.contains("-auto")
     static var plus: PlusState? { value("-plus").flatMap(PlusState.init) }
 
     static var hasWidget: Bool { args.contains("-hasWidget") }

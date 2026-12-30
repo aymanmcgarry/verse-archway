@@ -14,7 +14,8 @@ struct WelcomeView: View {
         ZStack {
             if showsSteps { steps.transition(.opacity) } else { welcome.transition(.opacity) }
         }
-        .animation(.easeInOut(duration: 0.25), value: showsSteps)
+        .animation(Debug.variant == "N" ? nil : .easeInOut(duration: 0.25), value: showsSteps)
+        .task { if Debug.auto { try? await Task.sleep(for: .seconds(1.5)); showsSteps = true } }
         .preferredColorScheme(showsSteps ? .light : .dark)
     }
 
