@@ -19,6 +19,10 @@ final class ContrastTests: XCTestCase {
                     XCTAssertGreaterThanOrEqual((pair[1] + 0.05) / (pair[0] + 0.05), 4.5, "\(style.rawValue): \(words)")
                 }
             }
+            // The door in front of the darkest photo there can be.
+            let light = c.lightTop.resolve(in: EnvironmentValues()), a = Float(Arches.lightOverPhoto)
+            let dimmed = Color(.sRGB, red: Double(light.red * a), green: Double(light.green * a), blue: Double(light.blue * a))
+            for color in [c.ink, c.accent] { XCTAssertGreaterThanOrEqual((brightness(dimmed) + 0.05) / (brightness(color) + 0.05), 4.5, "\(style.rawValue) over a photo") }
         }
     }
 }
