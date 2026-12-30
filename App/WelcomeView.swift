@@ -10,44 +10,58 @@ struct WelcomeView: View {
     private let blue = Color(hex: 0x1A0C86)
 
     var body: some View {
+        // A plain switch, not a page that slides in: on iOS 27 the slide could keep the iPhone busy for minutes (Dec 30, 2026).
+        ZStack {
+            if showsSteps { steps.transition(.opacity) } else { welcome.transition(.opacity) }
+        }
+        .animation(.easeInOut(duration: 0.25), value: showsSteps)
+        .preferredColorScheme(showsSteps ? .light : .dark)
+    }
+
+    private var steps: some View {
         NavigationStack {
-            GeometryReader { g in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("A Bible verse on your Lock Screen, every day")
-                            .font(.verse(34, relativeTo: .largeTitle)).foregroundStyle(.white)
-                            .accessibilityAddTraits(.isHeader)
-                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { wordsTop = $0 }
-                        Text("Which Bible would you like?").font(.ui(16.5)).foregroundStyle(.white).padding(.top, 6)
-                        ForEach(Bible.allCases, id: \.self) { bible in BibleCard(bible: bible, selected: model.choices.bible == bible) { model.choices.bible = bible } }
-                        Button("Continue") { showsSteps = true }
-                            .buttonStyle(MainButton(fill: Look.gold, text: Color(hex: 0x2A14B8))).padding(.top, 6)
-                        Text("Free to use. No account, no ads.").font(.ui(15)).foregroundStyle(.white).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            StepsView(place: .lockScreen, endsWelcome: true)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { showsSteps = false } label: { Image(systemName: "chevron.backward").fontWeight(.semibold) }
+                            .tint(Look.ink).accessibilityLabel("Back").accessibilityIdentifier("BackButton")
                     }
-                    .padding(.horizontal, 26).padding(.bottom, 12)
-                    .frame(minHeight: g.size.height, alignment: .bottom)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .defaultScrollAnchor(textSize.isAccessibilitySize ? .top : .bottom)
-            }
-            .background(alignment: .top) {
-                // Very large text fills the page, and white words can't be read on the pale door.
-                if !textSize.isAccessibilitySize {
-                    let size = min(1, max(0, wordsTop / 430))
-                    Arches(style: .cobalt, top: 84 * size, step: 34 * size, opening: 112 * size)
-                        .frame(height: 430 * size)
-                        .overlay(alignment: .bottom) { LinearGradient(colors: [blue.opacity(0), blue], startPoint: .top, endPoint: .bottom).frame(height: 180 * size) }
-                        .ignoresSafeArea()
+        }
+    }
+
+    private var welcome: some View {
+        GeometryReader { g in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("A Bible verse on your Lock Screen, every day")
+                        .font(.verse(34, relativeTo: .largeTitle)).foregroundStyle(.white)
+                        .accessibilityAddTraits(.isHeader)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { wordsTop = $0 }
+                    Text("Which Bible would you like?").font(.ui(16.5)).foregroundStyle(.white).padding(.top, 6)
+                    ForEach(Bible.allCases, id: \.self) { bible in BibleCard(bible: bible, selected: model.choices.bible == bible) { model.choices.bible = bible } }
+                    Button("Continue") { showsSteps = true }
+                        .buttonStyle(MainButton(fill: Look.gold, text: Color(hex: 0x2A14B8))).padding(.top, 6)
+                    Text("Free to use. No account, no ads.").font(.ui(15)).foregroundStyle(.white).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 }
+                .padding(.horizontal, 26).padding(.bottom, 12)
+                .frame(minHeight: g.size.height, alignment: .bottom)
             }
-            .background(blue.ignoresSafeArea())
-            .overlay(alignment: .top) { if textSize.isAccessibilitySize { UnderClock(color: blue) } }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showsSteps) {
-                StepsView(place: .lockScreen, endsWelcome: true)
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(textSize.isAccessibilitySize ? .top : .bottom)
+        }
+        .background(alignment: .top) {
+            // Very large text fills the page, and white words can't be read on the pale door.
+            if !textSize.isAccessibilitySize {
+                let size = min(1, max(0, wordsTop / 430))
+                Arches(style: .cobalt, top: 84 * size, step: 34 * size, opening: 112 * size)
+                    .frame(height: 430 * size)
+                    .overlay(alignment: .bottom) { LinearGradient(colors: [blue.opacity(0), blue], startPoint: .top, endPoint: .bottom).frame(height: 180 * size) }
+                    .ignoresSafeArea()
             }
         }
-        .preferredColorScheme(showsSteps ? .light : .dark)
+        .background(blue.ignoresSafeArea())
+        .overlay(alignment: .top) { if textSize.isAccessibilitySize { UnderClock(color: blue) } }
     }
 }
 

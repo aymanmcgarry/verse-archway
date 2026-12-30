@@ -175,6 +175,7 @@ final class WalkTests: AppCase {
         start("-reset")
         shot("01-welcome")
         tap("World English Bible"); tap("King James"); tap("Continue"); shot("02-steps")
+        back(); XCTAssertTrue(button("Continue").waitForExistence(timeout: 8), "Back leads to the welcome"); tap("Continue")
         tap("I’ve added it"); shot("07-today")
         let words = { self.app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'good tidings'")).firstMatch }
         XCTAssertTrue(words().waitForExistence(timeout: 5)); tap("Today’s English"); shot("07b-today-english")
