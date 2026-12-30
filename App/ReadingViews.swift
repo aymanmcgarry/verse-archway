@@ -121,7 +121,7 @@ struct ChapterView: View {
     @State private var other = false
     @State private var lines: [Scripture.Line] = []
 
-    private struct Text_: Equatable { let place: Passage, bible: Bible }
+    private struct Shown: Equatable { let place: Passage, bible: Bible }
 
     var body: some View {
         let place = moved ?? start, bible = other ? model.choices.bible.other : model.choices.bible
@@ -155,7 +155,7 @@ struct ChapterView: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .buttonStyle(.plain)
             }
-            .task(id: Text_(place: place, bible: bible)) {
+            .task(id: Shown(place: place, bible: bible)) {
                 lines = Scripture.app.chapter(place, bible)
                 LastRead.place = Passage(book: place.book, chapter: place.chapter)
                 guard let verse = place.verse, verse > 1 else { return }

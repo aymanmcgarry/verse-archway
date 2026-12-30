@@ -1,5 +1,7 @@
 import ArchwayCore
+import CoreTransferable
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The verse as a picture for the Lock Screen. The clock has the top third to itself.
 struct WallpaperCard: View {
