@@ -1,0 +1,33 @@
+# Builds the customers' version. With "send" it also goes to TestFlight. Started by hand, on main only.
+# It never submits to App Review. The access key is a GitHub secret, and Apple keeps the signing key.
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: "Also send it to TestFlight"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: { group: store, cancel-in-progress: false }
+jobs:
+  store:
+    if: github.repository == 'aymanmcgarry/verse-archway' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.2.app && xcodebuild -version
+          curl -sSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q /tmp/xg.zip -d /tmp && /tmp/xcodegen/bin/xcodegen generate
+      - run: bash Tools/store.sh build
+        env: { BUILD: "${{ github.run_number }}" }
+      - run: bash Tools/store.sh send
+        if: inputs.send
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
