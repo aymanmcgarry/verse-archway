@@ -1058,6 +1058,19 @@ final class PictureTests: XCTestCase {
             keep(name, MediumVerse(content: VerseContent(verse: verse, bible: bible, style: .cobalt), tappable: true)
                 .frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24)), scale: 3)
         }
+        // One day with the topics the app starts with, and Psalm 23 while it is learned.
+        var day = Choices(); day.followsDay = true
+        let date = Calendar.current.date(from: DateComponents(year: 2026, month: 3, day: 12))!
+        for part in DayPart.allCases {
+            let time = Calendar.current.date(bySettingHour: part.hour, minute: 5, second: 0, of: date)!
+            keep("widget-day-\(part.rawValue)", MediumVerse(content: VerseContent(at: time, choices: day, otherUntil: nil, wordsUntil: nil), tappable: true)
+                .frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24)), scale: 3)
+        }
+        let psalm = try XCTUnwrap(VerseLibrary.shared.all.first { $0.id == "PSA 23:1" })
+        for step in [1, 3, 6] {
+            keep("widget-learn-\(step)", MediumVerse(content: VerseContent(verse: psalm, bible: .kingJames, style: .cobalt, hiding: step, isLearning: true), tappable: true)
+                .frame(width: 338, height: 158).clipShape(.rect(cornerRadius: 24)), scale: 3)
+        }
     }
 
     private func keep(_ name: String, _ view: some View, scale: CGFloat = 2) {
