@@ -54,7 +54,7 @@ struct PlusView: View {
             ScrollView {
                 VStack(spacing: short ? 10 : 16) {
                     HStack(alignment: .top) {
-                        Text("A verse for what you face").font(.verse(short ? 28 : 36, relativeTo: .largeTitle)).foregroundStyle(.white)
+                        Text("A verse for what you face").font(.verse(short ? 24 : 36, relativeTo: .largeTitle)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, alignment: .leading).clearOfWindowButtons().accessibilityAddTraits(.isHeader)
                         RoundButton(symbol: "xmark", label: "Close") { dismiss() }
                     }

@@ -48,7 +48,9 @@ class AppCase: XCTestCase {
     func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         if name.hasPrefix("Subscribe for") || name.hasPrefix("$") { toPrices() }
         let b = button(name)
-        XCTAssertTrue(b.waitForExistence(timeout: 8), "No button: \(name)", file: file, line: line)
+        // With very large text the end of a list is made only when it comes into view.
+        if !b.waitForExistence(timeout: 8) { for _ in 0..<6 where !b.exists { app.swipeUp() } }
+        XCTAssertTrue(b.exists, "No button: \(name)", file: file, line: line)
         guard b.exists else { return }
         for _ in 0..<4 where !b.isHittable { app.swipeUp() }
         b.tap()

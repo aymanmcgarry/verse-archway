@@ -27,8 +27,8 @@ struct BooksView: View {
         Page(title: "Bible") {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Look.quiet).accessibilityHidden(true)
-                TextField("Words, or a place like John 3:16", text: $words).font(.ui(17)).foregroundStyle(Look.ink)
-                    .autocorrectionDisabled().submitLabel(.search)
+                TextField("", text: $words, prompt: Text("Words, or a place like John 3:16").foregroundStyle(Look.quiet)).font(.ui(17)).foregroundStyle(Look.ink)
+                    .autocorrectionDisabled().submitLabel(.search).accessibilityLabel("Words, or a place like John 3:16")
                 if !words.isEmpty {
                     Button { words = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Look.quiet).frame(width: 44, height: 44) }
                         .accessibilityLabel("Clear")
@@ -92,7 +92,10 @@ private struct BookRow: View {
     let title: String
     let last: Bool
 
-    var body: some View { Row(title: LocalizedStringKey(title), last: last) }
+    var body: some View {
+        // Long names, such as Deuteronomy, shrink instead of breaking in the middle.
+        Row(title: LocalizedStringKey(title), last: last).lineLimit(1).minimumScaleFactor(0.6)
+    }
 }
 
 struct ChaptersView: View {

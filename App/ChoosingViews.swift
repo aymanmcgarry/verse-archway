@@ -69,6 +69,7 @@ struct TopicsView: View {
 
 /// The widget that follows the day, above the topics.
 private struct DayTile: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     let locked: Bool
     let selected: Bool
     let action: () -> Void
@@ -84,7 +85,8 @@ private struct DayTile: View {
                     Text("A topic and a light for morning, midday, evening and night").font(.ui(14.5)).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                DayDoors()
+                // Very large words need the whole width.
+                if !textSize.isAccessibilitySize { DayDoors() }
             }
             .foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)

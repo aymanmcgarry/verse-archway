@@ -163,8 +163,9 @@ private struct VerseBlock: View {
             HStack(spacing: 2) {
                 Button(action: swap) {
                     Label(content.tapName, systemImage: content.tapSymbol)
-                        .font(.ui(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .font(.ui(15, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                        // Larger than this, the name is cut off beside the heart.
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .foregroundStyle(c.ink)
                         .padding(.horizontal, 12).frame(minHeight: 44).contentShape(.rect)
                 }
