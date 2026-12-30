@@ -174,12 +174,13 @@ struct EndedView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
-    @State private var managesPlan = false
+    @Environment(\.openURL) private var openURL
+    @State private var planPage = PlanPage()
 
     var body: some View {
         ScrollView { message }
             .scrollBounceBehavior(.basedOnSize)
-            .manageSubscriptionsSheet(isPresented: $managesPlan)
+            .manageSubscriptionsSheet(isPresented: $planPage.isShown)
             .presentationDetents(textSize.isAccessibilitySize ? [.large] : [.height(300), .medium])
             .presentationBackground(.white)
             .preferredColorScheme(.light)
@@ -195,7 +196,7 @@ struct EndedView: View {
             Button("OK") { dismiss() }.buttonStyle(MainButton()).padding(.top, 8)
             if model.paymentFailed {
                 // Fixing the card brings the same plan back. Buying again is not needed.
-                Button("Check my payment") { managesPlan = true }.buttonStyle(QuietButton())
+                Button("Check my payment") { if planPage.press() { openURL(PlanPage.address) } }.buttonStyle(QuietButton())
             } else {
                 Button("Get Plus again") {
                     dismiss()

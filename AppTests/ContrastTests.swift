@@ -37,3 +37,30 @@ final class ContrastTests: XCTestCase {
         XCTAssertEqual(closures(in: RoundButton(symbol: "", label: "") {}), ["action"], "This test can see closures")
     }
 }
+
+/// "Manage subscription" must always lead somewhere, also when Apple's page does not come.
+final class PlanPageTests: XCTestCase {
+    func testTheFirstPressOpensApplesPage() {
+        var page = PlanPage()
+        XCTAssertFalse(page.press()); XCTAssertTrue(page.isShown)
+    }
+
+    func testASecondPressOpensTheAddress() {
+        var page = PlanPage()
+        _ = page.press(at: .now.addingTimeInterval(-5))
+        XCTAssertTrue(page.press(), "The page did not come"); XCTAssertFalse(page.isShown)
+        XCTAssertFalse(page.press(), "Then Apple's page gets another chance"); XCTAssertTrue(page.isShown)
+    }
+
+    func testAPageThatClosesAtOnceDidNotCome() {
+        var page = PlanPage()
+        _ = page.press(); page.isShown = false
+        XCTAssertTrue(page.press())
+    }
+
+    func testAPageThatWasReadOpensAgain() {
+        var page = PlanPage()
+        _ = page.press(at: .now.addingTimeInterval(-5)); page.isShown = false
+        XCTAssertFalse(page.press()); XCTAssertTrue(page.isShown)
+    }
+}

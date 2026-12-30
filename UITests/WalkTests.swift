@@ -255,6 +255,25 @@ final class WalkTests: AppCase {
         XCTAssertFalse(app.staticTexts["Plus has ended"].waitForExistence(timeout: 5), "Says so only once")
     }
 
+    /// Apple's page must come, or the second press opens its address. One of the two has to work on every phone.
+    func testManagingThePlanLeadsSomewhere() {
+        start("-reset", "-skipWelcome"); tap("Topics"); tap("Peace"); tap("Subscribe for")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: payingTakes)); tap("Done")
+        tap("Settings"); XCTAssertTrue(button("Manage subscription").waitForExistence(timeout: 8)); Thread.sleep(forTimeInterval: 1)
+        // The page's own colors at a few places. Apple's page covers or darkens them.
+        func look() -> [Int] { [0.2, 0.5, 0.8].flatMap { y in [0.015, 0.5].map { x in let c = color(x: x, y: y); return Int(c.red) + Int(c.green) + Int(c.blue) } } }
+        let before = look()
+        func changed() -> Bool { zip(before, look()).contains { abs($0 - $1) > 30 } }
+        tap("Manage subscription")
+        for _ in 0..<15 where !changed() { Thread.sleep(forTimeInterval: 1) }
+        shot("10e-manage")
+        if changed() { return }
+        print("AUDIT| Apple's page did not come, pressed again")
+        tap("Manage subscription")
+        for _ in 0..<20 where app.state == .runningForeground { Thread.sleep(forTimeInterval: 1) }
+        shot("10f-manage-address"); XCTAssertNotEqual(app.state, .runningForeground, "Nothing opened")
+    }
+
     /// Leaving the app ends the visit of the first day, so the Plus page may come the next time, without a new start.
     func testPlusPageOpensWhenComingBack() {
         start("-reset", "-newUser", "-hasWidget"); tap("Continue"); tap("I’ve added it")

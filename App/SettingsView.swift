@@ -16,10 +16,32 @@ enum Links {
     }()
 }
 
+/// Apple's page for changing or cancelling a plan. On iOS 27 it sometimes doesn't come, without saying so (Dec 30, 2026).
+/// Then the next press opens the same page through the App Store's address.
+struct PlanPage {
+    static let address = URL(string: "https://apps.apple.com/account/subscriptions")!
+
+    var isShown = false {
+        // Nobody reads and closes a page this fast.
+        didSet { if oldValue, !isShown, Date.now.timeIntervalSince(pressed) < 1 { didNotCome = true } }
+    }
+    private var pressed = Date.distantPast
+    private var didNotCome = false
+
+    /// True when the address has to be opened instead.
+    mutating func press(at now: Date = .now) -> Bool {
+        // The button can't be pressed under Apple's page, so a page that should be there by now has not come.
+        let missing = isShown || didNotCome
+        isShown = !missing
+        pressed = now; didNotCome = false
+        return missing
+    }
+}
+
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
-    @State private var managesPlan = false
+    @State private var planPage = PlanPage()
     @State private var restored: Bool?
 
     var body: some View {
@@ -44,7 +66,7 @@ struct SettingsView: View {
                 }
                 if model.plus.isActive || model.paymentFailed {
                     // Apple's own page: change between monthly and yearly, cancel, or fix a refused card.
-                    Button { managesPlan = true } label: { Row(title: "Manage subscription") }
+                    Button { if planPage.press() { openURL(PlanPage.address) } } label: { Row(title: "Manage subscription") }
                 }
                 Button { Task { restored = await model.restore() } } label: { Row(title: "Restore purchase", symbol: nil, last: true) }
             }
@@ -60,7 +82,7 @@ struct SettingsView: View {
             Note("Nothing you do in this app leaves your iPhone, unless you write to us.")
         }
         .buttonStyle(.plain)
-        .manageSubscriptionsSheet(isPresented: $managesPlan)
+        .manageSubscriptionsSheet(isPresented: $planPage.isShown)
         .alert(restored == true ? "Plus is back" : "No purchase found", isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } })) {
         } message: {
             Text(restored == true ? "Everything is open again." : "There is no active Plus on this Apple Account.")
