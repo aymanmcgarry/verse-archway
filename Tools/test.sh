@@ -2,7 +2,7 @@
 # Builds once, then runs each simulated phone's list of tests. Everything lands in out/.
 # IOS is 26 or 27. DEVICE limits it to the phones named, ONLY to some tests. A phone named with a +, such as ipad+, runs its whole list anyway.
 set -uo pipefail
-[ "${DEVICE:-}" = all ] && DEVICE=""
+STORE=""; [ "${DEVICE:-}" = all ] && { DEVICE=""; STORE=1; }
 mkdir -p out
 FLAGS=(-project VerseArchway.xcodeproj -scheme VerseArchway -derivedDataPath /tmp/dd
   CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64)
@@ -81,8 +81,8 @@ if [ "$IOS" = 26 ]; then
   phone refusal "iPhone 17" 26.2 UITests/RefusalTests
   phone small "iPhone SE (3rd generation)" 26.2 $SCREENS
   phone oldest "iPhone 16" 18.6 AppTests/PlusTests AppTests/PlanTests AppTests/LookTests AppTests/PageTests AppTests/PlanPageTests AppTests/ModelTests UITests/RandomTapTests UITests/WalkTests
-  # The App Store pictures, only when asked for by name.
-  [[ " ${DEVICE:-} " == *" store "* ]] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
+  # The App Store pictures, only with "all" or when asked for by name.
+  [[ -n "$STORE" || " ${DEVICE:-} " == *" store "* ]] && phone store "iPhone 17 Pro Max" 26.2 UITests/StorePictures AppTests/PictureTests/testStoreWidgets
 else
   phone main "iPhone 17" 27.2 $FULL
   phone refusal "iPhone 17" 27.2 UITests/RefusalTests

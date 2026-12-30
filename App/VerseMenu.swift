@@ -32,6 +32,8 @@ struct VerseMenu: View {
             Image(systemName: "ellipsis.circle").font(.system(size: 20, weight: .semibold)).foregroundStyle(color)
                 .frame(width: 44, height: 44).contentShape(.rect)
         }
+        // The menu opens dark over this page, where the app's violet is hard to see.
+        .tint(.white)
         .accessibilityLabel("More for this verse")
     }
 }
