@@ -146,125 +146,6 @@
         }
       }
     },
-    "%lld topics, a new verse every 3 hours, %lld styles and a daily reminder": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%lld temas, un versículo nuevo cada 3 horas, %lld estilos y un recordatorio diario"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%lld temas, um novo versículo a cada 3 horas, %lld estilos e um lembrete diário"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%lldのテーマ、3時間ごとの新しい聖句、%lldのスタイル、毎日のリマインダー"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%#@topics@، وآية جديدة كل ثلاث ساعات، و%#@styles@، وتذكير يومي"
-          },
-          "substitutions": {
-            "topics": {
-              "argNum": 1,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "zero": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg موضوع"
-                    }
-                  },
-                  "one": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "موضوع واحد"
-                    }
-                  },
-                  "two": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "موضوعان"
-                    }
-                  },
-                  "few": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg مواضيع"
-                    }
-                  },
-                  "many": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg موضوعًا"
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg موضوع"
-                    }
-                  }
-                }
-              }
-            },
-            "styles": {
-              "argNum": 2,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "zero": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg لون"
-                    }
-                  },
-                  "one": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "لون واحد"
-                    }
-                  },
-                  "two": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "لونان"
-                    }
-                  },
-                  "few": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg ألوان"
-                    }
-                  },
-                  "many": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg لونًا"
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "needs_review",
-                      "value": "%arg لون"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "1 new topic and 1 new style in each monthly update": {
       "localizations": {
         "es-MX": {
@@ -667,35 +548,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "الإضافة إلى شاشة القفل"
-          }
-        }
-      }
-    },
-    "Apple could not take your payment. Your topic, style and reminder time are saved.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Apple no pudo procesar tu pago. Tu tema, tu estilo y la hora de tu recordatorio siguen guardados."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "A Apple não conseguiu processar o pagamento. Seu tema, seu estilo e o horário do lembrete continuam salvos."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Appleがお支払いを処理できませんでした。テーマ、スタイル、リマインダーの時刻は保存されています。"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "لم تتمكن Apple من تحصيل الدفعة. الموضوع واللون ووقت التذكير محفوظة."
           }
         }
       }
@@ -2237,64 +2089,6 @@
         }
       }
     },
-    "One notification a day with the verse in it, at the time you pick.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Una notificación al día con el versículo, a la hora que elijas."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Uma notificação por dia com o versículo, no horário que você escolher."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "選んだ時刻に、聖句が入った通知が1日1回届きます。"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "إشعار واحد في اليوم يحمل الآية، في الوقت الذي تختاره."
-          }
-        }
-      }
-    },
-    "One notification a day with the verse in it. Nothing else, ever.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Una notificación al día con el versículo. Y nada más."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Uma notificação por dia com o versículo. E nada mais."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "聖句が入った通知が1日1回届きます。それ以外の通知は一切ありません。"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "إشعار واحد في اليوم يحمل الآية، ولا شيء غير ذلك أبدًا."
-          }
-        }
-      }
-    },
     "Open iPhone Settings": {
       "extractionState": "manual",
       "localizations": {
@@ -3455,35 +3249,6 @@
         }
       }
     },
-    "The verses are from the King James Version and the World English Bible. Both are in the public domain in the United States.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Los versículos son de la Reina-Valera 1909 y de la “Santa Biblia libre Latinoamericano”. Ambas son de dominio público."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Os versículos são da Bíblia Portuguesa Mundial, que está em domínio público."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "聖句は「フリーダム・バイブル」から引用しています。この翻訳はパブリックドメインです。"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "الآيات من ترجمة فان دايك العربية ومن ⁨World English Bible⁩. كلتاهما ضمن الملكية العامة في الولايات المتحدة."
-          }
-        }
-      }
-    },
     "There is no active Plus on this Apple Account.": {
       "extractionState": "manual",
       "localizations": {
@@ -4006,35 +3771,6 @@
         }
       }
     },
-    "You’re back on the free daily verse. Your topic, style and reminder time are saved.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ahora tienes otra vez el versículo diario gratis. Tu tema, tu estilo y la hora de tu recordatorio siguen guardados."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Você voltou ao versículo do dia gratuito. Seu tema, seu estilo e o horário do lembrete continuam salvos."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "無料の「今日の聖句」に戻りました。テーマ、スタイル、リマインダーの時刻は保存されています。"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "عدت إلى آية اليوم المجانية. الموضوع واللون ووقت التذكير محفوظة."
-          }
-        }
-      }
-    },
     "a month": {
       "extractionState": "manual",
       "localizations": {
@@ -4122,35 +3858,6 @@
         }
       }
     },
-    "Your iPhone will ask if Verse Archway may send notifications. The app sends one a day, with the verse in it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tu iPhone te preguntará si Verse Archway puede enviarte notificaciones. La app envía una al día, con el versículo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Seu iPhone vai perguntar se o Verse Archway pode enviar notificações. O app envia uma por dia, com o versículo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "このあとiPhoneに、Verse Archwayからの通知を許可するかどうかの確認が表示されます。通知は1日1回、聖句をお届けします。"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "سيسألك iPhone عن السماح لتطبيق ⁨Verse Archway⁩ بإرسال الإشعارات. يرسل التطبيق إشعارًا واحدًا في اليوم يحمل الآية."
-          }
-        }
-      }
-    },
     "Today’s English": {
       "extractionState": "manual",
       "localizations": {
@@ -4205,35 +3912,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "يعرض هذه الآية باللغة الأخرى"
-          }
-        }
-      }
-    },
-    "Read this verse in the other Bible": {
-      "extractionState": "manual",
-      "localizations": {
-        "es-MX": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Leer este versículo en la otra Biblia"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ler este versículo na outra Bíblia"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "この聖句をもう一つの聖書で読む"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "قراءة هذه الآية باللغة الأخرى"
           }
         }
       }
@@ -4412,31 +4090,2354 @@
         }
       }
     },
-    "Your Bible, topic, style, reminder time and favorite verses are saved on your iPhone so the app and its widgets can use them. Deleting the app deletes them.": {
+    "%@ colors to choose from.": {
       "extractionState": "manual",
       "localizations": {
         "es-MX": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tu Biblia, tu tema, tu estilo, la hora de tu recordatorio y tus versículos favoritos se guardan en tu iPhone para que la app y sus widgets los usen. Si eliminas la app, se eliminan."
+            "value": "%@ colores para elegir."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sua Bíblia, seu tema, seu estilo, o horário do lembrete e seus versículos favoritos ficam salvos no iPhone para que o app e os widgets possam usá-los. Ao apagar o app, eles são apagados."
+            "value": "%@ cores para escolher."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "選んだ聖書、テーマ、スタイル、リマインダーの時刻、お気に入りの聖句は、アプリとウィジェットで使うためにiPhoneに保存されます。アプリを削除すると、これらも削除されます。"
+            "value": "%@色から選べます。"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "تُحفظ على الـ iPhone لغة الآيات والموضوع واللون ووقت التذكير والآيات المفضلة ليستخدمها التطبيق وأدواته. حذف التطبيق يحذفها."
+            "value": "عدد الألوان المتاحة: %@"
+          }
+        }
+      }
+    },
+    "%@ in the %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ en %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ em %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@件（%@）"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ في %@"
+          }
+        }
+      }
+    },
+    "%@ on your widget": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ en tu widget"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ no seu widget"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ウィジェットに「%@」"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ على أداتك"
+          }
+        }
+      }
+    },
+    "4 times a day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "4 veces al día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "4 vezes por dia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1日4回"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "4 مرات في اليوم"
+          }
+        }
+      }
+    },
+    "A new verse every 3 hours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un versículo nuevo cada 3 horas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um novo versículo a cada 3 horas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "3時間ごとに新しい聖句。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية جديدة كل ثلاث ساعات."
+          }
+        }
+      }
+    },
+    "A topic and a light for each part of your day. You choose the topics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un tema y una luz para cada parte de tu día. Tú eliges los temas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um tema e uma luz para cada parte do seu dia. Você escolhe os temas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1日の時間帯ごとに、テーマと光が変わります。テーマは自分で選べます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "موضوع وضوء لكل جزء من يومك. أنت تختار المواضيع."
+          }
+        }
+      }
+    },
+    "A topic and a light for morning, midday, evening and night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un tema y una luz para la mañana, el mediodía, la tarde y la noche"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um tema e uma luz para a manhã, o meio-dia, o fim da tarde e a noite"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "朝、昼、夕方、夜、それぞれのテーマと光"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "موضوع وضوء للصباح والظهيرة والمساء والليل"
+          }
+        }
+      }
+    },
+    "All Bible text is from the King James Version and the World English Bible. Both are in the public domain in the United States.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Todo el texto bíblico es de la Reina-Valera 1909 y de la “Santa Biblia libre Latinoamericano”. Ambas son de dominio público."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Todo o texto bíblico é da Bíblia Portuguesa Mundial, que está em domínio público."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "聖書の本文はすべて「フリーダム・バイブル」から引用しています。この翻訳はパブリックドメインです。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "كل نصوص الكتاب المقدس من ترجمة فان دايك العربية ومن ⁨World English Bible⁩. كلتاهما ضمن الملكية العامة في الولايات المتحدة."
+          }
+        }
+      }
+    },
+    "And again at night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Y otra vez en la noche"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "E de novo à noite"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "夜にもう一度"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ومرة أخرى ليلًا"
+          }
+        }
+      }
+    },
+    "App icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ícono de la app"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ícone do app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリのアイコン"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أيقونة التطبيق"
+          }
+        }
+      }
+    },
+    "Apple could not take your payment. Everything you chose is saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple no pudo procesar tu pago. Todo lo que elegiste sigue guardado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A Apple não conseguiu processar o pagamento. Tudo o que você escolheu continua salvo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appleがお支払いを処理できませんでした。選んだ内容はすべて保存されています。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لم تتمكن Apple من تحصيل الدفعة. كل ما اخترته محفوظ."
+          }
+        }
+      }
+    },
+    "Back": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atrás"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voltar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "戻る"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "رجوع"
+          }
+        }
+      }
+    },
+    "By heart": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De memoria"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De cor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "暗唱"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "حفظ"
+          }
+        }
+      }
+    },
+    "By heart: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De memoria: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "De cor: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "暗唱：%@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "حفظ: %@"
+          }
+        }
+      }
+    },
+    "Change the photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cambiar la foto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trocar a foto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "写真を変更"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تغيير الصورة"
+          }
+        }
+      }
+    },
+    "Changes the icon on your Home Screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cambia el ícono en tu pantalla de inicio."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muda o ícone na sua Tela de Início."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ホーム画面のアイコンが変わります。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يغيّر الأيقونة على شاشتك الرئيسية."
+          }
+        }
+      }
+    },
+    "Chapter %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Capítulo %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Capítulo %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "第%@章"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأصحاح %@"
+          }
+        }
+      }
+    },
+    "Choose Save Image. Then open the picture in Photos, tap Share and Use as Wallpaper.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige Guardar imagen. Luego abre la imagen en Fotos, toca Compartir y elige usarla como fondo de pantalla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha Salvar Imagem. Depois abra a imagem no app Fotos, toque em Compartilhar e escolha usá-la como papel de parede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「画像を保存」を選びます。次に「写真」で画像を開き、共有ボタンから壁紙に設定します。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اختر حفظ الصورة. ثم افتحها في تطبيق الصور واضغط على زر المشاركة واختر استخدامها كخلفية."
+          }
+        }
+      }
+    },
+    "Choose the topics": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elegir los temas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolher os temas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "テーマを選ぶ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اختيار المواضيع"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Borrar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "消去"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مسح"
+          }
+        }
+      }
+    },
+    "Colors follow the day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los colores siguen el día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As cores acompanham o dia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "色を時間帯に合わせる"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الألوان تتبع اليوم"
+          }
+        }
+      }
+    },
+    "Evening": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tarde"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fim da tarde"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "夕方"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "المساء"
+          }
+        }
+      }
+    },
+    "Every day more words shrink to their first letter. Tap the widget to see them all.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cada día más palabras se reducen a su primera letra. Toca el widget para verlas todas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A cada dia, mais palavras ficam só com a primeira letra. Toque no widget para ver todas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "日ごとに、最初の1文字だけになる言葉が増えます。ウィジェットをタップすると全文が見られます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "كل يوم تُختصر كلمات أكثر إلى حرفها الأول. اضغط على الأداة لرؤيتها كاملة."
+          }
+        }
+      }
+    },
+    "Follow your day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sigue tu día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Acompanhe seu dia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1日に合わせる"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تتبع يومك"
+          }
+        }
+      }
+    },
+    "Four verses a day, each at its time. The night verse stays until morning.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cuatro versículos al día, cada uno a su hora. El de la noche se queda hasta la mañana."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quatro versículos por dia, cada um no seu horário. O da noite fica até de manhã."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1日4つの聖句が、それぞれの時刻に表示されます。夜の聖句は朝まで残ります。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أربع آيات في اليوم، كل منها في وقتها. تبقى آية الليل حتى الصباح."
+          }
+        }
+      }
+    },
+    "From %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desde las %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A partir das %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@から"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "من %@"
+          }
+        }
+      }
+    },
+    "Get it with Plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obtenerlo con Plus"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obter com o Plus"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Plusで使う"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "احصل عليه مع Plus"
+          }
+        }
+      }
+    },
+    "Hide the words": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocultar las palabras"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocultar as palavras"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "言葉を隠す"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إخفاء الكلمات"
+          }
+        }
+      }
+    },
+    "In the app and on your widgets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En la app y en tus widgets."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No app e nos seus widgets."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリとウィジェットで。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "في التطبيق وعلى أدواتك."
+          }
+        }
+      }
+    },
+    "It stays on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se queda en este iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ela fica neste iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このiPhoneの中だけに保存されます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تبقى على هذا الـ iPhone."
+          }
+        }
+      }
+    },
+    "Keep on the widget": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dejar en el widget"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manter no widget"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ウィジェットに固定"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تثبيت على الأداة"
+          }
+        }
+      }
+    },
+    "Learn by heart": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aprender de memoria"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aprender de cor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "暗唱する"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "حفظ عن ظهر قلب"
+          }
+        }
+      }
+    },
+    "Learn this verse by heart": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aprende este versículo de memoria"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aprenda este versículo de cor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この聖句を暗唱する"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "احفظ هذه الآية عن ظهر قلب"
+          }
+        }
+      }
+    },
+    "Make a wallpaper": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Crear un fondo de pantalla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Criar um papel de parede"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "壁紙を作る"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إنشاء خلفية"
+          }
+        }
+      }
+    },
+    "Midday": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mediodía"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meio-dia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "昼"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الظهيرة"
+          }
+        }
+      }
+    },
+    "More for this verse": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Más opciones para este versículo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mais opções para este versículo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この聖句のその他の操作"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خيارات أخرى لهذه الآية"
+          }
+        }
+      }
+    },
+    "Morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mañana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manhã"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "朝"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الصباح"
+          }
+        }
+      }
+    },
+    "Never": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nunca"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nunca"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "なし"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أبدًا"
+          }
+        }
+      }
+    },
+    "New Testament": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nuevo Testamento"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Novo Testamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新約聖書"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "العهد الجديد"
+          }
+        }
+      }
+    },
+    "Next chapter": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Capítulo siguiente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Próximo capítulo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "次の章"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأصحاح التالي"
+          }
+        }
+      }
+    },
+    "Nothing found in the %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se encontró nada en %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nada encontrado em %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「%@」には見つかりませんでした。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لا توجد نتائج في %@."
+          }
+        }
+      }
+    },
+    "Old Testament": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Antiguo Testamento"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Antigo Testamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "旧約聖書"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "العهد القديم"
+          }
+        }
+      }
+    },
+    "One verse": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un versículo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um versículo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1つの聖句"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية واحدة"
+          }
+        }
+      }
+    },
+    "One verse stays: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se queda un versículo: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um versículo fica: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "固定中の聖句：%@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آية ثابتة: %@"
+          }
+        }
+      }
+    },
+    "One widget that follows your day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un widget que sigue tu día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um widget que acompanha seu dia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1日に寄り添うウィジェット"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أداة واحدة تتبع يومك"
+          }
+        }
+      }
+    },
+    "Only the verse at the times you pick. Nothing else, ever.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Solo el versículo, a las horas que elijas. Y nada más."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Só o versículo, nos horários que você escolher. E nada mais."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "選んだ時刻に聖句だけが届きます。それ以外の通知は一切ありません。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الآية فقط في الأوقات التي تختارها، ولا شيء غير ذلك أبدًا."
+          }
+        }
+      }
+    },
+    "Please choose another one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige otra."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha outra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "別の写真を選んでください。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "اختر صورة أخرى."
+          }
+        }
+      }
+    },
+    "Previous chapter": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Capítulo anterior"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Capítulo anterior"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "前の章"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الأصحاح السابق"
+          }
+        }
+      }
+    },
+    "Read aloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leer en voz alta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ler em voz alta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "読み上げる"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قراءة بصوت عالٍ"
+          }
+        }
+      }
+    },
+    "Read the Bible": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leer la Biblia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ler a Bíblia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "聖書を読む"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قراءة الكتاب المقدس"
+          }
+        }
+      }
+    },
+    "Read the whole chapter": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leer todo el capítulo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ler o capítulo inteiro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "章全体を読む"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قراءة الأصحاح كاملًا"
+          }
+        }
+      }
+    },
+    "Read this verse in the other Bible, or show its hidden words": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leer este versículo en la otra Biblia o mostrar sus palabras ocultas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ler este versículo na outra Bíblia ou mostrar as palavras ocultas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この聖句をもう一つの聖書で読む、または隠れた言葉を表示する"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قراءة هذه الآية باللغة الأخرى أو إظهار كلماتها المخفية"
+          }
+        }
+      }
+    },
+    "Remove the photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quitar la foto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remover a foto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "写真を削除"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إزالة الصورة"
+          }
+        }
+      }
+    },
+    "Save wallpaper": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardar fondo de pantalla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvar papel de parede"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "壁紙を保存"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "حفظ الخلفية"
+          }
+        }
+      }
+    },
+    "Show every word again": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostrar todas las palabras de nuevo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostrar todas as palavras de novo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "すべての言葉をまた表示"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إظهار كل الكلمات من جديد"
+          }
+        }
+      }
+    },
+    "Show the words": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostrar las palabras"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostrar as palavras"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "言葉を表示"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إظهار الكلمات"
+          }
+        }
+      }
+    },
+    "Shows or hides the words": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra u oculta las palabras"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra ou oculta as palavras"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "言葉の表示と非表示を切り替えます"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يُظهر الكلمات أو يخفيها"
+          }
+        }
+      }
+    },
+    "Shows this chapter in the other Bible": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Muestra este capítulo en la otra Biblia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra este capítulo na outra Bíblia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この章をもう一つの聖書で表示します"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يعرض هذا الأصحاح باللغة الأخرى"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Detener"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "やめる"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إيقاف"
+          }
+        }
+      }
+    },
+    "Stop keeping this verse": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dejar de fijar este versículo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parar de manter este versículo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この聖句の固定をやめる"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إلغاء تثبيت هذه الآية"
+          }
+        }
+      }
+    },
+    "Stop reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Detener la lectura"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parar a leitura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "読み上げを停止"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إيقاف القراءة"
+          }
+        }
+      }
+    },
+    "The colors follow your day. Pick a style to keep one all day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los colores siguen tu día. Elige un estilo para tener el mismo todo el día."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As cores acompanham seu dia. Escolha um estilo para manter o mesmo o dia todo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "色は時間帯に合わせて変わります。1日中同じ色にするには、スタイルを選んでください。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الألوان تتبع يومك. اختر لونًا ليبقى طوال اليوم."
+          }
+        }
+      }
+    },
+    "The first 100 verses in the %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los primeros 100 versículos en %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Os primeiros 100 versículos em %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "最初の100件（%@）"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أول 100 آية في %@"
+          }
+        }
+      }
+    },
+    "This photo can’t be opened": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se puede abrir esta foto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível abrir esta foto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この写真は開けません"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تعذّر فتح هذه الصورة"
+          }
+        }
+      }
+    },
+    "This verse stays on your widget": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este versículo se queda en tu widget"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este versículo fica no seu widget"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "この聖句がウィジェットに残ります"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تبقى هذه الآية على أداتك"
+          }
+        }
+      }
+    },
+    "Until you choose another one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hasta que elijas otro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Até você escolher outro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "別の聖句を選ぶまで。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "حتى تختار آية أخرى."
+          }
+        }
+      }
+    },
+    "Wallpaper": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fondo de pantalla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Papel de parede"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "壁紙"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "الخلفية"
+          }
+        }
+      }
+    },
+    "Words, or a place like John 3:16": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Palabras, o una cita como Juan 3:16"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Palavras, ou uma passagem como João 3:16"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "言葉、または「ヨハネ 3:16」のような箇所"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "كلمات، أو موضع مثل يوحنا 3:16"
+          }
+        }
+      }
+    },
+    "Your app icon in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ícono de tu app en %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O ícone do app em %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリのアイコンを%@に"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أيقونة التطبيق: %@"
+          }
+        }
+      }
+    },
+    "Your day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu día"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu dia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "あなたの1日"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يومك"
+          }
+        }
+      }
+    },
+    "Your iPhone will ask if Verse Archway may send notifications. The app sends only the ones you turn on here, with the verse in them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu iPhone te preguntará si Verse Archway puede enviarte notificaciones. La app envía solo las que actives aquí, con el versículo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu iPhone vai perguntar se o Verse Archway pode enviar notificações. O app envia só as que você ativar aqui, com o versículo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このあとiPhoneに、Verse Archwayからの通知を許可するかどうかの確認が表示されます。届くのは、ここでオンにした聖句の通知だけです。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سيسألك iPhone عن السماح لتطبيق ⁨Verse Archway⁩ بإرسال الإشعارات. لا يرسل التطبيق إلا الإشعارات التي تفعّلها هنا، وفيها الآية."
+          }
+        }
+      }
+    },
+    "Your own photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu propia foto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua própria foto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自分の写真"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "صورتك الخاصة"
+          }
+        }
+      }
+    },
+    "Your photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu foto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua foto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自分の写真"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "صورتك"
+          }
+        }
+      }
+    },
+    "Your photo behind the verse": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu foto detrás del versículo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua foto atrás do versículo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "聖句の背景に自分の写真を"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "صورتك خلف الآية"
+          }
+        }
+      }
+    },
+    "Your verse in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu versículo en %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu versículo em %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "聖句を%@で"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "آيتك باللون: %@"
+          }
+        }
+      }
+    },
+    "You’re back on the free daily verse. Everything you chose is saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ahora tienes otra vez el versículo diario gratis. Todo lo que elegiste sigue guardado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Você voltou ao versículo do dia gratuito. Tudo o que você escolheu continua salvo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "無料の「今日の聖句」に戻りました。選んだ内容はすべて保存されています。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "عدت إلى آية اليوم المجانية. كل ما اخترته محفوظ."
+          }
+        }
+      }
+    },
+    "Your Bible, topics, style, reminder times, favorite verses, the verse you keep or learn by heart and the chapter you read last are saved on your iPhone so the app and its widgets can use them. If you put your own photo behind the verse, the app keeps a small copy of that one photo and sees no others. Deleting the app deletes all of it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu Biblia, tus temas, tu estilo, las horas de tus recordatorios, tus versículos favoritos, el versículo que fijas o aprendes de memoria y el último capítulo que leíste se guardan en tu iPhone para que la app y sus widgets los usen. Si pones tu propia foto detrás del versículo, la app guarda una copia pequeña de esa foto y no ve ninguna otra. Si eliminas la app, se borra todo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua Bíblia, seus temas, seu estilo, os horários dos lembretes, seus versículos favoritos, o versículo que você mantém ou aprende de cor e o último capítulo que você leu ficam salvos no iPhone para que o app e os widgets possam usá-los. Se você colocar sua própria foto atrás do versículo, o app guarda uma cópia pequena só dessa foto e não vê nenhuma outra. Ao apagar o app, tudo é apagado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "選んだ聖書、テーマ、スタイル、リマインダーの時刻、お気に入りの聖句、固定または暗唱中の聖句、最後に読んだ章は、アプリとウィジェットで使うためにiPhoneに保存されます。自分の写真を聖句の背景にすると、アプリはその写真の小さなコピーだけを保存し、ほかの写真は見ません。アプリを削除すると、すべて削除されます。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تُحفظ على الـ iPhone لغة الآيات والمواضيع واللون وأوقات التذكير والآيات المفضلة والآية التي تثبّتها أو تحفظها وآخر أصحاح قرأته ليستخدمها التطبيق وأدواته. إذا وضعت صورتك الخاصة خلف الآية، يحتفظ التطبيق بنسخة صغيرة من تلك الصورة وحدها ولا يرى غيرها. حذف التطبيق يحذف كل ذلك."
+          }
+        }
+      }
+    },
+    "A widget that follows your day, all %lld topics and %lld styles, a new verse every 3 hours, your own photo and learning by heart": {
+      "extractionState": "manual",
+      "localizations": {
+        "es-MX": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un widget que sigue tu día, los %lld temas y %lld estilos, un versículo nuevo cada 3 horas, tu propia foto y aprender de memoria"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um widget que acompanha seu dia, todos os %lld temas e %lld estilos, um novo versículo a cada 3 horas, sua própria foto e aprender de cor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1日に寄り添うウィジェット、全%lldのテーマと%lldのスタイル、3時間ごとの新しい聖句、自分の写真、聖句の暗唱"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "أداة تتبع يومك، و%#@topics@، و%#@styles@، وآية جديدة كل ثلاث ساعات، وصورتك الخاصة، والحفظ عن ظهر قلب"
+          },
+          "substitutions": {
+            "topics": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "zero": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg موضوع"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "موضوع واحد"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "موضوعان"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg مواضيع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg موضوعًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg موضوع"
+                    }
+                  }
+                }
+              }
+            },
+            "styles": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "zero": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg لون"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "لون واحد"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "لونان"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg ألوان"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg لونًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "needs_review",
+                      "value": "%arg لون"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
