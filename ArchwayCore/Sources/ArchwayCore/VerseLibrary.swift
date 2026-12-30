@@ -42,6 +42,16 @@ public struct VerseLibrary: Sendable {
 
     /// `choices` must already be `inForce`.
     public func verse(at date: Date, choices: Choices, calendar: Calendar = .current) -> Verse {
+        // A verse that this version of the app doesn't know can't be shown, so then the rest decides.
+        if let kept = choices.keptVerse.flatMap({ byID[$0] }) { return kept }
+        if choices.followsDay {
+            let part = DayPart.at(date, calendar)
+            if let list = topics[choices.dayTopics[part.rawValue]], !list.isEmpty {
+                // After midnight it is still the same night, so its verse stays. Two parts with one topic never share a verse.
+                let evening = calendar.component(.hour, from: date) < DayPart.morning.hour ? calendar.date(byAdding: .day, value: -1, to: date)! : date
+                return list[(Self.dayNumber(evening, calendar) + part.rawValue * (list.count / DayPart.allCases.count)) % list.count]
+            }
+        }
         guard let topic = choices.topic, let list = topics[topic], !list.isEmpty else {
             return daily[Self.dayOfLeapYear(date, calendar) % daily.count]
         }
@@ -64,6 +74,12 @@ public struct VerseLibrary: Sendable {
         let today = calendar.startOfDay(for: date)
         // Noon plus a day is always inside tomorrow, also when the clocks change.
         let tomorrow = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: today.addingTimeInterval(12 * 3600))!)
+        // A kept verse hides more words once a day.
+        if choices.keptVerse.flatMap({ byID[$0] }) != nil { return tomorrow }
+        if choices.followsDay {
+            let starts = [today, tomorrow].flatMap { day in DayPart.allCases.compactMap { calendar.date(bySettingHour: $0.hour, minute: 0, second: 0, of: day) } }
+            return starts.first { $0 > date } ?? tomorrow
+        }
         guard choices.topic != nil, choices.everyThreeHours else { return tomorrow }
         for slot in 1..<Self.slotsPerDay {
             if let d = calendar.date(bySettingHour: slot * Self.slotHours, minute: 0, second: 0, of: today), d > date {

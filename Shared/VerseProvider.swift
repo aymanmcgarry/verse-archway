@@ -13,7 +13,7 @@ struct VerseProvider: TimelineProvider {
 
     private func entry(at date: Date, _ choices: Choices) -> VerseEntry {
         VerseEntry(date: date, content: VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: choices),
-                                                     bible: choices.bible(at: date, otherUntil: store.otherBibleUntil), style: choices.style))
+                                                     bible: choices.bible(at: date, otherUntil: store.otherBibleUntil), style: choices.style(at: date)))
     }
 
     func placeholder(in context: Context) -> VerseEntry { entry(at: .now, Choices()) }
@@ -37,7 +37,7 @@ struct VerseProvider: TimelineProvider {
 
     func entries(plus: PlusState) -> [VerseEntry] {
         let choices = store.choices.inForce(plus)
-        let count = choices.topic != nil && choices.everyThreeHours ? 17 : 4
+        let count = choices.followsDay ? 9 : choices.topic != nil && choices.everyThreeHours ? 17 : 4
         return VerseLibrary.shared.changes(from: .now, count: count, choices: choices).map { entry(at: $0, choices) }
     }
 }

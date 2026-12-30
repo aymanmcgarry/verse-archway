@@ -59,6 +59,38 @@ public enum ArchStyle: String, CaseIterable, Codable, Identifiable, Sendable {
     public var isFree: Bool { self == .cobalt }
 }
 
+/// The four parts of a day that can each have a topic of their own.
+public enum DayPart: Int, CaseIterable, Codable, Identifiable, Sendable {
+    case morning, midday, evening, night
+
+    public var id: Int { rawValue }
+
+    /// The hour it begins. The night lasts until the next morning.
+    public var hour: Int {
+        switch self {
+        case .morning: 5
+        case .midday: 11
+        case .evening: 17
+        case .night: 21
+        }
+    }
+
+    /// The light in the arch at that time.
+    public var style: ArchStyle {
+        switch self {
+        case .morning: .gold
+        case .midday: .olive
+        case .evening: .coral
+        case .night: .night
+        }
+    }
+
+    public static func at(_ date: Date, _ calendar: Calendar = .current) -> DayPart {
+        let hour = calendar.component(.hour, from: date)
+        return allCases.last { $0.hour <= hour } ?? .night
+    }
+}
+
 /// What the latest App Store update added, marked "New" in the app. `Tools/add_month.py` fills it in.
 public enum Newest {
     public static let topic: Topic? = nil
@@ -82,17 +114,31 @@ public enum PlusState: String, Codable, Sendable {
 public struct Choices: Codable, Equatable, Sendable {
     /// The shape of the saved data. Raise it when a field changes its meaning, and turn older data into
     /// the new shape in `init(from:)`. Data saved before the first release has no version.
-    public static let currentVersion = 1
+    /// Version 2 added the day, the kept verse, the photo and the second reminder. All fall back to off.
+    public static let currentVersion = 2
     public private(set) var version = Choices.currentVersion
 
     public var bible: Bible = .kingJames
     /// `nil` is the free daily verse.
     public var topic: Topic?
     public var everyThreeHours = true
+    /// One widget that follows the day: every part has its own topic. `topic` rests meanwhile.
+    public var followsDay = false
+    /// The arch takes the light of the hour too. `style` rests meanwhile.
+    public var dayLight = true
+    public var dayTopics: [Topic] = [.strength, .thanks, .hope, .peace]
+    /// The id of the one verse that stays on the widgets. Everything above rests meanwhile.
+    public var keptVerse: String?
+    /// Since when the kept verse is being learned by heart. Its words hide day by day.
+    public var learningSince: Date?
     public var style: ArchStyle = .cobalt
+    /// The name of the user's own photo, which stands behind the arch.
+    public var photo: String?
     public var reminderOn = false
     /// Minutes after midnight.
     public var reminderMinutes = 7 * 60
+    public var nightReminderOn = false
+    public var nightReminderMinutes = 21 * 60
     public var finishedWelcome = false
 
     public init() {}
@@ -104,9 +150,18 @@ public struct Choices: Codable, Equatable, Sendable {
         bible = (try? c.decode(Bible.self, forKey: .bible)) ?? d.bible
         topic = try? c.decode(Topic.self, forKey: .topic)
         everyThreeHours = (try? c.decode(Bool.self, forKey: .everyThreeHours)) ?? d.everyThreeHours
+        followsDay = (try? c.decode(Bool.self, forKey: .followsDay)) ?? d.followsDay
+        dayLight = (try? c.decode(Bool.self, forKey: .dayLight)) ?? d.dayLight
+        dayTopics = (try? c.decode([Topic].self, forKey: .dayTopics)) ?? d.dayTopics
+        if dayTopics.count != DayPart.allCases.count { dayTopics = d.dayTopics }
+        keptVerse = try? c.decode(String.self, forKey: .keptVerse)
+        learningSince = try? c.decode(Date.self, forKey: .learningSince)
         style = (try? c.decode(ArchStyle.self, forKey: .style)) ?? d.style
+        photo = try? c.decode(String.self, forKey: .photo)
         reminderOn = (try? c.decode(Bool.self, forKey: .reminderOn)) ?? d.reminderOn
         reminderMinutes = (try? c.decode(Int.self, forKey: .reminderMinutes)) ?? d.reminderMinutes
+        nightReminderOn = (try? c.decode(Bool.self, forKey: .nightReminderOn)) ?? d.nightReminderOn
+        nightReminderMinutes = (try? c.decode(Int.self, forKey: .nightReminderMinutes)) ?? d.nightReminderMinutes
         finishedWelcome = (try? c.decode(Bool.self, forKey: .finishedWelcome)) ?? d.finishedWelcome
     }
 
@@ -116,13 +171,29 @@ public struct Choices: Codable, Equatable, Sendable {
         return bible.other
     }
 
+    /// The colors to show at a moment.
+    public func style(at date: Date, calendar: Calendar = .current) -> ArchStyle {
+        followsDay && dayLight && keptVerse == nil ? DayPart.at(date, calendar).style : style
+    }
+
+    /// How far the kept verse is hidden: 0 shows every word, `ByHeart.steps` only first letters.
+    public func hiding(at date: Date, calendar: Calendar = .current) -> Int {
+        guard keptVerse != nil, let learningSince else { return 0 }
+        // A clock that was set back must not hide anything.
+        return max(0, min(ByHeart.steps, VerseLibrary.dayNumber(date, calendar) - VerseLibrary.dayNumber(learningSince, calendar)))
+    }
+
     /// What is really in force. Without Plus the paid choices are ignored but stay saved.
     public func inForce(_ plus: PlusState) -> Choices {
         guard !plus.isActive else { return self }
         var c = self
         c.topic = nil
+        c.followsDay = false
+        c.keptVerse = nil
+        c.learningSince = nil
         c.style = .cobalt
-        c.reminderOn = false
+        c.photo = nil
+        c.nightReminderOn = false
         return c
     }
 }

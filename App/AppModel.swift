@@ -82,7 +82,7 @@ final class AppModel {
 
     func content(at date: Date) -> VerseContent {
         let c = inForce
-        return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible(at: date, otherUntil: otherBibleUntil), style: c.style)
+        return VerseContent(verse: VerseLibrary.shared.verse(at: date, choices: c), bible: c.bible(at: date, otherUntil: otherBibleUntil), style: c.style(at: date))
     }
 
     /// A saved verse, as its picture is shared.

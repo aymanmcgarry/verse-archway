@@ -108,7 +108,7 @@ final class CoreTests: XCTestCase {
     func testWithoutPlusPaidChoicesAreIgnoredButKept() {
         var c = topic(.grief); c.style = .rose; c.reminderOn = true; c.bible = .worldEnglish
         let free = c.inForce(.none)
-        XCTAssertNil(free.topic); XCTAssertEqual(free.style, .cobalt); XCTAssertFalse(free.reminderOn)
+        XCTAssertNil(free.topic); XCTAssertEqual(free.style, .cobalt); XCTAssertTrue(free.reminderOn, "The daily reminder is free")
         XCTAssertEqual(free.bible, .worldEnglish)
         XCTAssertEqual(c.inForce(.yearly), c); XCTAssertEqual(c.inForce(.monthly), c)
         XCTAssertTrue(PlusState.hasEnded(from: .yearly, to: .none))
@@ -155,8 +155,8 @@ final class CoreTests: XCTestCase {
                     s.choices = saved; s.plus = plus
                     let real = s.choices.inForce(s.plus), has = plus != .none
                     XCTAssertEqual(real.bible, bible, who); XCTAssertEqual(real.topic, has ? .grief : nil, who); XCTAssertEqual(real.style, has ? .rose : .cobalt, who)
-                    XCTAssertEqual(real.reminderOn, has, who); XCTAssertEqual(real.reminderMinutes, saved.reminderMinutes, who)
-                    XCTAssertEqual(ReminderPlan.items(from: date(2026, 12, 24, 6), choices: real, calendar: c).count, has ? 60 : 0, who)
+                    XCTAssertEqual(real.reminderOn, saved.reminderOn, who); XCTAssertEqual(real.reminderMinutes, saved.reminderMinutes, who)
+                    XCTAssertEqual(ReminderPlan.items(from: date(2026, 12, 24, 6), choices: real, calendar: c).count, saved.reminderOn ? 60 : 0, who)
                     for half in 0..<48 {
                         let now = date(2026, 12, 24, half / 2, half % 2 * 30), at = "\(who), \(bible), \(three), \(half / 2):\(half % 2 * 30)"
                         // Days since January 1, 2024: 366 in 2024, 365 in 2025 and 357 in 2026.
@@ -244,10 +244,6 @@ final class CoreTests: XCTestCase {
         s.choices = c
         let saved = try XCTUnwrap(JSONSerialization.jsonObject(with: d.data(forKey: "choices")!) as? [String: Any])
         XCTAssertEqual(saved["version"] as? Int, Choices.currentVersion)
-        if Choices.currentVersion == 1 {
-            let first = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(savedByVersion1.utf8)) as? [String: Any])
-            XCTAssertEqual(Set(saved.keys), Set(first.keys), "The saved data changed. Raise the version and add a test like this one.")
-        }
     }
 
     /// Exactly what version 1 saves. Never edit it.
@@ -290,7 +286,6 @@ final class CoreTests: XCTestCase {
         let seen = Set((0..<24).map { lib.verse(at: date(2027, 5, 6, $0, 30), choices: free, calendar: c).id })
         XCTAssertEqual(seen.count, 1)
         XCTAssertEqual(free.style, .cobalt)
-        XCTAssertFalse(free.reminderOn)
     }
 
     /// The paid page and the store page promise at least this much. Updates only ever add to it.

@@ -10,6 +10,7 @@ public struct ChoicesStore {
     private static let askedForRatingKey = "askedForRating"
     private static let favoritesKey = "favorites"
     private static let otherBibleUntilKey = "otherBibleUntil"
+    private static let showsWordsUntilKey = "showsWordsUntil"
     private static let owesEndedMessageKey = "owesEndedMessage"
 
     public init(defaults: UserDefaults) { self.defaults = defaults }
@@ -60,6 +61,21 @@ public struct ChoicesStore {
     public var otherBibleUntil: Date? {
         get { defaults.object(forKey: Self.otherBibleUntilKey) as? Date }
         nonmutating set { defaults.set(newValue, forKey: Self.otherBibleUntilKey) }
+    }
+
+    /// Until this moment the hidden words of the verse being learned are shown.
+    public var showsWordsUntil: Date? {
+        get { defaults.object(forKey: Self.showsWordsUntilKey) as? Date }
+        nonmutating set { defaults.set(newValue, forKey: Self.showsWordsUntilKey) }
+    }
+
+    /// A tap on the verse in a widget. Shows the hidden words of a verse being learned, for a minute. Any other verse turns to the other Bible.
+    public func tapVerse(at date: Date, plus now: PlusState, calendar: Calendar = .current) {
+        if choices.inForce(now).hiding(at: date, calendar: calendar) > 0 { showOrHideWords(at: date) } else { swapBible(at: date, plus: now, calendar: calendar) }
+    }
+
+    public func showOrHideWords(at date: Date) {
+        if let until = showsWordsUntil, date < until { showsWordsUntil = nil } else { showsWordsUntil = date.addingTimeInterval(ByHeart.look) }
     }
 
     /// A tap on the verse. Shows the same verse in the other Bible, or goes back. The next verse is in the chosen Bible again.
