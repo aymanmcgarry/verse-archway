@@ -520,7 +520,17 @@ final class WalkTests: AppCase {
         start(); XCTAssertTrue(button("Read the Bible").waitForExistence(timeout: 8)); XCTAssertTrue(button("Read the Bible").label.contains("John 3"), button("Read the Bible").label)
 
         tap("More for this verse"); shot("85-more"); tap("Read the whole chapter"); XCTAssertTrue(app.navigationBars["Luke 2"].waitForExistence(timeout: 8)); shot("85b-luke-2"); back()
-        tap("More for this verse"); tap("Read aloud"); Thread.sleep(forTimeInterval: 2); tap("More for this verse"); XCTAssertTrue(button("Stop reading").waitForExistence(timeout: 20)); tap("Stop reading")
+        // Twice, and the app must still answer after each: in another app the iPhone's voice made everything stand still.
+        for _ in 0..<2 {
+            tap("More for this verse"); tap("Read aloud"); Thread.sleep(forTimeInterval: 2)
+            tap("More for this verse"); XCTAssertTrue(button("Stop reading").waitForExistence(timeout: 20)); tap("Stop reading")
+        }
+        tap("Topics"); XCTAssertTrue(button("Peace").waitForExistence(timeout: 8)); back()
+        // Read to the end, the button changes back by itself.
+        tap("More for this verse"); tap("Read aloud"); Thread.sleep(forTimeInterval: 30)
+        tap("More for this verse")
+        // A Mac without sound may never finish, so this only reports.
+        print("AUDIT| the reading ended by itself: \(button("Read aloud").waitForExistence(timeout: 8))"); app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
         tap("More for this verse"); tap("Make a wallpaper"); XCTAssertTrue(button("Save wallpaper").waitForExistence(timeout: 15)); shot("86-wallpaper"); tap("Save wallpaper")
         Thread.sleep(forTimeInterval: 3); XCTAssertFalse(button("Save wallpaper").isHittable, "The iPhone's list of apps did not open"); shot("86b-save")
         XCTAssertFalse(app.buttons["Restore"].exists, "All of this is free")
