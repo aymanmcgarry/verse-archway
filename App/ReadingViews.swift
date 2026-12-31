@@ -5,7 +5,7 @@ extension Scripture {
     static let app = Scripture(folder: Bundle.main.bundleURL.appendingPathComponent("BibleText"))
 
     /// Away from the main thread, because it reads the whole Bible.
-    nonisolated static func find(_ words: String, _ bible: Bible) async -> [Line] { app.search(words, bible, limit: 100) }
+    nonisolated static func find(_ words: String, _ bible: Bible) async -> Found { app.search(words, bible, limit: 100) }
 }
 
 /// The chapter that was open last. Only the app needs it.
@@ -20,7 +20,7 @@ enum LastRead {
 struct BooksView: View {
     @Environment(AppModel.self) private var model
     @State private var words = ""
-    @State private var found: [Scripture.Line]?
+    @State private var found: Scripture.Found?
 
     var body: some View {
         let typed = words.trimmingCharacters(in: .whitespaces)
@@ -43,11 +43,11 @@ struct BooksView: View {
                 books("Old Testament", Book.oldTestament)
                 books("New Testament", Book.newTestament)
             } else if let found {
-                if found.isEmpty {
+                if found.lines.isEmpty {
                     if Scripture.place(typed) == nil { Note("Nothing found in the \(model.choices.bible.name).") }
                 } else {
-                    Note(found.count == 100 ? "The first 100 verses in the \(model.choices.bible.name)" : "\(found.count) in the \(model.choices.bible.name)")
-                    ForEach(found) { line in
+                    Note(found.lines.count == 100 ? "The first 100 verses in the \(found.bible.name)" : "\(found.lines.count) in the \(found.bible.name)")
+                    ForEach(found.lines) { line in
                         NavigationLink(value: Place.chapter(line.place)) {
                             VStack(alignment: .leading, spacing: 5) {
                                 Text(line.text).font(.verse(18)).foregroundStyle(Look.ink).multilineTextAlignment(.leading)
@@ -68,8 +68,8 @@ struct BooksView: View {
             // Waits until the typing pauses.
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
-            let lines = await Scripture.find(typed, model.choices.bible)
-            if !Task.isCancelled { found = lines }
+            let answer = await Scripture.find(typed, model.choices.bible)
+            if !Task.isCancelled { found = answer }
         }
     }
 

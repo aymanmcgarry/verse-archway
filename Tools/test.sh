@@ -11,7 +11,7 @@ FULL="AppTests UITests/WalkTests UITests/HabitTests UITests/AuditTests UITests/W
 failed=0
 
 # iOS calls these two lines and a test can't call the first one, so they have to stay exactly like this.
-for line in 'completion: @escaping (VerseEntry) -> Void) { Task { completion(await snapshot()) } }' 'completion: @escaping (Timeline<VerseEntry>) -> Void) { Task { completion(await timeline()) } }'; do
+for line in 'completion: @escaping (VerseEntry) -> Void) { if context.isPreview { completion(preview()) } else { Task { completion(await snapshot()) } } }' 'completion: @escaping (Timeline<VerseEntry>) -> Void) { Task { completion(await timeline()) } }'; do
   grep -qF "$line" Shared/VerseProvider.swift || { echo "Shared/VerseProvider.swift: iOS must get its answer from: $line" | tee -a out/summary.txt; failed=1; }
 done
 

@@ -144,25 +144,65 @@ public struct Scripture: Sendable {
 
     public func chapter(_ place: Passage, _ bible: Bible) -> [Line] { lines(place.book, bible).filter { $0.place.chapter == place.chapter } }
 
-    /// Verses with these words, in the order of the Bible. Stops when the task is cancelled.
-    public func search(_ words: String, _ bible: Bible, limit: Int) -> [Line] {
-        let wanted = words.replacingOccurrences(of: "'", with: "’").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard wanted.count >= 2 else { return [] }
-        var found: [Line] = []
-        for book in Book.all {
-            for line in lines(book.id, bible) where line.text.range(of: wanted, options: [.caseInsensitive, .diacriticInsensitive]) != nil {
-                found.append(line)
-                if found.count == limit { return found }
-            }
-            if Task.isCancelled { return [] }
-        }
-        return found
+    public struct Found: Sendable {
+        public let lines: [Line]
+        /// Where they are, which can be the other Bible.
+        public let bible: Bible
     }
 
-    /// Reads what someone typed as a place, such as "John 3:16", "ps 23" or "1 cor 13".
+    /// Verses with these words next to each other, in the order of the Bible. If neither Bible has any, verses with all of
+    /// the words in any order. The other Bible helps when someone knows a verse by its words there: only the King James
+    /// says "The LORD is my shepherd". Stops when the task is cancelled.
+    public func search(_ typed: String, _ bible: Bible, limit: Int) -> Found {
+        let wanted = Self.plain(typed)
+        guard wanted.count >= 2 else { return Found(lines: [], bible: bible) }
+        let own = scan(wanted, bible, limit)
+        if !own.together.isEmpty { return Found(lines: own.together, bible: bible) }
+        let other = scan(wanted, bible.other, limit)
+        if !other.together.isEmpty { return Found(lines: other.together, bible: bible.other) }
+        return own.apart.isEmpty && !other.apart.isEmpty ? Found(lines: other.apart, bible: bible.other) : Found(lines: own.apart, bible: bible)
+    }
+
+    private func scan(_ wanted: String, _ bible: Bible, _ limit: Int) -> (together: [Line], apart: [Line]) {
+        // The last word may not be typed to its end yet.
+        let words = wanted.split(separator: " ").map { " \($0) " }, last = words.count - 1
+        // From the start of a word, so that "ark" is not found in "dark".
+        let start = " " + wanted
+        var together: [Line] = [], apart: [Line] = []
+        for book in Book.all {
+            for line in lines(book.id, bible) {
+                let text = " \(Self.plain(line.text)) "
+                if text.contains(start) {
+                    together.append(line)
+                    if together.count == limit { return (together, []) }
+                } else if together.isEmpty, last > 0, apart.count < limit,
+                          words.enumerated().allSatisfy({ text.contains($0.offset == last ? String($0.element.dropLast()) : $0.element) }) {
+                    apart.append(line)
+                }
+            }
+            if Task.isCancelled { return ([], []) }
+        }
+        return (together, apart)
+    }
+
+    /// Small letters, numbers and single spaces, so that a comma or an accent hides no verse.
+    static func plain(_ text: String) -> String {
+        func isLetter(_ c: Unicode.Scalar) -> Bool { c.isASCII ? ("a"..."z").contains(c) || ("A"..."Z").contains(c) : c.properties.isAlphabetic }
+        let hasAccents = text.unicodeScalars.contains { !$0.isASCII && isLetter($0) }
+        var plain = String.UnicodeScalarView(), space = false
+        for c in (hasAccents ? text.folding(options: .diacriticInsensitive, locale: nil) : text).lowercased().unicodeScalars {
+            if isLetter(c) || ("0"..."9").contains(c) {
+                if space, !plain.isEmpty { plain.append(" ") }
+                space = false; plain.append(c)
+            } else if c != "'" && c != "’" && c != "‘" { space = true }
+        }
+        return String(plain)
+    }
+
+    /// Reads what someone typed as a place, such as "John 3:16", "ps 23" or "1 cor 13". Of "John 3:16-17" it is the first verse.
     public static func place(_ typed: String) -> Passage? {
         let text = typed.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let match = text.range(of: #"\s*\d+(\s*[:.]\s*\d+)?$"#, options: .regularExpression) else { return nil }
+        guard let match = text.range(of: #"\s*\d+(\s*[:.]\s*\d+(\s*[-–—,]\s*\d+)?)?$"#, options: .regularExpression) else { return nil }
         let name = text[..<match.lowerBound].filter { $0.isLetter || $0.isNumber }
         let numbers = text[match].split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
         guard name.contains(where: \.isLetter), name.count >= 2,

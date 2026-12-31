@@ -62,6 +62,14 @@ final class WidgetTests: AppCase {
         app.activate(); tap("Topics"); tap("Peace"); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8-peace")
         XCTAssertNotEqual(verse.label, daily, "The widget still shows the daily verse")
+        // The own photo in the real widget, with a new verse every 3 hours.
+        app.terminate(); app.launchArguments = ["-skipWelcome", "-ownPhoto"]; app.launch()
+        tap("Topics"); tap("New verse"); tap("Every 3 hours"); tap("Done")
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8a-photo")
+        let photo = color(x: 0.15, y: 0.285)
+        XCTAssertTrue(photo.red > photo.green && photo.green > photo.blue, "The widget does not show the photo: \(photo)")
+        XCTAssertTrue(verse.exists, "No verse on the photo")
+        app.launchArguments = ["-skipWelcome"]
         // Closed first, so that the app can't notice the end before it is opened again.
         app.terminate(); try endPlan()
         // Two taps on the verse make the iPhone ask the widget again, with the app still closed. This is the only test of the lines

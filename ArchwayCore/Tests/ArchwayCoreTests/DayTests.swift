@@ -205,14 +205,31 @@ final class DayTests: XCTestCase {
     }
 
     func testSearch() {
-        XCTAssertEqual(scripture.search("still waters", .kingJames, limit: 50).map(\.place.title), ["Psalm 23:2"])
-        XCTAssertEqual(scripture.search("STILL WATERS", .worldEnglish, limit: 50).map(\.place.title), ["Psalm 23:2"])
-        XCTAssertFalse(scripture.search("don't be afraid", .worldEnglish, limit: 5).isEmpty, "A straight apostrophe finds a curly one")
-        XCTAssertEqual(scripture.search("love", .kingJames, limit: 20).count, 20)
-        XCTAssertTrue(scripture.search("telephone", .kingJames, limit: 5).isEmpty); XCTAssertTrue(scripture.search(" a ", .kingJames, limit: 5).isEmpty)
+        XCTAssertEqual(scripture.search("still waters", .kingJames, limit: 50).lines.map(\.place.title), ["Psalm 23:2"])
+        XCTAssertEqual(scripture.search("STILL WATERS", .worldEnglish, limit: 50).lines.map(\.place.title), ["Psalm 23:2"])
+        XCTAssertFalse(scripture.search("don't be afraid", .worldEnglish, limit: 5).lines.isEmpty, "A straight apostrophe finds a curly one")
+        // Commas, capitals and accents hide nothing.
+        for (typed, title) in [("be still and know", "Psalm 46:10"), ("the lord is my shepherd i shall not want", "Psalm 23:1"), ("Be still, and know!", "Psalm 46:10"),
+                               ("for god so loved the world that he", "John 3:16"), ("fear not for i am with thee", "Isaiah 43:5"), ("bé still and know", "Psalm 46:10")] {
+            let found = scripture.search(typed, .kingJames, limit: 50)
+            XCTAssertTrue(found.lines.contains { $0.place.title == title }, typed); XCTAssertEqual(found.bible, .kingJames, typed)
+        }
+        // Not next to each other: verses with all of the words, the last one perhaps not typed to its end.
+        let apart = scripture.search("faith hope chari", .kingJames, limit: 50)
+        XCTAssertTrue(apart.lines.contains { $0.place.title == "1 Corinthians 13:13" }); XCTAssertLessThan(apart.lines.count, 10)
+        XCTAssertTrue(scripture.search("aith hope charity", .kingJames, limit: 50).lines.isEmpty, "Whole words only")
+        XCTAssertEqual(scripture.search("the and", .kingJames, limit: 30).lines.count, 30)
+        XCTAssertEqual(scripture.search("ark", .kingJames, limit: 1).lines.map(\.place.title), ["Genesis 6:14"], "Not the darkness of Genesis 1:2")
+        // Words that only the other Bible has.
+        let other = scripture.search("the lord is my shepherd", .worldEnglish, limit: 50)
+        XCTAssertEqual(other.lines.map(\.place.title), ["Psalm 23:1"]); XCTAssertEqual(other.bible, .kingJames)
+        XCTAssertEqual(scripture.search("telephone", .worldEnglish, limit: 5).bible, .worldEnglish)
+        XCTAssertEqual(scripture.search("love", .kingJames, limit: 20).lines.count, 20)
+        XCTAssertTrue(scripture.search("telephone", .kingJames, limit: 5).lines.isEmpty); XCTAssertTrue(scripture.search(" a ", .kingJames, limit: 5).lines.isEmpty)
         for (typed, title) in [("John 3:16", "John 3:16"), ("ps 23", "Psalm 23"), ("1 cor 13", "1 Corinthians 13"), ("1john 4.8", "1 John 4:8"), ("song of songs 2", "Song of Solomon 2"), ("Phil 4:6", "Philippians 4:6")] {
             XCTAssertEqual(Scripture.place(typed)?.title, title, typed)
         }
+        for typed in ["John 3:16-17", "john 3:16–17", "John 3:16, 17"] { XCTAssertEqual(Scripture.place(typed)?.title, "John 3:16", typed) }
         for typed in ["John", "John 99", "love 3", "23", "3:16", ""] { XCTAssertNil(Scripture.place(typed), typed) }
     }
 }

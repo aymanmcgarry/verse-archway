@@ -147,6 +147,7 @@ final class PlusTests: StoreCase {
         let paid = await widget.timeline().entries, picture = await widget.snapshot()
         let policy = await widget.timeline().policy
         XCTAssertEqual(policy, .after(paid[1].date), "Asks about Plus again at the next change")
+        XCTAssertEqual(widget.preview().content, picture.content, "The list of widgets shows the paid look too")
         XCTAssertEqual(paid.count, 17); XCTAssertEqual(paid[0].content.style, .rose); XCTAssertEqual(picture.content.style, .rose)
 
         try session.refundTransaction(identifier: XCTUnwrap(session.allTransactions().first).identifier)
@@ -844,7 +845,7 @@ final class ModelTests: XCTestCase {
         for bible in Bible.allCases {
             for book in Book.all { XCTAssertEqual(Scripture.app.chapter(Passage(book: book.id, chapter: book.chapters), bible).isEmpty, false, "\(book.name) \(bible)") }
             let start = Date.now, found = await Scripture.find("still waters", bible)
-            XCTAssertEqual(found.map(\.place.title), ["Psalm 23:2"]); print("MEMORY| search took \(Date.now.timeIntervalSince(start)) seconds")
+            XCTAssertEqual(found.lines.map(\.place.title), ["Psalm 23:2"]); print("MEMORY| search took \(Date.now.timeIntervalSince(start)) seconds")
         }
     }
 
@@ -953,6 +954,17 @@ final class WaitingReminderTests: XCTestCase {
             throw XCTSkip("This simulator takes no reminders at all, so this is NOT tested here.")
         }
         XCTFail("\(what): the iPhone holds \(got.count) reminders, not the \(want.count) it should. First: \(got.first ?? "none")", line: line)
+    }
+
+    /// Someone who only ever wanted the one at night, on an iPhone where the app never sent anything.
+    func testTheNightReminderComesAlone() async throws {
+        UserDefaults.standard.removeObject(forKey: "remindersEverOn")
+        let model = AppModel(store: ChoicesStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!))
+        model.set(plus: .monthly)
+        var c = model.choices
+        c.nightReminderOn = true; model.choices = c
+        XCTAssertEqual(lines(c).count, 60); XCTAssertFalse(c.reminderOn)
+        try await expect(lines(c), "Only at night", model)
     }
 
     func testTheIPhoneHoldsOnlyWhatIsInForce() async throws {

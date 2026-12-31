@@ -17,14 +17,17 @@ struct VerseProvider: TimelineProvider {
 
     func placeholder(in context: Context) -> VerseEntry { entry(at: .now, Choices()) }
 
-    func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) { Task { completion(await snapshot()) } }
+    func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) { if context.isPreview { completion(preview()) } else { Task { completion(await snapshot()) } } }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<VerseEntry>) -> Void) { Task { completion(await timeline()) } }
 
     // Both ask the iPhone about Plus, not the saved answer, so a plan that ran out is noticed even if the app
     // is never opened. Only the app saves the result, because it also shows the "Plus has ended" message.
 
-    /// The picture in the list of widgets.
+    /// The picture in the list of widgets. It has to be there at once, so it goes by the saved answer.
+    func preview() -> VerseEntry { entries(plus: store.plus)[0] }
+
+    /// Any other picture iOS wants quickly.
     func snapshot() async -> VerseEntry { entries(plus: await PlusProduct.currentState())[0] }
 
     func timeline() async -> Timeline<VerseEntry> {

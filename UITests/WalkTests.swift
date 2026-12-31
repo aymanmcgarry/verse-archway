@@ -514,6 +514,8 @@ final class WalkTests: AppCase {
         let field = app.textFields.firstMatch
         field.tap(); field.typeText("still waters")
         XCTAssertTrue(words("Psalm 23:2").waitForExistence(timeout: 15)); shot("83-search")
+        // The Bible has a comma in the middle of these words.
+        tap("Clear"); field.tap(); field.typeText("be still and know"); XCTAssertTrue(words("Psalm 46:10").waitForExistence(timeout: 15)); shot("83b-search-comma")
         tap("Clear"); field.tap(); field.typeText("John 3:16"); XCTAssertTrue(button("John 3:16").waitForExistence(timeout: 8)); tap("John 3:16")
         XCTAssertTrue(words("only begotten Son").waitForExistence(timeout: 8)); Thread.sleep(forTimeInterval: 1); shot("84-john-3-16")
         XCTAssertTrue(words("only begotten Son").isHittable, "The verse is on the screen")
