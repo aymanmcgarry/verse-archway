@@ -256,7 +256,12 @@ final class PlusTests: StoreCase {
         for second in 0..<110 {
             if neverRenewed() { throw XCTSkip("The test store did not renew the plan, so this is NOT tested here.") }
             XCTAssertEqual(model.plus, state(plan), "After \(second) seconds")
-            if !model.plus.isActive { break }
+            if !model.plus.isActive {
+                // What the test store holds, and what the iPhone tells the app, to see which of the two is behind.
+                for t in session.allTransactions() { print("AUDIT| store: \(t.identifier) from \(t.purchaseDate) to \(String(describing: t.expirationDate)), now \(Date.now)") }
+                for await t in Transaction.currentEntitlements { print("AUDIT| iPhone: \(t)") }
+                break
+            }
             try await Task.sleep(for: .seconds(1))
         }
         XCTAssertFalse(model.showsEnded)
