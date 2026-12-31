@@ -529,14 +529,16 @@ final class WalkTests: AppCase {
             if let place = try? stop.snapshot().frame { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap() }
         }
         tap("Topics"); XCTAssertTrue(button("Peace").waitForExistence(timeout: 8)); back(); start()
+        tap("More for this verse"); tap("Make a wallpaper"); XCTAssertTrue(button("Save wallpaper").waitForExistence(timeout: 15)); shot("86-wallpaper"); tap("Save wallpaper")
+        Thread.sleep(forTimeInterval: 3); XCTAssertFalse(button("Save wallpaper").isHittable, "The iPhone's list of apps did not open"); shot("86b-save")
+        XCTAssertFalse(app.buttons["Restore"].exists, "All of this is free")
+        // The last step, because closing the menu again by a tap beside it did not always work.
+        start()
         // Read to the end, the button changes back by itself.
         tap("More for this verse"); tap("Read aloud"); Thread.sleep(forTimeInterval: 30)
         tap("More for this verse")
         // A Mac without sound may never finish, so this only reports.
-        print("AUDIT| the reading ended by itself: \(button("Read aloud").waitForExistence(timeout: 8))"); app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
-        tap("More for this verse"); tap("Make a wallpaper"); XCTAssertTrue(button("Save wallpaper").waitForExistence(timeout: 15)); shot("86-wallpaper"); tap("Save wallpaper")
-        Thread.sleep(forTimeInterval: 3); XCTAssertFalse(button("Save wallpaper").isHittable, "The iPhone's list of apps did not open"); shot("86b-save")
-        XCTAssertFalse(app.buttons["Restore"].exists, "All of this is free")
+        print("AUDIT| the reading ended by itself: \(button("Read aloud").waitForExistence(timeout: 8))")
     }
 
     /// The free reminder, from someone who never paid.
