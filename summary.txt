@@ -1,0 +1,12 @@
+== main: iPhone 17, iOS 26.2
+AUDIT| widget list, cold: drawn after 0.34980905055999756 seconds more
+AUDIT| first open to widget: 39 seconds
+Test Case '-[UITests.WidgetTests testAddRealWidget]' passed (171.331 seconds).
+AUDIT| widget list, warm: drawn after 0.367387056350708 seconds more
+Test Case '-[UITests.WidgetTests testTheListOfWidgets]' passed (67.076 seconds).
+Test Case '-[AppTests.WaitingReminderTests testOpeningTheAppAfterPlusEndedMakesThemFree]' passed (8.133 seconds).
+Test Case '-[AppTests.WaitingReminderTests testTheIPhoneHoldsOnlyWhatIsInForce]' passed (20.415 seconds).
+AUDIT| permission 3, one plain reminder: taken, then the iPhone holds 1
+PlusTests.swift:967: error: -[AppTests.WaitingReminderTests testTheNightReminderComesAlone] : failed - Only at night: the iPhone holds 0 reminders, not the 60 it should. First: none
+Test Case '-[AppTests.WaitingReminderTests testTheNightReminderComesAlone]' failed (17.145 seconds).
+   505 seconds
