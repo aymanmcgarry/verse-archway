@@ -72,6 +72,10 @@ phone() {
     # What the iPhone itself did with the question or the price, not only what the app asked.
     xcrun simctl spawn "$sim" log show --last 15m --info --style compact --predicate '(process == "VerseArchway" OR process == "usernotificationsd" OR process == "SpringBoard" OR process == "storekitd") AND (subsystem CONTAINS[c] "usernotifications" OR subsystem CONTAINS[c] "storekit" OR eventMessage CONTAINS[c] "authorization")' 2>/dev/null | grep -iE "^Timestamp|archway|storekitd|Automatically create data provider" | cut -c1-400 | tail -c 400000 > "out/notifications-$name.log"
   fi
+  if [[ "${ONLY:-}" == *testTheListOfWidgets* ]]; then
+    # When iOS started the widgets' program and when it got its first picture.
+    xcrun simctl spawn "$sim" log show --last 25m --info --debug --style compact --predicate 'process == "VerseArchwayWidgets" OR (process IN {"chronod", "runningboardd", "launchd_sim", "SpringBoard"} AND eventMessage CONTAINS[c] "versearchway")' 2>/dev/null | cut -c1-300 | head -c 4000000 > "out/notifications-widgets-$name.log"
+  fi
   xcrun simctl delete "$sim" $spare
 }
 

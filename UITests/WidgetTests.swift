@@ -27,7 +27,12 @@ final class WidgetTests: AppCase {
         guard let hit else { throw XCTSkip("Widget not listed") }
         hit.tap(); Thread.sleep(forTimeInterval: 2.5); shot("w4-small")
         let waited = drawn("cold"); shot("w4b-small-drawn")
-        home.swipeLeft(); Thread.sleep(forTimeInterval: 1.5); shot("w5-medium")
+        // A swipe right after the first drawing can get lost. Only the medium size reaches this far to the left.
+        for _ in 0..<4 {
+            home.swipeLeft(); Thread.sleep(forTimeInterval: 2)
+            let wall = color(x: 0.16, y: 0.55); if Int(wall.blue) > Int(wall.red) + 50 { break }
+        }
+        shot("w5-medium")
         let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).allElementsBoundByIndex.last
         put?.tap(); Thread.sleep(forTimeInterval: 2)
         // A new person must get here within 2 minutes.
