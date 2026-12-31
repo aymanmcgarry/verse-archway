@@ -1,0 +1,652 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project VerseArchway.xcodeproj -scheme VerseArchway -derivedDataPath /tmp/dd -destination id=61E3D482-9057-4816-8032-9C1F14EB4AFC "-only-testing:UITests/WidgetTests/testAddRealWidget" "-only-testing:UITests/WidgetTests/testTheListOfWidgets" "-skip-testing:AppTests/WaitingReminderTests" -parallel-testing-enabled NO -resultBundlePath /tmp/main.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  ArchwayCore: /Users/runner/work/verse-archway/verse-archway/ArchwayCore
+
+Writing result bundle at path:
+	/tmp/main.xcresult
+
+2026-12-31 14:58:47.100 xcodebuild[8918:32944]  iOSSimulator: 📱<DVTiPhoneSimulator (0x764a1ba600), main, unknown class, 27.2 (24B8117), 61E3D482-9057-4816-8032-9C1F14EB4AFC> unable to connect to "com.apple.instruments.deviceservice.lockdown" (Error Domain=DVTiPhoneSimulatorErrorDomain Code=-1 "DTServiceHubClient failed to bless service hub for simulator main (61E3D482-9057-4816-8032-9C1F14EB4AFC)" UserInfo={NSLocalizedDescription=DTServiceHubClient failed to bless service hub for simulator main (61E3D482-9057-4816-8032-9C1F14EB4AFC), NSUnderlyingError=0x764c3e6d60 {Error Domain=DTServiceHubClient Code=2 "Connection to Simulator service hub (4281) interrupted. Simulator service hub IS still alive." UserInfo={NSLocalizedDescription=Connection to Simulator service hub (4281) interrupted. Simulator service hub IS still alive.}}})
+2026-12-31 14:59:15.025 xcodebuild[8918:32943]  iOSSimulator: 📱<DVTiPhoneSimulator (0x764a1ba600), main, unknown class, 27.2 (24B8117), 61E3D482-9057-4816-8032-9C1F14EB4AFC> unable to connect to "com.apple.instruments.deviceservice.lockdown" (Error Domain=DVTiPhoneSimulatorErrorDomain Code=-1 "DTServiceHubClient failed to bless service hub for simulator main (61E3D482-9057-4816-8032-9C1F14EB4AFC)" UserInfo={NSLocalizedDescription=DTServiceHubClient failed to bless service hub for simulator main (61E3D482-9057-4816-8032-9C1F14EB4AFC), NSUnderlyingError=0x764c5868b0 {Error Domain=DTServiceHubClient Code=2 "Connection to Simulator service hub (4281) interrupted. Simulator service hub IS still alive." UserInfo={NSLocalizedDescription=Connection to Simulator service hub (4281) interrupted. Simulator service hub IS still alive.}}})
+2026-12-31 15:00:21.590889+0000 UITests-Runner[9546:33555] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-31 15:00:29.343.
+Test Suite 'UITests.xctest' started at 2026-12-31 15:00:29.343.
+Test Suite 'WidgetTests' started at 2026-12-31 15:00:29.343.
+Test Case '-[UITests.WidgetTests testAddRealWidget]' started.
+    t =     0.00s Start Test at 2026-12-31 15:00:29.348
+2026-12-31 15:00:33.766 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 15:00:33.767 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.31s Set Up
+    t =     0.64s Open app.versearchway.ios
+    t =     0.64s     Launch app.versearchway.ios
+objc[9546]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.VSSD0j/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a428310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.VSSD0j/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109b8c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    13.08s         Setting up automation session
+    t =    20.84s         Wait for app.versearchway.ios to idle
+    t =    24.21s Waiting 8.0s for Button (First Match) to exist
+    t =    25.29s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.30s         Checking existence of `Button (First Match)`
+    t =    28.36s Checking existence of `Button (First Match)`
+    t =    28.93s Checking existence of `Button (First Match)`
+    t =    29.65s Find the Button (First Match)
+    t =    30.43s Find the "Continue" Button
+    t =    30.57s Find the Target Application 'app.versearchway.ios'
+    t =    30.82s Find the "Continue" Button
+    t =    31.32s Find the "Continue" Button
+    t =    31.50s Find the Target Application 'app.versearchway.ios'
+    t =    31.55s Find the "Continue" Button
+    t =    32.42s Find the "Continue" Button
+    t =    33.25s Find the Target Application 'app.versearchway.ios'
+    t =    33.50s Find the "Continue" Button
+    t =    34.15s Find the "Continue" Button
+    t =    34.83s Find the Target Application 'app.versearchway.ios'
+    t =    34.93s Tap "Continue" Button
+    t =    34.93s     Wait for app.versearchway.ios to idle
+    t =    34.93s     Find the "Continue" Button
+    t =    35.86s     Check for interrupting elements affecting "Continue" Button
+    t =    36.04s     Synthesize event
+    t =    36.40s     Wait for app.versearchway.ios to idle
+    t =    40.41s Pressing Home button
+    t =    42.41s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.5 seconds
+    t =    42.41s     Wait for com.apple.springboard to idle
+    t =    43.36s     Find the Application 'com.apple.springboard'
+    t =    43.63s     Check for interrupting elements affecting " " Application
+    t =    43.74s     Synthesize event
+    t =    43.76s         Find the Application 'com.apple.springboard'
+    t =    43.83s         Find the Application 'com.apple.springboard'
+    t =    43.94s         Find the Application 'com.apple.springboard'
+    t =    46.75s     Wait for com.apple.springboard to idle
+    t =    47.76s Waiting 5.0s for "Edit" Button to exist
+    t =    48.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    48.84s         Checking existence of `"Edit" Button`
+    t =    49.14s Tap "Edit" Button
+    t =    49.14s     Wait for com.apple.springboard to idle
+    t =    49.15s     Find the "Edit" Button
+    t =    49.25s     Check for interrupting elements affecting "Edit" Button
+    t =    49.47s     Synthesize event
+    t =    51.79s     Wait for com.apple.springboard to idle
+    t =    52.35s Waiting 5.0s for "Add Widget" Button to exist
+    t =    53.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    53.39s         Checking existence of `"Add Widget" Button`
+    t =    53.91s Tap "Add Widget" Button
+    t =    53.91s     Wait for com.apple.springboard to idle
+    t =    54.03s     Find the "Add Widget" Button
+    t =    54.28s     Check for interrupting elements affecting "Add Widget" Button
+    t =    54.49s     Synthesize event
+    t =    55.95s     Wait for com.apple.springboard to idle
+    t =    57.17s Waiting 8.0s for SearchField (First Match) to exist
+    t =    58.24s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    58.24s         Checking existence of `SearchField (First Match)`
+    t =    58.46s Tap SearchField (First Match)
+    t =    58.46s     Wait for com.apple.springboard to idle
+    t =    58.51s     Find the SearchField (First Match)
+    t =    58.72s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    58.87s     Synthesize event
+    t =    60.23s     Wait for com.apple.springboard to idle
+    t =    60.60s Type 'Verse Archway' into "Search Widgets" SearchField
+    t =    60.60s     Wait for com.apple.springboard to idle
+    t =    60.61s     Find the "Search Widgets" SearchField
+    t =    61.12s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    61.39s     Synthesize event
+    t =    61.91s     Wait for com.apple.springboard to idle
+    t =    65.00s Added attachment named 'w3-search'
+    t =    65.01s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "Verse Archway"'
+    t =    65.12s Find the Any (Element at index 2)
+    t =    65.28s Find the Any (Element at index 1)
+    t =    65.43s Find the "Verse Archway" Cell
+    t =    65.52s Tap "Verse Archway" Cell
+    t =    65.52s     Wait for com.apple.springboard to idle
+    t =    65.53s     Find the "Verse Archway" Cell
+    t =    65.63s     Check for interrupting elements affecting "Verse Archway" Cell
+    t =    65.72s     Synthesize event
+    t =    66.33s     Wait for com.apple.springboard to idle
+    t =    70.60s Added attachment named 'w4-small'
+AUDIT| widget list, cold: drawn after 6.458773970603943 seconds more
+    t =    78.11s Added attachment named 'w4b-small-drawn'
+    t =    78.12s Swipe left Application 'com.apple.springboard'
+    t =    78.12s     Wait for com.apple.springboard to idle
+    t =    78.12s     Find the Application 'com.apple.springboard'
+    t =    78.22s     Check for interrupting elements affecting " " Application
+    t =    78.32s     Synthesize event
+    t =    78.77s     Wait for com.apple.springboard to idle
+    t =    82.87s Added attachment named 'w5-medium'
+    t =    82.87s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "Add Widget"'
+    t =    83.05s Tap Button (Element at index 0)
+    t =    83.05s     Wait for com.apple.springboard to idle
+    t =    83.05s     Find the Button (Element at index 0)
+    t =    83.19s     Check for interrupting elements affecting " Add Widget" Button
+    t =    83.39s     Synthesize event
+    t =    85.84s     Wait for com.apple.springboard to idle
+AUDIT| first open to widget: 57 seconds
+    t =    88.49s Pressing Home button
+    t =    92.13s Added attachment named 'w6-home'
+    t =    92.14s Waiting 60.0s for Button (First Match) to exist
+    t =    93.20s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    93.20s         Checking existence of `Button (First Match)`
+    t =    93.60s Checking existence of `Button (First Match)`
+    t =    93.85s Find the Button (First Match)
+    t =    94.09s Tap "he is faithful and just to forgive us our sins, 1 John 1:9, Today’s English" Button
+    t =    94.09s     Wait for com.apple.springboard to idle
+    t =    94.10s     Find the "he is faithful and just to forgive us our sins, 1 John 1:9, Today’s English" Button
+    t =    94.33s     Check for interrupting elements affecting "he is faithful and just to forgive us our sins, 1 John 1:9, Today’s English" Button
+    t =    94.43s     Synthesize event
+    t =    94.89s     Wait for com.apple.springboard to idle
+    t =    98.93s Added attachment named 'w6a-other-bible'
+    t =    98.93s Find the "he is faithful and just to forgive us our sins, 1 John 1:9, Today’s English" Button
+    t =    99.18s Tap "he is faithful and righteous to forgive us the sins, 1 John 1:9, King James" Button
+    t =    99.18s     Wait for com.apple.springboard to idle
+    t =    99.19s     Find the "he is faithful and righteous to forgive us the sins, 1 John 1:9, King James" Button
+    t =    99.52s     Check for interrupting elements affecting "he is faithful and righteous to forgive us the sins, 1 John 1:9, King James" Button
+    t =    99.69s     Synthesize event
+    t =   100.10s     Wait for com.apple.springboard to idle
+    t =   103.12s Find the "he is faithful and righteous to forgive us the sins, 1 John 1:9, King James" Button
+    t =   103.33s Open app.versearchway.ios
+    t =   103.33s     Launch app.versearchway.ios
+    t =   103.33s         Terminate app.versearchway.ios:10787
+2026-12-31 15:02:24.195 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 15:02:24.196 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   117.52s         Setting up automation session
+    t =   124.21s         Wait for app.versearchway.ios to idle
+<unknown>:0: warning: -[UITests.WidgetTests testAddRealWidget] : Invalid frame dimension (negative or non-finite).
+    t =   127.95s Waiting 15.0s for Button (First Match) to exist
+    t =   128.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   128.99s         Checking existence of `Button (First Match)`
+    t =   130.91s         Capturing element debug description
+    t =   131.01s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   131.01s         Checking existence of `Button (First Match)`
+    t =   133.65s Added attachment named 'w6b-plus-by-itself'
+    t =   133.65s Waiting 8.0s for Button (First Match) to exist
+    t =   134.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   134.68s         Checking existence of `Button (First Match)`
+    t =   134.80s Checking existence of `Button (First Match)`
+    t =   134.96s Checking existence of `Button (First Match)`
+    t =   135.12s Find the Button (First Match)
+    t =   135.48s Find the "xmark" Button
+    t =   135.82s Find the Target Application 'app.versearchway.ios'
+    t =   135.90s Find the "xmark" Button
+    t =   136.14s Find the "xmark" Button
+    t =   136.43s Find the Target Application 'app.versearchway.ios'
+    t =   136.53s Find the "xmark" Button
+    t =   136.80s Find the "xmark" Button
+    t =   137.03s Find the Target Application 'app.versearchway.ios'
+    t =   137.08s Find the "xmark" Button
+    t =   137.41s Find the "xmark" Button
+    t =   137.81s Find the Target Application 'app.versearchway.ios'
+    t =   138.12s Tap "xmark" Button
+    t =   138.12s     Wait for app.versearchway.ios to idle
+    t =   138.12s     Find the "xmark" Button
+    t =   138.73s     Check for interrupting elements affecting "xmark" Button
+    t =   138.84s     Synthesize event
+    t =   139.18s     Wait for app.versearchway.ios to idle
+    t =   139.43s Waiting 8.0s for Button (First Match) to exist
+    t =   140.51s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   140.51s         Checking existence of `Button (First Match)`
+    t =   140.56s Checking existence of `Button (First Match)`
+    t =   140.61s Checking existence of `Button (First Match)`
+    t =   140.66s Find the Button (First Match)
+    t =   140.81s Find the "Styles, Cobalt" Button
+    t =   140.96s Find the Target Application 'app.versearchway.ios'
+    t =   141.06s Find the "Styles, Cobalt" Button
+    t =   141.21s Find the "Styles, Cobalt" Button
+    t =   141.30s Find the Target Application 'app.versearchway.ios'
+    t =   141.35s Find the "Styles, Cobalt" Button
+    t =   141.45s Find the "Styles, Cobalt" Button
+    t =   141.53s Find the Target Application 'app.versearchway.ios'
+    t =   141.57s Find the "Styles, Cobalt" Button
+    t =   141.68s Find the "Styles, Cobalt" Button
+    t =   141.80s Find the Target Application 'app.versearchway.ios'
+    t =   141.87s Tap "Styles, Cobalt" Button
+    t =   141.88s     Wait for app.versearchway.ios to idle
+    t =   141.88s     Find the "Styles, Cobalt" Button
+    t =   141.98s     Check for interrupting elements affecting "Styles, Cobalt" Button
+    t =   142.09s     Synthesize event
+    t =   142.53s     Wait for app.versearchway.ios to idle
+    t =   144.08s Waiting 8.0s for Button (First Match) to exist
+    t =   145.14s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   145.14s         Checking existence of `Button (First Match)`
+    t =   145.91s Checking existence of `Button (First Match)`
+    t =   147.37s Checking existence of `Button (First Match)`
+    t =   148.64s Find the Button (First Match)
+    t =   149.38s Find the "Olive" Button
+    t =   150.24s Find the Target Application 'app.versearchway.ios'
+    t =   150.37s Find the "Olive" Button
+    t =   151.88s Find the "Olive" Button
+    t =   152.61s Find the Target Application 'app.versearchway.ios'
+    t =   152.75s Find the "Olive" Button
+    t =   153.82s Find the "Olive" Button
+    t =   154.52s Find the Target Application 'app.versearchway.ios'
+    t =   154.59s Find the "Olive" Button
+    t =   154.89s Find the "Olive" Button
+    t =   155.16s Find the Target Application 'app.versearchway.ios'
+    t =   155.24s Tap "Olive" Button
+    t =   155.24s     Wait for app.versearchway.ios to idle
+    t =   155.25s     Find the "Olive" Button
+    t =   155.63s     Check for interrupting elements affecting "Olive" Button
+    t =   155.85s     Synthesize event
+    t =   156.22s     Wait for app.versearchway.ios to idle
+    t =   156.40s Checking existence of `"Restore" Button`
+    t =   157.00s Checking existence of `"Get it with Plus" Button`
+    t =   157.21s Tap "Get it with Plus" Button
+    t =   157.21s     Wait for app.versearchway.ios to idle
+    t =   157.22s     Find the "Get it with Plus" Button
+    t =   157.38s     Check for interrupting elements affecting "Get it with Plus" Button
+    t =   157.57s     Synthesize event
+    t =   157.91s     Wait for app.versearchway.ios to idle
+    t =   158.01s Waiting 8.0s for Button (First Match) to exist
+    t =   159.05s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   159.05s         Checking existence of `Button (First Match)`
+    t =   159.45s Checking existence of `Button (First Match)`
+    t =   159.93s Checking existence of `Button (First Match)`
+    t =   160.23s Find the Button (First Match)
+    t =   161.16s Find the "Subscribe for $4.99 a month" Button
+    t =   161.99s Find the Target Application 'app.versearchway.ios'
+    t =   162.07s Find the "Subscribe for $4.99 a month" Button
+    t =   162.41s Find the "Subscribe for $4.99 a month" Button
+    t =   162.71s Find the Target Application 'app.versearchway.ios'
+    t =   162.84s Find the "Subscribe for $4.99 a month" Button
+    t =   163.30s Find the "Subscribe for $4.99 a month" Button
+    t =   163.68s Find the Target Application 'app.versearchway.ios'
+    t =   163.83s Find the "Subscribe for $4.99 a month" Button
+    t =   164.21s Find the "Subscribe for $4.99 a month" Button
+    t =   164.40s Find the Target Application 'app.versearchway.ios'
+    t =   164.48s Tap "Subscribe for $4.99 a month" Button
+    t =   164.49s     Wait for app.versearchway.ios to idle
+    t =   164.49s     Find the "Subscribe for $4.99 a month" Button
+    t =   164.61s     Check for interrupting elements affecting "Subscribe for $4.99 a month" Button
+    t =   164.69s     Synthesize event
+    t =   165.03s     Wait for app.versearchway.ios to idle
+    t =   165.13s Waiting 60.0s for "Done" Button to exist
+    t =   166.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =   166.21s         Checking existence of `"Done" Button`
+    t =   166.35s Waiting 8.0s for Button (First Match) to exist
+    t =   167.36s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   167.36s         Checking existence of `Button (First Match)`
+    t =   167.45s Checking existence of `Button (First Match)`
+    t =   167.52s Checking existence of `Button (First Match)`
+    t =   167.58s Find the Button (First Match)
+    t =   167.69s Find the "Done" Button
+    t =   167.74s Find the Target Application 'app.versearchway.ios'
+    t =   167.78s Find the "Done" Button
+    t =   167.89s Find the "Done" Button
+    t =   167.94s Find the Target Application 'app.versearchway.ios'
+    t =   168.01s Find the "Done" Button
+    t =   168.09s Find the "Done" Button
+    t =   168.15s Find the Target Application 'app.versearchway.ios'
+    t =   168.20s Find the "Done" Button
+    t =   168.32s Find the "Done" Button
+    t =   168.41s Find the Target Application 'app.versearchway.ios'
+    t =   168.48s Tap "Done" Button
+    t =   168.48s     Wait for app.versearchway.ios to idle
+    t =   168.49s     Find the "Done" Button
+    t =   168.54s     Check for interrupting elements affecting "Done" Button
+    t =   168.61s     Synthesize event
+    t =   168.93s     Wait for app.versearchway.ios to idle
+    t =   169.78s Pressing Home button
+    t =   177.36s Added attachment named 'w7-olive'
+    t =   177.80s Find the "he is faithful and just to forgive us our sins, 1 John 1:9, Today’s English" Button
+    t =   178.08s Open app.versearchway.ios
+    t =   178.08s     Activate app.versearchway.ios
+    t =   180.77s         Wait for app.versearchway.ios to idle
+    t =   180.78s Waiting 8.0s for Button (First Match) to exist
+    t =   181.80s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   181.81s         Checking existence of `Button (First Match)`
+    t =   182.00s Checking existence of `Button (First Match)`
+    t =   183.39s Checking existence of `Button (First Match)`
+    t =   184.07s Find the Button (First Match)
+    t =   184.93s Find the "Topics, Daily verse" Button
+    t =   185.64s Find the Target Application 'app.versearchway.ios'
+    t =   185.74s Find the "Topics, Daily verse" Button
+    t =   185.88s Find the "Topics, Daily verse" Button
+    t =   186.06s Find the Target Application 'app.versearchway.ios'
+    t =   186.19s Find the "Topics, Daily verse" Button
+    t =   186.58s Find the "Topics, Daily verse" Button
+    t =   186.81s Find the Target Application 'app.versearchway.ios'
+    t =   186.90s Find the "Topics, Daily verse" Button
+    t =   187.06s Find the "Topics, Daily verse" Button
+    t =   187.14s Find the Target Application 'app.versearchway.ios'
+    t =   187.20s Tap "Topics, Daily verse" Button
+    t =   187.20s     Wait for app.versearchway.ios to idle
+    t =   187.20s     Find the "Topics, Daily verse" Button
+    t =   187.29s     Check for interrupting elements affecting "Topics, Daily verse" Button
+    t =   187.35s     Synthesize event
+    t =   187.71s     Wait for app.versearchway.ios to idle
+    t =   188.68s Waiting 8.0s for Button (First Match) to exist
+    t =   189.71s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   189.71s         Checking existence of `Button (First Match)`
+    t =   189.84s Checking existence of `Button (First Match)`
+    t =   190.06s Checking existence of `Button (First Match)`
+    t =   190.14s Find the Button (First Match)
+    t =   190.27s Find the "Peace" Button
+    t =   190.36s Find the Target Application 'app.versearchway.ios'
+    t =   190.45s Find the "Peace" Button
+    t =   190.60s Find the "Peace" Button
+    t =   190.70s Find the Target Application 'app.versearchway.ios'
+    t =   190.78s Find the "Peace" Button
+    t =   191.07s Find the "Peace" Button
+    t =   191.23s Find the Target Application 'app.versearchway.ios'
+    t =   191.31s Find the "Peace" Button
+    t =   191.56s Find the "Peace" Button
+    t =   191.73s Find the Target Application 'app.versearchway.ios'
+    t =   191.81s Tap "Peace" Button
+    t =   191.81s     Wait for app.versearchway.ios to idle
+    t =   191.82s     Find the "Peace" Button
+    t =   191.96s     Check for interrupting elements affecting "Peace" Button
+    t =   192.04s     Synthesize event
+    t =   192.40s     Wait for app.versearchway.ios to idle
+    t =   192.41s Waiting 8.0s for Button (First Match) to exist
+    t =   193.45s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   193.45s         Checking existence of `Button (First Match)`
+    t =   193.51s Checking existence of `Button (First Match)`
+    t =   193.61s Checking existence of `Button (First Match)`
+    t =   193.67s Find the Button (First Match)
+    t =   193.79s Find the "Done" Button
+    t =   193.87s Find the Target Application 'app.versearchway.ios'
+    t =   193.97s Find the "Done" Button
+    t =   194.08s Find the "Done" Button
+    t =   194.13s Find the Target Application 'app.versearchway.ios'
+    t =   194.19s Find the "Done" Button
+    t =   194.26s Find the "Done" Button
+    t =   194.32s Find the Target Application 'app.versearchway.ios'
+    t =   194.37s Find the "Done" Button
+    t =   194.46s Find the "Done" Button
+    t =   194.53s Find the Target Application 'app.versearchway.ios'
+    t =   194.58s Tap "Done" Button
+    t =   194.58s     Wait for app.versearchway.ios to idle
+    t =   194.59s     Find the "Done" Button
+    t =   194.66s     Check for interrupting elements affecting "Done" Button
+    t =   194.72s     Synthesize event
+    t =   195.04s     Wait for app.versearchway.ios to idle
+    t =   195.71s Pressing Home button
+    t =   203.39s Added attachment named 'w8-peace'
+    t =   203.41s Find the "he is faithful and just to forgive us our sins, 1 John 1:9, Today’s English" Button
+    t =   203.66s Terminate app.versearchway.ios:11912
+    t =   204.69s Open app.versearchway.ios
+    t =   204.69s     Launch app.versearchway.ios
+2026-12-31 15:03:55.086 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 15:03:55.101 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   206.56s         Setting up automation session
+    t =   214.65s         Wait for app.versearchway.ios to idle
+    t =   217.71s Waiting 8.0s for Button (First Match) to exist
+    t =   218.74s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   218.74s         Checking existence of `Button (First Match)`
+    t =   219.20s Checking existence of `Button (First Match)`
+    t =   219.49s Checking existence of `Button (First Match)`
+    t =   219.62s Find the Button (First Match)
+    t =   219.87s Find the "Topics, Peace" Button
+    t =   220.04s Find the Target Application 'app.versearchway.ios'
+    t =   220.08s Find the "Topics, Peace" Button
+    t =   220.17s Find the "Topics, Peace" Button
+    t =   220.23s Find the Target Application 'app.versearchway.ios'
+    t =   220.29s Find the "Topics, Peace" Button
+    t =   220.40s Find the "Topics, Peace" Button
+    t =   220.48s Find the Target Application 'app.versearchway.ios'
+    t =   220.53s Find the "Topics, Peace" Button
+    t =   220.62s Find the "Topics, Peace" Button
+    t =   220.67s Find the Target Application 'app.versearchway.ios'
+    t =   220.70s Tap "Topics, Peace" Button
+    t =   220.70s     Wait for app.versearchway.ios to idle
+    t =   220.70s     Find the "Topics, Peace" Button
+    t =   220.74s     Check for interrupting elements affecting "Topics, Peace" Button
+    t =   220.78s     Synthesize event
+    t =   221.09s     Wait for app.versearchway.ios to idle
+    t =   221.36s Waiting 8.0s for Button (First Match) to exist
+    t =   222.39s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   222.39s         Checking existence of `Button (First Match)`
+    t =   222.47s Checking existence of `Button (First Match)`
+    t =   222.62s Checking existence of `Button (First Match)`
+    t =   222.71s Find the Button (First Match)
+    t =   222.80s Find the "New verse, Every 3 hours" Button
+    t =   222.87s Find the Target Application 'app.versearchway.ios'
+    t =   222.92s Find the "New verse, Every 3 hours" Button
+    t =   223.01s Find the "New verse, Every 3 hours" Button
+    t =   223.09s Find the Target Application 'app.versearchway.ios'
+    t =   223.16s Find the "New verse, Every 3 hours" Button
+    t =   223.25s Find the "New verse, Every 3 hours" Button
+    t =   223.31s Find the Target Application 'app.versearchway.ios'
+    t =   223.37s Find the "New verse, Every 3 hours" Button
+    t =   223.47s Find the "New verse, Every 3 hours" Button
+    t =   223.52s Find the Target Application 'app.versearchway.ios'
+    t =   223.58s Tap "New verse, Every 3 hours" Button
+    t =   223.58s     Wait for app.versearchway.ios to idle
+    t =   223.58s     Find the "New verse, Every 3 hours" Button
+    t =   223.65s     Check for interrupting elements affecting "New verse, Every 3 hours" Button
+    t =   223.73s     Synthesize event
+    t =   224.04s     Wait for app.versearchway.ios to idle
+    t =   224.77s Waiting 8.0s for Button (First Match) to exist
+    t =   225.81s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   225.81s         Checking existence of `Button (First Match)`
+    t =   226.06s Checking existence of `Button (First Match)`
+    t =   226.20s Checking existence of `Button (First Match)`
+    t =   226.29s Find the Button (First Match)
+    t =   226.39s Find the "Every 3 hours" Button
+    t =   226.46s Find the Target Application 'app.versearchway.ios'
+    t =   226.53s Find the "Every 3 hours" Button
+    t =   226.63s Find the "Every 3 hours" Button
+    t =   226.72s Find the Target Application 'app.versearchway.ios'
+    t =   226.78s Find the "Every 3 hours" Button
+    t =   226.87s Find the "Every 3 hours" Button
+    t =   226.94s Find the Target Application 'app.versearchway.ios'
+    t =   227.00s Find the "Every 3 hours" Button
+    t =   227.13s Find the "Every 3 hours" Button
+    t =   227.23s Find the Target Application 'app.versearchway.ios'
+    t =   227.28s Tap "Every 3 hours" Button
+    t =   227.28s     Wait for app.versearchway.ios to idle
+    t =   227.29s     Find the "Every 3 hours" Button
+    t =   227.38s     Check for interrupting elements affecting "Every 3 hours" Button
+    t =   227.44s     Synthesize event
+    t =   227.76s     Wait for app.versearchway.ios to idle
+    t =   229.25s Waiting 8.0s for Button (First Match) to exist
+    t =   230.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   230.28s         Checking existence of `Button (First Match)`
+    t =   230.34s Checking existence of `Button (First Match)`
+    t =   230.42s Checking existence of `Button (First Match)`
+    t =   230.49s Find the Button (First Match)
+    t =   230.59s Find the "Done" Button
+    t =   230.65s Find the Target Application 'app.versearchway.ios'
+    t =   230.71s Find the "Done" Button
+    t =   230.84s Find the "Done" Button
+    t =   230.89s Find the Target Application 'app.versearchway.ios'
+    t =   230.95s Find the "Done" Button
+    t =   231.03s Find the "Done" Button
+    t =   231.08s Find the Target Application 'app.versearchway.ios'
+    t =   231.13s Find the "Done" Button
+    t =   231.21s Find the "Done" Button
+    t =   231.29s Find the Target Application 'app.versearchway.ios'
+    t =   231.35s Tap "Done" Button
+    t =   231.35s     Wait for app.versearchway.ios to idle
+    t =   231.36s     Find the "Done" Button
+    t =   231.41s     Check for interrupting elements affecting "Done" Button
+    t =   231.48s     Synthesize event
+    t =   231.83s     Wait for app.versearchway.ios to idle
+    t =   232.31s Pressing Home button
+    t =   240.05s Added attachment named 'w8a-photo'
+    t =   240.49s Checking existence of `"Now the Lord of peace himself give you peace always by all means. The Lord be with you all., 2 Thessalonians 3:16" Button`
+    t =   240.71s Terminate app.versearchway.ios:14077
+    t =   242.84s Tap "Now the Lord of peace himself give you peace always by all means. The Lord be with you all., 2 Thessalonians 3:16" Button
+    t =   242.84s     Wait for com.apple.springboard to idle
+    t =   242.84s     Find the "Now the Lord of peace himself give you peace always by all means. The Lord be with you all., 2 Thessalonians 3:16" Button
+    t =   243.00s     Check for interrupting elements affecting "Now the Lord of peace himself give you peace always by all means. The Lord be with you all., 2 Thessalonians 3:16" Button
+    t =   243.09s     Synthesize event
+    t =   243.39s     Wait for com.apple.springboard to idle
+    t =   247.42s Tap "Now the Lord of peace himself give you peace always by all means. The Lord be with you all., 2 Thessalonians 3:16" Button
+    t =   247.42s     Wait for com.apple.springboard to idle
+    t =   247.43s     Find the "Now the Lord of peace himself give you peace always by all means. The Lord be with you all., 2 Thessalonians 3:16" Button
+    t =   247.64s     Check for interrupting elements affecting "he is faithful and righteous to forgive us the sins, 1 John 1:9, King James" Button
+    t =   247.73s     Synthesize event
+    t =   248.05s     Wait for com.apple.springboard to idle
+    t =   253.07s Added attachment named 'w8b-ended-app-closed'
+    t =   253.07s Find the "he is faithful and righteous to forgive us the sins, 1 John 1:9, King James" Button
+    t =   253.57s Open app.versearchway.ios
+    t =   253.58s     Launch app.versearchway.ios
+2026-12-31 15:04:42.928 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 15:04:42.928 xcodebuild[8918:31594] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   254.51s         Setting up automation session
+    t =   260.88s         Wait for app.versearchway.ios to idle
+    t =   263.10s Waiting 15.0s for "Plus has ended" StaticText to exist
+    t =   264.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Plus has ended" StaticText`
+    t =   264.17s         Checking existence of `"Plus has ended" StaticText`
+    t =   264.90s Waiting 8.0s for Button (First Match) to exist
+    t =   265.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   265.95s         Checking existence of `Button (First Match)`
+    t =   266.01s Checking existence of `Button (First Match)`
+    t =   266.08s Checking existence of `Button (First Match)`
+    t =   266.12s Find the Button (First Match)
+    t =   266.22s Find the "OK" Button
+    t =   266.27s Find the Target Application 'app.versearchway.ios'
+    t =   266.34s Find the "OK" Button
+    t =   266.46s Find the "OK" Button
+    t =   266.55s Find the Target Application 'app.versearchway.ios'
+    t =   266.63s Find the "OK" Button
+    t =   266.76s Find the "OK" Button
+    t =   266.83s Find the Target Application 'app.versearchway.ios'
+    t =   266.89s Find the "OK" Button
+    t =   266.99s Find the "OK" Button
+    t =   267.05s Find the Target Application 'app.versearchway.ios'
+    t =   267.11s Tap "OK" Button
+    t =   267.11s     Wait for app.versearchway.ios to idle
+    t =   267.12s     Find the "OK" Button
+    t =   267.18s     Check for interrupting elements affecting "OK" Button
+    t =   267.23s     Synthesize event
+    t =   267.56s     Wait for app.versearchway.ios to idle
+    t =   267.97s Pressing Home button
+    t =   275.55s Added attachment named 'w9-plus-ended'
+    t =   275.94s Find the "he is faithful and just to forgive us our sins, 1 John 1:9, Today’s English" Button
+    t =   276.20s Tear Down
+Test Case '-[UITests.WidgetTests testAddRealWidget]' passed (277.091 seconds).
+Test Case '-[UITests.WidgetTests testTheListOfWidgets]' started.
+    t =     0.00s Start Test at 2026-12-31 15:05:06.442
+    t =     0.13s Set Up
+    t =     0.23s Pressing Home button
+    t =     2.27s Pressing Home button
+    t =     4.25s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.5 seconds
+    t =     4.25s     Wait for com.apple.springboard to idle
+    t =     4.26s     Find the Application 'com.apple.springboard'
+    t =     4.56s     Check for interrupting elements affecting " " Application
+    t =     4.67s     Synthesize event
+    t =     4.68s         Find the Application 'com.apple.springboard'
+    t =     4.75s         Find the Application 'com.apple.springboard'
+    t =     4.84s         Find the Application 'com.apple.springboard'
+    t =     7.66s     Wait for com.apple.springboard to idle
+    t =     7.67s Waiting 8.0s for "Edit" Button to exist
+    t =     8.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =     8.73s         Checking existence of `"Edit" Button`
+    t =     8.85s Tap "Edit" Button
+    t =     8.86s     Wait for com.apple.springboard to idle
+    t =     8.86s     Find the "Edit" Button
+    t =     8.94s     Check for interrupting elements affecting "Edit" Button
+    t =     9.00s     Synthesize event
+    t =     9.84s     Wait for com.apple.springboard to idle
+    t =    10.80s Waiting 5.0s for "Add Widget" Button to exist
+    t =    11.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    11.84s         Checking existence of `"Add Widget" Button`
+    t =    12.02s Tap "Add Widget" Button
+    t =    12.02s     Wait for com.apple.springboard to idle
+    t =    12.03s     Find the "Add Widget" Button
+    t =    12.16s     Check for interrupting elements affecting "Add Widget" Button
+    t =    12.32s     Synthesize event
+    t =    13.14s     Wait for com.apple.springboard to idle
+    t =    14.36s Waiting 8.0s for SearchField (First Match) to exist
+    t =    15.39s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    15.39s         Checking existence of `SearchField (First Match)`
+    t =    15.46s Tap SearchField (First Match)
+    t =    15.46s     Wait for com.apple.springboard to idle
+    t =    15.46s     Find the SearchField (First Match)
+    t =    15.56s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    15.66s     Synthesize event
+    t =    16.49s     Wait for com.apple.springboard to idle
+    t =    16.88s Type 'Verse Archway' into "Search Widgets" SearchField
+    t =    16.88s     Wait for com.apple.springboard to idle
+    t =    16.89s     Find the "Search Widgets" SearchField
+    t =    17.11s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    17.23s     Synthesize event
+    t =    17.68s     Wait for com.apple.springboard to idle
+    t =    19.69s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "Verse Archway"'
+    t =    19.81s Find the Any (Element at index 3)
+    t =    19.96s Find the Any (Element at index 2)
+    t =    20.12s Find the "Verse Archway" Cell
+    t =    20.24s Tap "Verse Archway" Cell
+    t =    20.24s     Wait for com.apple.springboard to idle
+    t =    20.24s     Find the "Verse Archway" Cell
+    t =    20.35s     Check for interrupting elements affecting "Verse Archway" Cell
+    t =    20.45s     Synthesize event
+    t =    21.05s     Wait for com.apple.springboard to idle
+AUDIT| widget list, warm: drawn after 0.5259180068969727 seconds more
+    t =    23.24s Added attachment named 'x1-ours'
+    t =    23.24s Pressing Home button
+    t =    25.22s Pressing Home button
+    t =    27.21s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.5 seconds
+    t =    27.21s     Wait for com.apple.springboard to idle
+    t =    27.32s     Find the Application 'com.apple.springboard'
+    t =    27.42s     Check for interrupting elements affecting " " Application
+    t =    27.55s     Synthesize event
+    t =    27.59s         Find the Application 'com.apple.springboard'
+    t =    27.68s         Find the Application 'com.apple.springboard'
+    t =    27.75s         Find the Application 'com.apple.springboard'
+    t =    30.59s     Wait for com.apple.springboard to idle
+    t =    30.60s Waiting 8.0s for "Edit" Button to exist
+    t =    31.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    31.64s         Checking existence of `"Edit" Button`
+    t =    31.75s Tap "Edit" Button
+    t =    31.76s     Wait for com.apple.springboard to idle
+    t =    31.79s     Find the "Edit" Button
+    t =    31.84s     Check for interrupting elements affecting "Edit" Button
+    t =    31.90s     Synthesize event
+    t =    32.63s     Wait for com.apple.springboard to idle
+    t =    33.45s Waiting 5.0s for "Add Widget" Button to exist
+    t =    34.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    34.51s         Checking existence of `"Add Widget" Button`
+    t =    34.63s Tap "Add Widget" Button
+    t =    34.63s     Wait for com.apple.springboard to idle
+    t =    34.63s     Find the "Add Widget" Button
+    t =    34.71s     Check for interrupting elements affecting "Add Widget" Button
+    t =    34.81s     Synthesize event
+    t =    35.36s     Wait for com.apple.springboard to idle
+    t =    36.58s Waiting 8.0s for SearchField (First Match) to exist
+    t =    37.62s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    37.62s         Checking existence of `SearchField (First Match)`
+    t =    37.73s Tap SearchField (First Match)
+    t =    37.73s     Wait for com.apple.springboard to idle
+    t =    37.74s     Find the SearchField (First Match)
+    t =    37.88s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    38.01s     Synthesize event
+    t =    38.79s     Wait for com.apple.springboard to idle
+    t =    39.19s Type 'Calendar' into "Search Widgets" SearchField
+    t =    39.19s     Wait for com.apple.springboard to idle
+    t =    39.20s     Find the "Search Widgets" SearchField
+    t =    39.47s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    39.72s     Synthesize event
+    t =    40.14s     Wait for com.apple.springboard to idle
+    t =    42.16s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "Calendar"'
+    t =    42.32s Find the Any (Element at index 3)
+    t =    42.64s Find the Any (Element at index 2)
+    t =    42.87s Find the "Calendar" Cell
+    t =    43.04s Tap "Calendar" Cell
+    t =    43.04s     Wait for com.apple.springboard to idle
+    t =    43.05s     Find the "Calendar" Cell
+    t =    43.20s     Check for interrupting elements affecting "Calendar" Cell
+    t =    43.33s     Synthesize event
+    t =    45.22s     Wait for com.apple.springboard to idle
+    t =    49.16s Added attachment named 'x2-apple'
+    t =    70.28s Added attachment named 'x3-apple-later'
+    t =    70.29s Tear Down
+Test Case '-[UITests.WidgetTests testTheListOfWidgets]' passed (71.145 seconds).
+Test Suite 'WidgetTests' passed at 2026-12-31 15:06:17.588.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 348.236 (348.245) seconds
+Test Suite 'UITests.xctest' passed at 2026-12-31 15:06:17.592.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 348.236 (348.249) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 15:06:17.593.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 348.236 (348.251) seconds
+2026-12-31 15:07:05.177 xcodebuild[8918:31594] [MT] IDETestOperationsObserverDebug: 528.897 elapsed -- Testing started completed.
+2026-12-31 15:07:05.178 xcodebuild[8918:31594] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 15:07:05.178 xcodebuild[8918:31594] [MT] IDETestOperationsObserverDebug: 528.897 sec, +528.897 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/main.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

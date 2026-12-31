@@ -1,0 +1,7 @@
+== main: iPhone 17, iOS 27.2
+AUDIT| widget list, cold: drawn after 6.458773970603943 seconds more
+AUDIT| first open to widget: 57 seconds
+Test Case '-[UITests.WidgetTests testAddRealWidget]' passed (277.091 seconds).
+AUDIT| widget list, warm: drawn after 0.5259180068969727 seconds more
+Test Case '-[UITests.WidgetTests testTheListOfWidgets]' passed (71.145 seconds).
+   558 seconds
