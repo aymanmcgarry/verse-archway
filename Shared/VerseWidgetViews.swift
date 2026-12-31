@@ -15,7 +15,7 @@ struct SwapBibleIntent: AppIntent {
         return .result()
     }
 
-    static func swap(at date: Date) async { AppGroup.store.tapVerse(at: date, plus: await PlusProduct.currentState()) }
+    static func swap(at date: Date) async { AppGroup.store.tapVerse(at: date, plus: AppGroup.store.plus) }
 }
 
 /// Makes the verse in a real widget a button. In pictures of widgets it stays plain.
