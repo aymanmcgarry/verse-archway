@@ -521,11 +521,14 @@ final class WalkTests: AppCase {
 
         tap("More for this verse"); shot("85-more"); tap("Read the whole chapter"); XCTAssertTrue(app.navigationBars["Luke 2"].waitForExistence(timeout: 8)); shot("85b-luke-2"); back()
         // Twice, and the app must still answer after each: in another app the iPhone's voice made everything stand still.
+        // The longest verse, because a slow Mac needs longer to find the button than a short one takes to read.
+        start(date: "2028-06-17 09:41")
         for _ in 0..<2 {
-            tap("More for this verse"); tap("Read aloud"); Thread.sleep(forTimeInterval: 2)
-            tap("More for this verse"); XCTAssertTrue(button("Stop reading").waitForExistence(timeout: 20)); tap("Stop reading")
+            tap("More for this verse"); tap("Read aloud"); tap("More for this verse")
+            let stop = button("Stop reading"); XCTAssertTrue(stop.waitForExistence(timeout: 12), "Nothing is read")
+            if let place = try? stop.snapshot().frame { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap() }
         }
-        tap("Topics"); XCTAssertTrue(button("Peace").waitForExistence(timeout: 8)); back()
+        tap("Topics"); XCTAssertTrue(button("Peace").waitForExistence(timeout: 8)); back(); start()
         // Read to the end, the button changes back by itself.
         tap("More for this verse"); tap("Read aloud"); Thread.sleep(forTimeInterval: 30)
         tap("More for this verse")

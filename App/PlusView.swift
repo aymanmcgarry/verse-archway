@@ -121,7 +121,9 @@ struct PlusView: View {
                 Text("The price did not load. Check your internet connection.").font(.ui(16)).foregroundStyle(.white).multilineTextAlignment(.center)
                 Button("Try again") { Task { await model.shop.load() } }.buttonStyle(MainButton(fill: .white, text: Color(hex: 0x2A14B8)))
             }
-            HStack(spacing: 28) {
+            // Side by side the largest letters broke inside the words.
+            let row = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 28))
+            row {
                 Button {
                     Task { if await model.restore() { model.grantWant(); dismiss() } else { alert = .nothingFound } }
                 } label: { smallLink("Restore") }
