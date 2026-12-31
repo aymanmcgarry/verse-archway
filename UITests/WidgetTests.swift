@@ -66,7 +66,8 @@ final class WidgetTests: AppCase {
         app.terminate(); app.launchArguments = ["-skipWelcome", "-ownPhoto"]; app.launch()
         tap("Topics"); tap("New verse"); tap("Every 3 hours"); tap("Done")
         XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 6); shot("w8a-photo")
-        let photo = color(x: 0.15, y: 0.285)
+        // Its sky, to the right of the door. On the left the words stand on a darker part.
+        let photo = color(x: 0.88, y: 0.17)
         XCTAssertTrue(photo.red > photo.green && photo.green > photo.blue, "The widget does not show the photo: \(photo)")
         XCTAssertTrue(verse.exists, "No verse on the photo")
         app.launchArguments = ["-skipWelcome"]
